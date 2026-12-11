@@ -282,7 +282,9 @@ async function probe() {
     setTimeout(() => r(false), 2500);
   });
   probeHit = null;
-  widget.pause(); widget.seekTo(0); widget.setVolume(100);
+  widget.pause(); widget.seekTo(0);
+  await new Promise(r => setTimeout(r, 200));   // Pause und Zurückspulen ankommen lassen
+  widget.setVolume(100);
   if (ok) { heard = true; failedProbes = 0; return true; }
   // Noch nie Ton gehört? Dann blockiert evtl. das Handy (iPhone). Nach 3 Fehlschlägen trotzdem nehmen.
   if (!heard && ++failedProbes >= 3) return true;
@@ -323,7 +325,8 @@ function onProgress(e) {
     heard = true; $("unlock").classList.add("hidden"); $("scWrap").classList.remove("unlocking");
   }
   drawFill(pos);
-  if (pos > 0) armTimer(pos);
+  // Timer nur, wenn wir den echten Anfang sehen (sonst könnte eine alte Position zu früh stoppen)
+  if (pos > 0 && pos < 80) armTimer(pos);
   // Ein paar Millisekunden früher stoppen, weil das Pausieren selbst kurz dauert
   if (pos >= stopAt - 60) stopPlay();
 }
