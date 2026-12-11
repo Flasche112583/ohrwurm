@@ -133,7 +133,6 @@
   .actions button{flex:1 1 150px;min-height:48px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);font-weight:600}
   .actions .main{flex-basis:100%;background:var(--ink);color:var(--sheet);border-color:var(--ink);font-size:19px;font-weight:800;
     font-variation-settings:"wdth" 115;min-height:56px}
-  #shareMsg,#overMsg{font-size:13px;margin-top:8px;min-height:20px;word-break:break-all}
   .big{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.02em;font-variation-settings:"wdth" 125;margin:4px 0 6px;font-variant-numeric:tabular-nums}
   .big small{font-size:.32em;font-weight:600;letter-spacing:0;margin-left:.2em;font-variation-settings:"wdth" 100}
   .recap{list-style:none;padding:0;margin:16px 0 0;font-size:15px}
@@ -251,10 +250,8 @@
       <div class="credit">Hörproben bereitgestellt von iTunes</div>
       <div class="actions">
         <button class="main" id="againBtn">Nochmal spielen</button>
-        <button id="menuBtn">Einstellungen ändern</button>
-        <button id="shareScoreBtn">Ergebnis teilen</button>
+        <button id="menuBtn">Zurück zum Hauptmenü</button>
       </div>
-      <div id="overMsg"></div>
     </div>
   </section>
 
@@ -777,7 +774,6 @@ function gameOver() {
       : `Du hast ${game.n} Songs gehört. `) + `Rekord (${levelName(opt.level)}): ${Math.max(val, old)}`;
   $("recap").innerHTML = game.recap.map(r =>
     `<li class="${r.won ? "ok" : ""}">${r.won ? MARK_O : MARK_X}<a href="${esc(r.song.link)}" target="_blank" rel="noopener">${esc(r.song.title)} <span>${esc(r.song.artist)}</span></a><small>${r.won ? fmt(stages()[r.stage]) : ""}</small></li>`).join("");
-  $("overMsg").textContent = "";
   show("over"); updateBest();
   $("againBtn").focus();
 }
@@ -785,28 +781,7 @@ function quit() {
   if (game && game.recap.length && game.mode !== "single") { gameOver(); return; }
   stopPlay(); game = null; show("setup");
 }
-async function shareScore() {
-  const url = location.origin + location.pathname;
-  const text = game.mode === "runden"
-    ? `Ich habe ${game.score} Punkte bei Ohrwurm (${levelName(opt.level)}) geschafft. Schaffst du mehr? 🎧`
-    : `Ich habe bei Ohrwurm ${game.hits} Songs erkannt, bevor meine 3 Leben weg waren (${levelName(opt.level)}). Schaffst du mehr? 🎧`;
-  try {
-    if (navigator.share) { await navigator.share({ title: "Ohrwurm", text, url }); return; }
-    await navigator.clipboard.writeText(text + " " + url);
-    $("overMsg").textContent = "Kopiert! Schick es deinen Freunden.";
-  } catch { $("overMsg").textContent = text + " " + url; }
-}
 
-/* ================= Freund herausfordern ================= */
-async function share() {
-  const url = location.origin + location.pathname + "#s=" + encodeURIComponent(current.path);
-  const text = `Erkennst du diesen Song schneller als ich? 🎧 ${url}`;
-  try {
-    if (navigator.share) { await navigator.share({ title: "Ohrwurm", text, url }); return; }
-    await navigator.clipboard.writeText(url);
-    $("shareMsg").textContent = "Link kopiert! Schick ihn deinem Freund.";
-  } catch { $("shareMsg").textContent = url; }
-}
 
 /* ================= Statistik ================= */
 function updateBest() {
@@ -856,7 +831,6 @@ $("startBtn").onclick = () => startGame();
 $("againBtn").onclick = () => startGame(game.mode);
 $("menuBtn").onclick = () => { game = null; show("setup"); };
 $("quitBtn").onclick = quit;
-$("shareScoreBtn").onclick = shareScore;
 $("homeBtn").onclick = () => { stopPlay(); game = null; show("setup"); };
 $("listenBtn").onclick = () => { play(); $("listenBtn").textContent = playing ? "Stopp" : "Ganze Hörprobe abspielen"; };
 $("statsBtn").onclick = openStats;
