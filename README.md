@@ -22,8 +22,10 @@ Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und t
 
 ## Wie die Musik reinkommt
 Die Songs sind 30-Sekunden-Hörproben von Apple ([iTunes Search API](https://performance-partners.apple.com/search-api)).
-Das Spiel lädt eine Hörprobe komplett, wandelt sie mit `decodeAudioData` in rohe Audiodaten um und spielt sie
-über die **Web Audio API** ab. Start und Stopp sind dadurch auf 1/44100 Sekunde genau, auch am iPhone.
+Das Spiel lädt eine Hörprobe komplett und wandelt sie mit `decodeAudioData` in rohe Audiodaten um.
+Am Computer spielt die **Web Audio API** den Ausschnitt ab, Start und Stopp sind auf 1/44100 Sekunde genau.
+Am iPhone schneidet das Spiel den Ausschnitt als kleine WAV-Datei zu und spielt sie mit einem `<audio>`-Element ab,
+weil Web Audio dort manchmal stumm bleibt. Die Länge stimmt trotzdem genau, weil die Datei genau so lang ist.
 Während du rätst, wird der nächste Song schon im Hintergrund geladen.
 
 ## Regeln
