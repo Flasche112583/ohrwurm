@@ -90,6 +90,30 @@
   .dist{display:grid;gap:4px;margin-top:14px}
   .dist div{display:flex;align-items:center;gap:8px;font-size:13px}
   .dist i{display:block;height:20px;background:var(--accent);color:#fff;font-style:normal;padding:0 6px;font-weight:700;min-width:22px}
+
+  /* Startbildschirm */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .modes button{text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+  .modes b{font:400 24px/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
+  .modes span{font-weight:400;font-size:13px;line-height:1.3}
+  .modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .hint{font-size:13px;margin:6px 0 0;min-height:18px}
+  .start{display:block;width:100%;margin-top:18px;min-height:60px;background:var(--accent);color:#fff;border-width:3px;
+    font:400 28px Anton,Impact,sans-serif;text-transform:uppercase;box-shadow:5px 5px 0 var(--ink)}
+  .start:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+  .start:disabled{opacity:.6}
+  #setup .lbl{display:block;margin-top:14px}
+  /* Anzeige im Spiel */
+  .hud{font-weight:700;font-size:15px;text-align:right;line-height:1.2}
+  .hud small{display:block;font-weight:400}
+  .gamebar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700}
+  .quit{min-height:36px;padding:2px 12px;font-size:14px;background:transparent}
+  .gain{font-weight:700;margin:10px 0 0}
+  .big{font:400 64px/1 Anton,Impact,sans-serif;color:var(--accent);margin:6px 0}
+  .recap{padding-left:22px;margin:10px 0 0;font-size:14px}
+  .recap li{margin:3px 0}
+  .recap a{color:var(--ink)}
+  #overMsg{font-size:13px;margin-top:6px;min-height:20px;word-break:break-all}
   #status{margin-top:12px;font-weight:600;min-height:22px}
   footer{margin-top:34px;font-size:12px;border-top:2px solid var(--ink);padding-top:8px}
   @media (max-width:600px){
@@ -110,19 +134,31 @@
   <header>
     <h1>Ohr<span>wurm</span></h1>
     <div class="hdr-right">
-      <div class="streak" id="streak">Serie 0<small>Rekord 0</small></div>
+      <div class="hud hidden" id="hud"></div>
       <button class="icon" id="statsBtn" aria-label="Statistik">▤</button>
     </div>
   </header>
 
-  <div class="lbl">Genre</div>
-  <div class="tabs" id="genres"></div>
-  <div class="lbl">Jahrzehnt</div>
-  <div class="tabs small" id="eras"></div>
-  <div class="lbl">Schwierigkeit</div>
-  <div class="tabs small" id="levels"></div>
+  <!-- ===== Startbildschirm: erst alles auswählen, dann spielen ===== -->
+  <section id="setup">
+    <div class="lbl">Spielmodus</div>
+    <div class="modes" id="modes">
+      <button data-id="runden"><b>Runden</b><span>10 Songs, je schneller erkannt, desto mehr Punkte</span></button>
+      <button data-id="leben"><b>3 Leben</b><span>Spiel so lange, bis du 3 Songs nicht erkennst</span></button>
+    </div>
+    <div class="lbl">Genre</div>
+    <div class="tabs" id="genres"></div>
+    <div class="lbl">Jahrzehnt</div>
+    <div class="tabs small" id="eras"></div>
+    <div class="lbl">Schwierigkeit</div>
+    <div class="tabs small" id="levels"></div>
+    <p class="hint" id="levelHint"></p>
+    <button class="start" id="startBtn" disabled>Lade Songs…</button>
+    <p class="hint" id="bestLine"></p>
+  </section>
 
-  <section id="game">
+  <section id="game" class="hidden">
+    <div class="gamebar"><span id="roundInfo"></span><button class="quit" id="quitBtn">✕ Beenden</button></div>
     <div class="bar" id="bar"></div>
     <div class="marks" id="marks"></div>
 
@@ -144,6 +180,7 @@
       <h2 id="resTitle"></h2>
       <p class="song" id="resSong"></p>
       <div id="resMeta"></div>
+      <p class="gain" id="resGain"></p>
       <div class="actions">
         <button class="main" id="nextBtn">Nächster Song ⏎</button>
         <button id="listenBtn">▶ Hörprobe anhören</button>
@@ -153,7 +190,24 @@
     </div>
   </section>
 
-  <div id="status">Lade Songs…</div>
+  <!-- ===== Ergebnis am Ende einer Runde ===== -->
+  <section id="over" class="hidden">
+    <div class="result">
+      <h2 id="overTitle"></h2>
+      <div class="big" id="overScore"></div>
+      <p id="overInfo"></p>
+      <ol class="recap" id="recap"></ol>
+      <div class="credit">Hörproben bereitgestellt von iTunes</div>
+      <div class="actions">
+        <button class="main" id="againBtn">Nochmal ⏎</button>
+        <button id="menuBtn">Einstellungen ändern</button>
+        <button id="shareScoreBtn">Ergebnis teilen</button>
+      </div>
+      <div id="overMsg"></div>
+    </div>
+  </section>
+
+  <div id="status"></div>
 
   <footer>Ohrwurm ist ein nicht-kommerzielles Schulprojekt. Hörproben bereitgestellt von iTunes (Apple),
     alle Rechte liegen bei den Künstler:innen. Nach jeder Runde findest du den Song bei Apple Music.</footer>
@@ -171,16 +225,25 @@
 /* ================= Einstellungen ================= */
 const GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["deutschrap","Deutschrap"],["pop","Pop"],["rnb","R&B"]];
 const ERAS   = [["alle","Alle"],["klassiker","Klassiker"],["2000er","2000er"],["2010er","2010er"],["2020er","2020er"]];
-// Jede Schwierigkeit hat 5 Stufen: so viele Sekunden hörst du nach 0, 1, 2, 3, 4 Fehlversuchen
-// Der Ausschnitt startet kurz nach dem Anfang der Hörprobe (Apple blendet die ersten Momente ein)
+// Die Sekunden sind immer gleich (wie früher bei "Unmöglich"): so viele Sekunden hörst du
+// nach 0, 1, 2, 3, 4 Fehlversuchen. Der Ausschnitt startet kurz nach dem Anfang der Hörprobe
+// (Apple blendet die ersten Momente ein).
 const START_MS = 1500;
+const STAGES = [0.1, 0.3, 1, 4, 12];
+// Punkte im Runden-Modus: erkannt nach 0, 1, 2, 3, 4 Fehlversuchen
+const POINTS = [100, 80, 60, 40, 20];
+const ROUNDS = 10, LIVES = 3;
+// Die Schwierigkeit bestimmt, WIE BEKANNT die Songs sind. Alle Songs (im gewählten Genre/Jahrzehnt)
+// werden von "riesiger Hit" bis "kennen nur Fans" sortiert, jede Stufe nimmt einen Bereich davon
+// (0 = bekanntester Song, 1 = unbekanntester). Die Bereiche überlappen etwas, damit es fließend ist.
 const LEVELS = [
-  ["leicht","Leicht",   [2, 4, 7, 11, 16]],
-  ["mittel","Mittel",   [1, 2, 4, 8, 16]],
-  ["schwer","Schwer",   [0.5, 1, 3, 7, 15]],
-  ["profi","Profi",     [0.25, 0.5, 2, 6, 15]],
-  ["unmoeglich","Unmöglich", [0.1, 0.3, 1, 4, 12]],
+  ["leicht",     "Leicht",    "Nur die allergrößten Hits",              [0,    0.3]],
+  ["mittel",     "Mittel",    "Bekannte Songs, die man oft hört",       [0.2,  0.5]],
+  ["schwer",     "Schwer",    "Auch Songs, die nicht jeder kennt",      [0.4,  0.7]],
+  ["profi",      "Profi",     "Für Leute, die ganze Alben kennen",      [0.6,  0.88]],
+  ["unmoeglich", "Unmöglich", "Die unbekanntesten Songs, nur für Fans", [0.78, 1]],
 ];
+const MODES = [["runden", "Runden"], ["leben", "3 Leben"]];
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
@@ -198,16 +261,22 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
   set(k, v) { try { localStorage.setItem("ohrwurm-" + k, JSON.stringify(v)) } catch {} },
 };
-let opt = store.get("opt", { genre: "hiphop", era: "alle", level: "mittel" });
+let opt = { mode: "runden", genre: "hiphop", era: "alle", level: "mittel", ...store.get("opt", {}) };
+if (!LEVELS.some(l => l[0] === opt.level)) opt.level = "mittel";
+let best = store.get("best", {});   // Rekorde pro Modus + Schwierigkeit, z. B. "runden-mittel": 640
+// Die laufende Partie: Modus, Punkte, Leben, wie viele Songs schon, und eine Liste für die Übersicht am Ende
+let game = null;
 let stats = store.get("stats", { played: 0, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0] });
 
-const stages = () => LEVELS.find(l => l[0] === opt.level)[2];
+const stages = () => STAGES;
+const levelName = id => LEVELS.find(l => l[0] === id)[1];
 const fmt = s => String(s).replace(".", ",") + " s";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ================= Auswahl-Leisten ================= */
-function tabs(el, list, key, onChange) {
-  el.innerHTML = list.map(([id, name]) => `<button data-id="${id}" aria-pressed="${opt[key] === id}">${esc(name)}</button>`).join("");
+function tabs(el, list, key, onChange, keepHtml) {
+  if (!keepHtml) el.innerHTML = list.map(([id, name]) => `<button data-id="${id}" aria-pressed="${opt[key] === id}">${esc(name)}</button>`).join("");
+  else [...el.children].forEach(c => c.setAttribute("aria-pressed", c.dataset.id === opt[key]));
   el.onclick = e => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     opt[key] = b.dataset.id; store.set("opt", opt);
@@ -225,8 +294,40 @@ function updateEras() {
     opt.era = "alle"; [...$("eras").children].forEach(c => c.setAttribute("aria-pressed", c.dataset.id === "alle"));
   }
 }
-function pool() {
+// Alle Songs im gewählten Genre + Jahrzehnt, egal wie bekannt
+function basePool() {
   return SONGS.filter(s => (opt.genre === "alle" || s.genre === opt.genre) && (opt.era === "alle" || s.era === opt.era));
+}
+// Davon der Teil, der zur Schwierigkeit passt
+let poolCache = { key: "", list: [] };
+function pool() {
+  const key = opt.genre + opt.era + opt.level;
+  if (poolCache.key === key) return poolCache.list;
+  const all = basePool().sort((a, b) => a.fame - b.fame), n = all.length;
+  const [lo, hi] = LEVELS.find(l => l[0] === opt.level)[3];
+  let a = Math.floor(lo * n), b = Math.ceil(hi * n);
+  // Bei kleinen Auswahlen (z. B. Deutschrap-Klassiker) mindestens 10 Songs nehmen
+  while (b - a < Math.min(10, n)) { if (a > 0) a--; if (b < n) b++; }
+  poolCache = { key, list: all.slice(a, b) };
+  return poolCache.list;
+}
+// Wie bekannt ist ein Song? Die Songliste ist so aufgebaut: pro Künstler stehen seine Songs
+// hintereinander, sortiert nach Beliebtheit bei Apple (1. = größter Hit). Außerdem stehen die
+// bekanntesten Künstler eines Genres eher vorne. Daraus wird eine Zahl von 0 (Mega-Hit) bis 1.
+function computeFame() {
+  const parts = a => new Set(a.toLowerCase().split(/\s*(?:&|,| x | feat\.? | featuring )\s*/).filter(Boolean));
+  let key = null, rank = 0, block = -1;
+  for (const s of SONGS) {
+    const p = parts(s.artist), common = key ? [...key].filter(x => p.has(x)) : [];
+    if (common.length) { key = new Set(common); rank++; } else { key = p; rank = 0; block++; }
+    s.rank = rank; s.block = block;
+  }
+  const byGenre = {};
+  for (const s of SONGS) (byGenre[s.genre] ??= []).includes(s.block) || byGenre[s.genre].push(s.block);
+  for (const s of SONGS) {
+    const list = byGenre[s.genre], pos = list.length > 1 ? list.indexOf(s.block) / (list.length - 1) : 0;
+    s.fame = 0.7 * Math.min(s.rank, 6) / 6 + 0.3 * pos;
+  }
 }
 
 /* ================= Song laden ================= */
@@ -289,8 +390,11 @@ function load(song) {
   return cache.get(song.path);
 }
 function pickSong(exclude) {
-  const p = pool().filter(s => !recent.includes(s.path) && !bad.has(s.path) && s.path !== exclude);
-  return p[Math.floor(Math.random() * p.length)] || pool()[0];
+  const ok = pool().filter(s => !bad.has(s.path) && s.path !== exclude);
+  // Möglichst keinen Song wiederholen, der gerade erst dran war. Bei kleiner Auswahl geht das nicht immer.
+  const fresh = ok.filter(s => !recent.includes(s.path));
+  const p = fresh.length ? fresh : ok.length ? ok : pool();
+  return p[Math.floor(Math.random() * p.length)];
 }
 // Sucht einen Song, dessen Hörprobe sich laden lässt
 async function prepare(forced) {
@@ -302,7 +406,12 @@ async function prepare(forced) {
   }
   return null;
 }
-function prepareNext() { nextReady = prepare(); }
+function prepareNext() { dropNext(); nextReady = prepare(); }
+// Ein vorbereiteter Song wird nicht mehr gebraucht (z. B. Genre geändert): Speicher freigeben
+function dropNext() {
+  const old = nextReady; nextReady = null;
+  old?.then(n => { if (n && n.song !== current) cache.delete(n.song.path); });
+}
 
 let loading = false;
 async function newSong(forced) {
@@ -312,13 +421,15 @@ async function newSong(forced) {
 }
 async function swapIn(forced) {
   stopPlay(); done = false; stage = 0; tries = [];
-  $("reveal").classList.add("hidden"); $("game").classList.remove("hidden");
+  show("game");
   $("guess").value = ""; closeSugg();
   $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
   let next = forced ? await prepare(forced) : await (nextReady || prepare());
   // Passt der vorbereitete Song nicht mehr zum gewählten Genre/Jahrzehnt? Dann neu.
-  if (next && !pool().includes(next.song)) next = await prepare();
+  if (!game) return;   // inzwischen auf "Beenden" getippt
+  if (next && !forced && !pool().includes(next.song)) { cache.delete(next.song.path); next = await prepare(); }
   if (!next) { $("status").textContent = "Konnte keinen Song laden. Prüfe dein Internet."; nextReady = null; return; }
+  game.n++; updateHud();
   if (current) cache.delete(current.path);   // Speicher freigeben
   current = next.song; current.buf = next.buf;
   recent = [current.path, ...recent].slice(0, 40);
@@ -493,20 +604,88 @@ function finish(won) {
   stats.played++;
   if (won) { stats.won++; stats.streak++; stats.dist[stage]++; stats.best = Math.max(stats.best, stats.streak); }
   else stats.streak = 0;
-  store.set("stats", stats); updateStreak();
+  store.set("stats", stats);
+  // Punkte und Leben
+  const pts = won ? POINTS[stage] : 0;
+  game.score += pts; if (won) game.hits++; else game.lives--;
+  game.recap.push({ song: current, won, stage });
+  updateHud();
   render();
   $("resTitle").textContent = won ? ["Sofort erkannt!", "Stark!", "Gut gehört!", "Knapp!", "Gerade noch!"][stage] : "Nicht erkannt";
   $("resSong").textContent = `${current.title} – ${current.artist}`;
   $("resMeta").innerHTML = `<a class="apple" href="${esc(current.link)}" target="_blank" rel="noopener">Bei Apple Music anhören ↗</a>
     <div class="credit">Hörprobe bereitgestellt von iTunes</div>`;
+  $("resGain").textContent =
+    game.mode === "runden" ? (won ? `+${pts} Punkte` : "+0 Punkte") :
+    game.mode === "leben" ? (won ? "Leben bleibt!" : game.lives ? `Ein Leben weg, noch ${game.lives}` : "Kein Leben mehr übrig") : "";
+  $("nextBtn").textContent = game.mode === "single" ? "Jetzt selbst spielen ⏎" : isOver() ? "Ergebnis ansehen ⏎" : "Nächster Song ⏎";
   $("shareMsg").textContent = "";
-  $("game").classList.add("hidden"); $("reveal").classList.remove("hidden");
+  show("reveal");
   $("nextBtn").focus();
+}
+
+/* ================= Spielmodi ================= */
+// Welcher Bildschirm ist sichtbar? setup = Start, game = raten, reveal = Auflösung, over = Endergebnis
+function show(id) {
+  if (id === "setup") $("status").textContent = "";
+  ["setup", "game", "reveal", "over"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  $("hud").classList.toggle("hidden", id === "setup");
+}
+function isOver() {
+  if (game.mode === "runden") return game.n >= ROUNDS;
+  if (game.mode === "leben") return game.lives <= 0;
+  return true;   // Herausforderung von einem Freund: nur ein Song
+}
+function startGame(mode, forced) {
+  game = { mode: mode || opt.mode, n: 0, score: 0, hits: 0, lives: LIVES, recap: [] };
+  newSong(forced);
+}
+function afterReveal() { if (isOver()) gameOver(); else newSong(); }
+function updateHud() {
+  if (!game) return;
+  const { mode, n, score, lives, hits } = game;
+  $("roundInfo").textContent = mode === "runden" ? `Song ${n} von ${ROUNDS}` : mode === "leben" ? `Song ${n}` : "Herausforderung";
+  $("hud").innerHTML =
+    mode === "runden" ? `${score} Punkte<small>${levelName(opt.level)}</small>` :
+    mode === "leben" ? `<span aria-label="${lives} Leben">${"❤️".repeat(lives)}${"🤍".repeat(LIVES - lives)}</span><small>${hits} erkannt</small>` : "";
+}
+const bestKey = () => game.mode + "-" + opt.level;
+const scoreOf = g => g.mode === "runden" ? g.score : g.hits;
+function gameOver() {
+  stopPlay();
+  if (game.mode === "single") { show("setup"); game = null; return; }
+  const val = scoreOf(game), old = best[bestKey()] ?? 0, isNew = val > old && val > 0;
+  if (isNew) { best[bestKey()] = val; store.set("best", best); }
+  $("overTitle").textContent = isNew ? "Neuer Rekord!" : game.mode === "runden" ? "Runde vorbei" : "Keine Leben mehr";
+  $("overScore").textContent = game.mode === "runden" ? `${val} Punkte` : `${val} erkannt`;
+  $("overInfo").textContent = (game.mode === "runden"
+      ? `${game.hits} von ${ROUNDS} Songs erkannt. `
+      : `Du hast ${game.n} Songs gehört. `) + `Rekord (${levelName(opt.level)}): ${Math.max(val, old)}`;
+  $("recap").innerHTML = game.recap.map(r =>
+    `<li>${r.won ? "✓" : "✗"} <a href="${esc(r.song.link)}" target="_blank" rel="noopener">${esc(r.song.title)} – ${esc(r.song.artist)}</a>${r.won ? ` <small>(Versuch ${r.stage + 1})</small>` : ""}</li>`).join("");
+  $("overMsg").textContent = "";
+  show("over"); updateBest();
+  $("againBtn").focus();
+}
+function quit() {
+  if (game && game.recap.length && game.mode !== "single") { gameOver(); return; }
+  stopPlay(); game = null; show("setup");
+}
+async function shareScore() {
+  const url = location.origin + location.pathname;
+  const text = game.mode === "runden"
+    ? `Ich habe ${game.score} Punkte bei Ohrwurm (${levelName(opt.level)}) geschafft. Schaffst du mehr? 🎧`
+    : `Ich habe bei Ohrwurm ${game.hits} Songs erkannt, bevor meine 3 Leben weg waren (${levelName(opt.level)}). Schaffst du mehr? 🎧`;
+  try {
+    if (navigator.share) { await navigator.share({ title: "Ohrwurm", text, url }); return; }
+    await navigator.clipboard.writeText(text + " " + url);
+    $("overMsg").textContent = "Kopiert! Schick es deinen Freunden.";
+  } catch { $("overMsg").textContent = text + " " + url; }
 }
 
 /* ================= Freund herausfordern ================= */
 async function share() {
-  const url = location.origin + location.pathname + "#s=" + encodeURIComponent(current.path) + "&l=" + opt.level;
+  const url = location.origin + location.pathname + "#s=" + encodeURIComponent(current.path);
   const text = `Erkennst du diesen Song schneller als ich? 🎧 ${url}`;
   try {
     if (navigator.share) { await navigator.share({ title: "Ohrwurm", text, url }); return; }
@@ -516,7 +695,10 @@ async function share() {
 }
 
 /* ================= Statistik ================= */
-function updateStreak() { $("streak").innerHTML = `Serie ${stats.streak}<small>Rekord ${stats.best}</small>`; }
+function updateBest() {
+  const r = best["runden-" + opt.level], l = best["leben-" + opt.level];
+  $("bestLine").textContent = `Deine Rekorde auf ${levelName(opt.level)}: Runden ${r ?? "–"} Punkte · 3 Leben ${l ?? "–"} erkannt`;
+}
 function openStats() {
   const pct = stats.played ? Math.round(stats.won / stats.played * 100) : 0;
   $("nums").innerHTML = [[stats.played, "gespielt"], [pct + " %", "erkannt"], [stats.streak, "Serie"], [stats.best, "Rekord"]]
@@ -529,10 +711,17 @@ function openStats() {
 
 /* ================= Start ================= */
 function initTabs() {
-  tabs($("genres"), GENRES, "genre", () => { updateEras(); newSong(); });
-  tabs($("eras"), ERAS, "era", () => newSong());
-  tabs($("levels"), LEVELS, "level", () => { if (!done) render(); });
-  updateEras();
+  // Bei jeder Änderung schon mal einen passenden Song im Hintergrund laden
+  const changed = () => { updateHint(); updateBest(); if (SONGS.length) prepareNext(); };
+  tabs($("modes"), MODES, "mode", changed, true);
+  tabs($("genres"), GENRES, "genre", () => { updateEras(); changed(); });
+  tabs($("eras"), ERAS, "era", changed);
+  tabs($("levels"), LEVELS, "level", changed);
+  updateEras(); updateHint(); updateBest();
+}
+function updateHint() {
+  const l = LEVELS.find(l => l[0] === opt.level);
+  $("levelHint").textContent = `${l[1]}: ${l[2]}. Du hörst immer erst 0,1 Sekunden.`;
 }
 
 $("playBtn").onclick = () => play();
@@ -543,7 +732,12 @@ if (DEBUG) {
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(); });
 $("skipBtn").onclick = skip;
-$("nextBtn").onclick = () => newSong();
+$("nextBtn").onclick = afterReveal;
+$("startBtn").onclick = () => startGame();
+$("againBtn").onclick = () => startGame(game.mode);
+$("menuBtn").onclick = () => { game = null; show("setup"); };
+$("quitBtn").onclick = quit;
+$("shareScoreBtn").onclick = shareScore;
 $("shareBtn").onclick = share;
 $("listenBtn").onclick = () => { play(); $("listenBtn").textContent = playing ? "⏸ Stopp" : "▶ Hörprobe anhören"; };
 $("statsBtn").onclick = openStats;
@@ -559,22 +753,27 @@ $("guess").onkeydown = e => {
 };
 $("sugg").onmousedown = e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); submit(suggList[+li.dataset.i]); } };
 $("guess").onblur = () => setTimeout(closeSugg, 150);
-document.addEventListener("keydown", e => { if (e.key === "Enter" && done && document.activeElement.tagName !== "INPUT" && !$("stats").open) { e.preventDefault(); newSong(); } });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "BUTTON" || $("stats").open) return;
+  if (!$("reveal").classList.contains("hidden")) { e.preventDefault(); afterReveal(); }
+  else if (!$("over").classList.contains("hidden")) { e.preventDefault(); startGame(game.mode); }
+});
 
 (async () => {
   try {
     const rows = await (await fetch("songs.json")).json();
     SONGS = rows.map(([id, artist, title, genre, era, year, preview, link]) => ({ path: String(id), artist, title, genre, era, year, preview, link, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
-  initTabs(); updateStreak();
+  computeFame();
+  initTabs();
   const h = new URLSearchParams(location.hash.slice(1));
   const forced = h.get("s") && SONGS.find(x => x.path === h.get("s"));
-  if (h.get("l") && LEVELS.some(l => l[0] === h.get("l"))) { opt.level = h.get("l"); initTabs(); }
   history.replaceState(null, "", location.pathname);
-
-  // Erste Hörprobe laden; der Play-Knopf wird aktiv, sobald sie fertig ist
-  nextReady = prepare(forced || null);
-  newSong();
+  $("startBtn").disabled = false; $("startBtn").textContent = "Los geht's";
+  // Link von einem Freund: direkt diesen einen Song spielen
+  if (forced) { startGame("single", forced); return; }
+  // Ersten Song schon laden, während du noch auswählst
+  prepareNext();
 })();
 }
 </script>
