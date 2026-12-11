@@ -79,6 +79,12 @@
   #shareMsg{font-size:13px;margin-top:6px;min-height:20px;word-break:break-all}
   #scWrap{height:0;overflow:hidden;margin-top:12px}
   #scWrap.show{height:166px}
+  /* Freischalt-Modus: nur der Play-Knopf des Players ist sichtbar, Titel bleibt verdeckt */
+  #scWrap{position:relative}
+  #scWrap.unlocking{height:66px}
+  #mask{display:none;position:absolute;left:66px;top:0;right:0;bottom:0;background:var(--card);border:2px solid var(--ink);
+    align-items:center;padding:0 12px;font-weight:700;font-size:14px}
+  #scWrap.unlocking #mask{display:flex}
 
   /* Statistik */
   dialog{border:3px solid var(--ink);padding:20px;max-width:420px;width:calc(100% - 28px);background:var(--card);box-shadow:8px 8px 0 var(--ink)}
@@ -153,9 +159,9 @@
     </div>
   </section>
 
-  <div id="scWrap"><iframe id="sc" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay"
+  <div id="scWrap"><div id="mask">◀ Hier einmal tippen</div><iframe id="sc" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay"
     src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fdrake&auto_play=false"></iframe></div>
-  <div class="unlock hidden" id="unlock">📱 Dein Handy blockiert noch den Ton. Tippe einmal oben im SoundCloud-Player auf ▶. Danach funktioniert der große Knopf.</div>
+  <div class="unlock hidden" id="unlock">📱 Dein Handy blockiert noch den Ton. Tippe einmal auf den orangen ▶-Knopf links. Danach funktioniert der große Knopf.</div>
   <div id="status">Lade Songs…</div>
 
   <footer>Ohrwurm ist ein nicht-kommerzielles Schulprojekt. Die Musik wird über den offiziellen SoundCloud-Player gestreamt,
@@ -254,7 +260,7 @@ function loadTrack(song) {
   return new Promise(res => {
     const t = setTimeout(() => res(false), 9000);
     widget.load("https://soundcloud.com/" + song.path, {
-      auto_play: false, show_comments: false, show_teaser: false,
+      auto_play: false, show_comments: false, show_teaser: false, visual: false, show_artwork: false, show_user: false,
       callback: () => widget.getCurrentSound(s => { clearTimeout(t); res(!!(s && s.id)); }),
     });
   });
@@ -270,7 +276,7 @@ function play() {
   // iPhone/iPad: Safari erlaubt Ton aus eingebetteten Playern oft erst nach einem echten Tipp
   // in den Player. Kommt nach 2,5 s kein Ton, zeigen wir den Player und einen Hinweis.
   clearTimeout(unlockTimer);
-  unlockTimer = setTimeout(() => { if (playing && !heard) { $("scWrap").classList.add("show"); $("unlock").classList.remove("hidden"); } }, 2500);
+  unlockTimer = setTimeout(() => { if (playing && !heard) { $("scWrap").classList.add("unlocking"); $("unlock").classList.remove("hidden"); } }, 2500);
 }
 function stopPlay() {
   if (widget && playing) widget.pause();
@@ -290,8 +296,7 @@ function onProgress(e) {
   // Bis das Zurückspulen auf 0 angekommen ist, können noch alte Positionen gemeldet werden
   if (seeking) { if (pos > 150) return; seeking = false; }
   if (!heard && pos > 0) {   // Ton läuft: Hinweis und Player wieder ausblenden
-    heard = true; $("unlock").classList.add("hidden");
-    if (!done) $("scWrap").classList.remove("show");
+    heard = true; $("unlock").classList.add("hidden"); $("scWrap").classList.remove("unlocking");
   }
   drawFill(pos);
   if (pos > 0) armTimer(pos);
