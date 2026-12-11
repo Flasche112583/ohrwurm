@@ -1,6 +1,6 @@
 # Ohrwurm
 
-Ein Song-Ratespiel mit Musik von SoundCloud. Du hörst nur einen winzigen Ausschnitt und tippst den Song ein. Jeder Fehlversuch oder Skip schaltet ein längeres Stück frei.
+Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt und tippst den Song ein. Jeder Fehlversuch oder Skip schaltet ein längeres Stück frei.
 
 **Spielen:** https://flasche112583.github.io/ohrwurm/
 
@@ -14,17 +14,18 @@ Ein Song-Ratespiel mit Musik von SoundCloud. Du hörst nur einen winzigen Aussch
 
 ## Dateien
 - `index.html` – das ganze Spiel (HTML, CSS, JavaScript)
-- `songs.json` – die Songliste: `[SoundCloud-Pfad, Künstler, Titel, Genre, Jahrzehnt, Jahr]`
-
-Neue Songs hinzufügen: einfach eine Zeile in `songs.json` ergänzen. Der Pfad ist der Teil der SoundCloud-Adresse nach `soundcloud.com/`.
+- `songs.json` – die Songliste: `[Apple-ID, Künstler, Titel, Genre, Jahrzehnt, Jahr, Hörproben-URL, Apple-Music-Link]`
 
 ## Wie die Musik reinkommt
-Das Spiel nutzt das offizielle [SoundCloud Widget](https://developers.soundcloud.com/docs/api/html5-widget): einen eingebetteten Player, den man per JavaScript steuert (`load`, `play`, `pause`, `seekTo`). Dafür braucht man keinen API-Schlüssel.
+Die Songs sind 30-Sekunden-Hörproben von Apple ([iTunes Search API](https://performance-partners.apple.com/search-api)).
+Das Spiel lädt eine Hörprobe komplett, wandelt sie mit `decodeAudioData` in rohe Audiodaten um und spielt sie
+über die **Web Audio API** ab. Start und Stopp sind dadurch auf 1/44100 Sekunde genau, auch am iPhone.
+Während du rätst, wird der nächste Song schon im Hintergrund geladen.
 
-## Regeln (SoundCloud-Nutzungsbedingungen)
+## Regeln
 - Nicht kommerziell: keine Werbung, kein Geld verdienen.
-- Künstler nennen und verlinken: Nach jeder Runde zeigt das Spiel den echten Player und den Link.
-- Keine Songs herunterladen oder speichern, nur streamen.
+- Bei jedem Song steht „Hörprobe bereitgestellt von iTunes“ und ein Link zu Apple Music.
+- Hörproben werden nur abgespielt, nicht gespeichert.
 
 ## In Framer einbauen
 In Framer ein **Embed**-Element einfügen, Typ „URL“, und die Spiel-Adresse oben eintragen.

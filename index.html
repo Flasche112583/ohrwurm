@@ -73,19 +73,12 @@
   .result h2{font:400 32px/1.05 Anton,Impact,sans-serif;margin:0 0 4px}
   .result .song{font-size:20px;font-weight:700;margin:0}
   .result a{color:var(--ink)}
+  .apple{display:inline-block;margin-top:8px;padding:6px 12px;background:var(--ink);color:#fff!important;text-decoration:none;font-weight:700;font-size:14px}
+  .credit{font-size:12px;margin-top:6px}
   .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .actions button{flex:1 1 160px;padding:10px 14px}
   .actions .main{background:var(--ink);color:var(--bg)}
   #shareMsg{font-size:13px;margin-top:6px;min-height:20px;word-break:break-all}
-  #scWrap{height:0;overflow:hidden;margin-top:12px}
-  #scWrap.show{height:166px}
-  /* Freischalt-Modus: nur der Play-Knopf des Players ist sichtbar, Titel bleibt verdeckt */
-  #scWrap{position:relative}
-  #scWrap iframe.off{position:absolute;left:-9999px;top:0}
-  #scWrap.unlocking{height:66px}
-  #mask{display:none;position:absolute;left:66px;top:0;right:0;bottom:0;background:var(--card);border:2px solid var(--ink);
-    align-items:center;padding:0 12px;font-weight:700;font-size:14px}
-  #scWrap.unlocking #mask{display:flex}
 
   /* Statistik */
   dialog{border:3px solid var(--ink);padding:20px;max-width:420px;width:calc(100% - 28px);background:var(--card);box-shadow:8px 8px 0 var(--ink)}
@@ -99,7 +92,6 @@
   .dist i{display:block;height:20px;background:var(--accent);color:#fff;font-style:normal;padding:0 6px;font-weight:700;min-width:22px}
   #status{margin-top:12px;font-weight:600;min-height:22px}
   footer{margin-top:34px;font-size:12px;border-top:2px solid var(--ink);padding-top:8px}
-  .unlock{margin-top:12px;border:2px solid var(--ink);background:var(--card);padding:10px 12px;font-size:14px;font-weight:600}
   @media (max-width:600px){
     h1{font-size:38px}
     .lbl{display:none}
@@ -160,12 +152,10 @@
     </div>
   </section>
 
-  <div id="scWrap"><div id="mask">◀ Hier einmal tippen</div></div>
-  <div class="unlock hidden" id="unlock">📱 Dein Handy blockiert noch den Ton. Tippe einmal auf den orangen ▶-Knopf links. Danach funktioniert der große Knopf.</div>
   <div id="status">Lade Songs…</div>
 
-  <footer>Ohrwurm ist ein nicht-kommerzielles Schulprojekt. Die Musik wird über den offiziellen SoundCloud-Player gestreamt,
-    alle Rechte liegen bei den Künstler:innen. Nach jeder Runde siehst du den Original-Track mit Link.</footer>
+  <footer>Ohrwurm ist ein nicht-kommerzielles Schulprojekt. Hörproben bereitgestellt von iTunes (Apple),
+    alle Rechte liegen bei den Künstler:innen. Nach jeder Runde findest du den Song bei Apple Music.</footer>
 </main>
 
 <dialog id="stats">
@@ -175,15 +165,13 @@
   <div class="actions"><button class="main" id="closeStats">Schließen</button></div>
 </dialog>
 
-<script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
 {
 /* ================= Einstellungen ================= */
 const GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["deutschrap","Deutschrap"],["pop","Pop"],["rnb","R&B"]];
 const ERAS   = [["alle","Alle"],["klassiker","Klassiker"],["2000er","2000er"],["2010er","2010er"],["2020er","2020er"]];
 // Jede Schwierigkeit hat 5 Stufen: so viele Sekunden hörst du nach 0, 1, 2, 3, 4 Fehlversuchen
-// Der Ausschnitt startet kurz nach dem Anfang: Viele Songs beginnen mit Stille oder leisem Einblenden,
-// und das iPhone verschluckt beim Starten die ersten Millisekunden.
+// Der Ausschnitt startet kurz nach dem Anfang der Hörprobe (Apple blendet die ersten Momente ein)
 const START_MS = 1500;
 const LEVELS = [
   ["leicht","Leicht",   [2, 4, 7, 11, 16]],
@@ -195,7 +183,7 @@ const LEVELS = [
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
-let heard = false, unlockTimer, safety, deadTimer, base = null, anim, lastRep = { pos: 0, at: 0 }, lastPaused = 0, SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
+let SONGS = [], ctx = null, src = null, gainNode = null, startedAt = 0, anim, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
 let tries = [], recent = [];
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
@@ -233,168 +221,108 @@ function pool() {
 }
 
 /* ================= Song laden ================= */
-// Zwei unsichtbare SoundCloud-Player: Während du rätst, lädt und prüft der zweite
-// schon den nächsten Song. Bei "Nächster Song" werden die beiden nur getauscht.
-const players = [];          // [{ el, w, probeHit }]
-let act = 0;                 // Index des aktiven Players
-let nextReady = null;        // Promise auf den vorbereiteten nächsten Song
-let failedProbes = 0;
-const bad = new Set(store.get("bad", []));   // Songs, die hier nie Ton hatten
+// Die Hörprobe (30 s, ca. 1 MB) wird komplett geladen und in rohe Audiodaten umgewandelt
+// (decodeAudioData). Danach spielt der Browser sie selbst ab: Start und Stopp sind
+// auf die Abtastrate genau, also auf 1/44100 Sekunde.
+const cache = new Map();     // id -> Promise<AudioBuffer|null>
+let nextReady = null;
+const bad = new Set(store.get("bad2", []));
 
+function audio() {
+  // iPhone: Web-Audio wäre sonst im Stumm-Modus (Schalter an der Seite) nicht zu hören
+  if (navigator.audioSession) try { navigator.audioSession.type = "playback"; } catch {}
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  return ctx;
+}
+async function fetchBuffer(song) {
+  const get = async url => { const r = await fetch(url); if (!r.ok) throw r.status; return audio().decodeAudioData(await r.arrayBuffer()); };
+  try { return await get(song.preview); }
+  catch {
+    // Hörproben-Adressen ändern sich manchmal. Dann fragen wir Apple nach der aktuellen.
+    try {
+      const j = await (await fetch("https://itunes.apple.com/lookup?country=de&id=" + song.path)).json();
+      const u = j.results?.[0]?.previewUrl; if (!u) return null;
+      song.preview = u; return await get(u);
+    } catch { return null; }
+  }
+}
+function load(song) {
+  if (!cache.has(song.path)) cache.set(song.path, fetchBuffer(song));
+  return cache.get(song.path);
+}
 function pickSong(exclude) {
   const p = pool().filter(s => !recent.includes(s.path) && !bad.has(s.path) && s.path !== exclude);
   return p[Math.floor(Math.random() * p.length)] || pool()[0];
 }
-
-// Lädt Songs in einen Player, bis einer wirklich Ton liefert
-async function prepare(pl, forced) {
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const song = forced || pickSong(players[act]?.song?.path);
-    forced = null;
-    if (await loadInto(pl, song)) { pl.song = song; return song; }
-    bad.add(song.path); store.set("bad", [...bad].slice(-300));
+// Sucht einen Song, dessen Hörprobe sich laden lässt
+async function prepare(forced) {
+  for (let i = 0; i < 6; i++) {
+    const song = forced || pickSong(current?.path); forced = null;
+    const buf = await load(song);
+    if (buf) return { song, buf };
+    bad.add(song.path); store.set("bad2", [...bad].slice(-300)); cache.delete(song.path);
   }
   return null;
 }
-
-function loadInto(pl, song) {
-  return new Promise(res => {
-    const t = setTimeout(() => res(false), 8000);
-    pl.w.load("https://soundcloud.com/" + song.path, {
-      auto_play: false, single_active: false, show_comments: false, show_teaser: false, visual: false, show_artwork: false,
-      // "BLOCK" = in diesem Land gesperrt (z. B. manche US-Songs in Deutschland)
-      callback: () => pl.w.getCurrentSound(async s => {
-        clearTimeout(t);
-        if (!(s && s.id && s.playable !== false && s.policy !== "BLOCK")) return res(false);
-        res(await probe(pl));
-      }),
-    });
-  });
-}
-
-// Stummer Probelauf: Manche Tracks laden zwar, liefern aber keinen Ton.
-// Wir spielen kurz ohne Lautstärke und schauen, ob die Position weiterläuft.
-// iPhone/iPad erkennen (iPads melden sich teils als Mac mit Touchscreen)
-const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-async function probe(pl) {
-  // Auf iPhone/iPad ignoriert Safari die Lautstärke: Der "stumme" Test wäre laut zu hören
-  // und würde den laufenden Song stören. Dort prüfen wir erst beim echten Abspielen.
-  if (IOS) return true;
-  const ok = await new Promise(r => {
-    pl.probeHit = () => r(true);
-    pl.w.setVolume(0); pl.w.seekTo(0); pl.w.play();
-    setTimeout(() => r(false), 2000);
-  });
-  pl.probeHit = null;
-  pl.w.pause(); pl.w.seekTo(0);
-  await new Promise(r => setTimeout(r, 150));   // Pause und Zurückspulen ankommen lassen
-  pl.w.setVolume(100);
-  if (ok) { heard = true; failedProbes = 0; return true; }
-  // Noch nie Ton gehört? Dann blockiert evtl. das Handy (iPhone). Nach 3 Fehlschlägen trotzdem nehmen.
-  if (!heard && ++failedProbes >= 3) return true;
-  return false;
-}
-
-function prepareNext() {
-  nextReady = prepare(players[1 - act]);
-}
+function prepareNext() { nextReady = prepare(); }
 
 let loading = false;
 async function newSong(forced) {
-  if (loading) return;   // doppelte Klicks ignorieren
+  if (loading) return;
   loading = true;
   try { await swapIn(forced); } finally { loading = false; }
 }
 async function swapIn(forced) {
-  stopPlay(); lastPaused = 0; done = false; stage = 0; tries = [];
+  stopPlay(); done = false; stage = 0; tries = [];
   $("reveal").classList.add("hidden"); $("game").classList.remove("hidden");
-  $("scWrap").classList.remove("show"); $("guess").value = ""; closeSugg();
+  $("guess").value = ""; closeSugg();
   $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
-
-  let song;
-  if (forced) { await nextReady; song = await prepare(players[1 - act], forced); }
-  else {
-    song = await nextReady;
-    // Passt der vorbereitete Song nicht mehr zum gewählten Genre/Jahrzehnt? Dann neu.
-    if (song && !pool().includes(song)) song = await prepare(players[1 - act]);
-  }
-  if (!song) { $("status").textContent = "Konnte keinen Song laden. Prüfe dein Internet oder versuch es in ein paar Minuten nochmal (SoundCloud bremst manchmal)."; prepareNext(); return; }
-
-  // Player tauschen: der vorbereitete wird aktiv
-  act = 1 - act; widget = players[act].w;
-  players.forEach((pl, i) => pl.el.classList.toggle("off", i !== act));
-  current = song; recent = [song.path, ...recent].slice(0, 40);
+  let next = forced ? await prepare(forced) : await (nextReady || prepare());
+  // Passt der vorbereitete Song nicht mehr zum gewählten Genre/Jahrzehnt? Dann neu.
+  if (next && !pool().includes(next.song)) next = await prepare();
+  if (!next) { $("status").textContent = "Konnte keinen Song laden. Prüfe dein Internet."; nextReady = null; return; }
+  if (current) cache.delete(current.path);   // Speicher freigeben
+  current = next.song; current.buf = next.buf;
+  recent = [current.path, ...recent].slice(0, 40);
   $("status").textContent = ""; $("playBtn").disabled = false;
   render();
-  prepareNext();   // gleich den übernächsten vorbereiten
+  prepareNext();   // den nächsten schon im Hintergrund laden
 }
 
 /* ================= Abspielen ================= */
 function play() {
   if (playing) { stopPlay(); return; }
-  const len = done ? 30 : stages()[stage];
-  stopAt = len * 1000; base = null; lastRep = { pos: 0, at: 0 };
-  playing = true; $("playBtn").classList.add("playing"); setIcon(true);
-  widget.seekTo(START_MS); widget.setVolume(100); widget.play();
-  // Notbremse: Egal was passiert, irgendwann ist Schluss (großzügig, weil das Handy puffern kann)
-  clearTimeout(safety);
-  safety = setTimeout(() => { if (playing && heard) stopPlay(true); }, stopAt + 5000);
-  // Kommt trotz funktionierendem Ton nach 4 s nichts: Song ist kaputt -> nächster
-  clearTimeout(deadTimer);
-  deadTimer = setTimeout(() => {
-    if (playing && heard && base === null && !done && current) {
-      bad.add(current.path); store.set("bad", [...bad].slice(-300));
-      stopPlay(); $("status").textContent = "Dieser Song spielt nicht, nehme einen anderen…"; newSong();
-    }
-  }, 4000);
-  // iPhone/iPad: Safari erlaubt Ton aus eingebetteten Playern oft erst nach einem echten Tipp
-  // in den Player. Kommt nach 2,5 s kein Ton, zeigen wir den Player und einen Hinweis.
-  clearTimeout(unlockTimer);
-  unlockTimer = setTimeout(() => { if (playing && !heard) { $("scWrap").classList.add("unlocking"); $("unlock").classList.remove("hidden"); } }, 2500);
+  const c = audio();
+  if (c.state !== "running") c.resume();   // iPhone: Ton erst nach einem Tipp erlaubt
+  const len = done ? Math.max(0, current.buf.duration - START_MS / 1000) : stages()[stage];
+  stopAt = len * 1000;
+  src = c.createBufferSource(); src.buffer = current.buf;
+  // Ganz kurze Ein-/Ausblendung (3 ms), damit es beim Abschneiden nicht knackt
+  gainNode = c.createGain(); src.connect(gainNode).connect(c.destination);
+  const t = c.currentTime + 0.03, end = t + len;
+  gainNode.gain.setValueAtTime(0, t); gainNode.gain.linearRampToValueAtTime(1, t + 0.003);
+  gainNode.gain.setValueAtTime(1, Math.max(t + 0.003, end - 0.003)); gainNode.gain.linearRampToValueAtTime(0, end);
+  src.start(t, START_MS / 1000, len);   // startet bei t, ab Sekunde 1,5 der Probe, spielt genau len Sekunden
+  const mine = src;
+  src.onended = () => { if (playing && src === mine) stopPlay(true); };
+  startedAt = t; playing = true; setIcon(true); $("playBtn").classList.add("playing");
+  const tick = () => {
+    if (!playing) return;
+    // Der Balken liest die Zeit direkt aus der Audio-Uhr: läuft also exakt mit dem Ton
+    drawFill(Math.max(0, Math.min((c.currentTime - startedAt) * 1000, stopAt)));
+    anim = requestAnimationFrame(tick);
+  };
+  cancelAnimationFrame(anim); anim = requestAnimationFrame(tick);
 }
 function stopPlay(reached) {
-  if (widget && playing) widget.pause();
   cancelAnimationFrame(anim);
-  // Reguläres Ende: Balken genau auf die Grenze der Stufe setzen
-  if (reached === true && playing) drawFill(stopAt);
-  if (playing && base !== null) lastPaused = base + lastRep.pos;
-  clearTimeout(unlockTimer); clearTimeout(safety); clearTimeout(deadTimer);
-  playing = false; clearTimeout(stopTimer); stopTimer = null; setIcon(false); $("playBtn").classList.remove("playing");
+  if (reached === true && playing) drawFill(stopAt);   // genau auf die Stufengrenze
+  if (src) { try { src.onended = null; src.stop(); } catch {} src = null; }
+  playing = false; setIcon(false); $("playBtn").classList.remove("playing");
 }
 function setIcon(p) {
   $("playBtn").innerHTML = p ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
                              : '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
-}
-// Gestoppt wird nach der Position, die SoundCloud meldet, NICHT nach der Uhr.
-// Grund: Am Handy puffert der Player oft kurz. Die Uhr läuft dann weiter, die Musik aber nicht.
-function onProgress(e) {
-  if (!playing && !heard && !done) {   // Erster Tipp direkt im SoundCloud-Player (iPhone)
-    playing = true; base = null; stopAt = stages()[stage] * 1000; setIcon(true);
-  }
-  if (!playing) return;
-  const pos = e.currentPosition;
-  if (base === null) {
-    // Alte Position vom letzten Abspielen (Zurückspulen noch nicht angekommen)? Ignorieren.
-    if (lastPaused > 150 && Math.abs(pos - lastPaused) < 80) return;
-    if (pos <= 0) return;
-    base = Math.abs(pos - START_MS) < 600 ? START_MS : pos;   // klappte das Spulen nicht, zählen wir ab hier
-    if (!heard) { heard = true; $("unlock").classList.add("hidden"); $("scWrap").classList.remove("unlocking"); }
-    const tick = () => {
-      if (!playing) return;
-      // Balken flüssig weiterziehen, aber höchstens 0,3 s über die letzte echte Meldung hinaus
-      const shown = Math.min(lastRep.pos + (performance.now() - lastRep.at), lastRep.pos + 300, stopAt);
-      drawFill(shown); anim = requestAnimationFrame(tick);
-    };
-    cancelAnimationFrame(anim); anim = requestAnimationFrame(tick);
-  }
-  const played = pos - base;
-  lastRep = { pos: played, at: performance.now() };
-  const left = stopAt - played;
-  if (left <= 30) return stopPlay(true);
-  // Timer auf die Restzeit stellen und bei jeder neuen Meldung nachjustieren.
-  // Am iPhone kommen Meldungen nur ca. alle 250 ms – ohne Timer würde dort zu spät gestoppt.
-  clearTimeout(stopTimer);
-  stopTimer = setTimeout(() => stopPlay(true), left - 30);
 }
 
 /* ================= Zeitleiste ================= */
@@ -470,10 +398,10 @@ function finish(won) {
   render();
   $("resTitle").textContent = won ? ["Sofort erkannt!", "Stark!", "Gut gehört!", "Knapp!", "Gerade noch!"][stage] : "Nicht erkannt";
   $("resSong").textContent = `${current.title} – ${current.artist}`;
-  $("resMeta").innerHTML = `<a href="https://soundcloud.com/${esc(current.path)}" target="_blank" rel="noopener">Auf SoundCloud anhören ↗</a>`;
+  $("resMeta").innerHTML = `<a class="apple" href="${esc(current.link)}" target="_blank" rel="noopener">Bei Apple Music anhören ↗</a>
+    <div class="credit">Hörprobe bereitgestellt von iTunes</div>`;
   $("shareMsg").textContent = "";
   $("game").classList.add("hidden"); $("reveal").classList.remove("hidden");
-  $("scWrap").classList.add("show");   // echter Player sichtbar = Namensnennung
   $("nextBtn").focus();
 }
 
@@ -530,7 +458,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && done && doc
 (async () => {
   try {
     const rows = await (await fetch("songs.json")).json();
-    SONGS = rows.map(([path, artist, title, genre, era, year]) => ({ path, artist, title, genre, era, year, words: norm(title + " " + artist).split(" ") }));
+    SONGS = rows.map(([id, artist, title, genre, era, year, preview, link]) => ({ path: String(id), artist, title, genre, era, year, preview, link, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
   initTabs(); updateStreak();
   const h = new URLSearchParams(location.hash.slice(1));
@@ -538,32 +466,8 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && done && doc
   if (h.get("l") && LEVELS.some(l => l[0] === h.get("l"))) { opt.level = h.get("l"); initTabs(); }
   history.replaceState(null, "", location.pathname);
 
-  // Zwei Player anlegen. Der erste startet direkt mit einem echten Song (spart einen Ladevorgang).
-  const first = forced || pickSong();
-  await Promise.all([0, 1].map(i => new Promise(res => {
-    const el = document.createElement("iframe");
-    Object.assign(el, { width: "100%", height: 166, scrolling: "no", frameBorder: "no", allow: "autoplay" });
-    el.src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent("https://soundcloud.com/" + first.path) +
-             "&auto_play=false&single_active=false&show_comments=false&visual=false&show_artwork=false";
-    if (i === 1) el.classList.add("off");
-    $("scWrap").appendChild(el);
-    const pl = { el, w: SC.Widget(el), probeHit: null, song: null };
-    players[i] = pl;
-    let booted = false;
-    pl.w.bind(SC.Widget.Events.READY, () => {
-      if (booted) return; booted = true;   // READY kommt nach jedem load() erneut
-      pl.w.bind(SC.Widget.Events.PLAY_PROGRESS, e => {
-        if (pl.probeHit) { if (e.currentPosition > 0) pl.probeHit(); return; }
-        if (players[act] === pl) onProgress(e);
-      });
-      pl.w.bind(SC.Widget.Events.FINISH, () => { if (players[act] === pl) stopPlay(); });
-      res();
-    });
-  })));
-  // Player 0 hat den ersten Song schon geladen: nur noch stumm prüfen. newSong() tauscht dann auf Player 0
-  // und lässt Player 1 sofort den nächsten Song vorbereiten.
-  act = 1;
-  nextReady = probe(players[0]).then(ok => ok ? (players[0].song = first) : prepare(players[0]));
+  // Erste Hörprobe laden; der Play-Knopf wird aktiv, sobald sie fertig ist
+  nextReady = prepare(forced || null);
   newSong();
 })();
 }
