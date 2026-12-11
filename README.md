@@ -1,16 +1,20 @@
 # Ohrwurm
 
-Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt und tippst den Song ein. Jeder Fehlversuch oder Skip schaltet ein längeres Stück frei.
+Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und tippst den Song ein. Jeder Fehlversuch oder Skip schaltet ein längeres Stück frei (0,3 s, 1 s, 4 s, 12 s).
 
 **Spielen:** https://flasche112583.github.io/ohrwurm/
 
 ## Funktionen
 - Genres: Hip-Hop, Deutschrap, Pop, R&B (oder alle)
 - Jahrzehnte: Klassiker, 2000er, 2010er, 2020er
-- 5 Schwierigkeiten (von 2 Sekunden bis 0,1 Sekunden Start-Ausschnitt)
+- Zwei Spielmodi, vorher auf dem Startbildschirm wählen:
+  - **Runden:** 10 Songs, Punkte je nach Versuch (100, 80, 60, 40, 20)
+  - **3 Leben:** so lange spielen, bis du 3 Songs nicht erkennst
+- 5 Schwierigkeiten: bestimmen, wie bekannt die Songs sind (Leicht = nur die größten Hits, Unmöglich = Songs für echte Fans).
+  Die Bekanntheit schätzt das Spiel aus der Reihenfolge in `songs.json` (pro Künstler stehen die beliebtesten Songs zuerst).
 - Suchfeld mit Vorschlägen über den ganzen Katalog
 - Freund herausfordern: Link zum selben Song
-- Serie, Rekord und Statistik (im Browser gespeichert)
+- Rekorde pro Modus und Schwierigkeit, Statistik (im Browser gespeichert)
 
 ## Dateien
 - `index.html` – das ganze Spiel (HTML, CSS, JavaScript)
