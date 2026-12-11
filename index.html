@@ -236,8 +236,8 @@ async function newSong(forced) {
   $("scWrap").classList.remove("show"); $("guess").value = ""; closeSugg();
   $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
 
-  // Bis zu 5 Versuche, falls ein Track gelöscht oder in Deutschland gesperrt ist
-  for (let attempt = 0; attempt < 5; attempt++) {
+  // Bis zu 8 Versuche, falls ein Track gelöscht oder in Deutschland gesperrt ist
+  for (let attempt = 0; attempt < 8; attempt++) {
     let song = forced;
     if (!song) {
       const p = pool().filter(s => !recent.includes(s.path));
@@ -262,9 +262,31 @@ function loadTrack(song) {
     widget.load("https://soundcloud.com/" + song.path, {
       auto_play: false, show_comments: false, show_teaser: false, visual: false, show_artwork: false, show_user: false,
       // "BLOCK" = in diesem Land gesperrt (z. B. manche US-Songs in Deutschland)
-      callback: () => widget.getCurrentSound(s => { clearTimeout(t); res(!!(s && s.id && s.playable !== false && s.policy !== "BLOCK")); }),
+      callback: () => widget.getCurrentSound(async s => {
+        clearTimeout(t);
+        if (!(s && s.id && s.playable !== false && s.policy !== "BLOCK")) return res(false);
+        res(await probe());
+      }),
     });
   });
+}
+
+// Stummer Probelauf: Manche Tracks laden zwar, liefern aber keinen Ton.
+// Wir spielen kurz ohne Lautstärke und schauen, ob die Position weiterläuft.
+let probeHit = null;
+let failedProbes = 0;
+async function probe() {
+  const ok = await new Promise(r => {
+    probeHit = () => r(true);
+    widget.setVolume(0); widget.seekTo(0); widget.play();
+    setTimeout(() => r(false), 2500);
+  });
+  probeHit = null;
+  widget.pause(); widget.seekTo(0); widget.setVolume(100);
+  if (ok) { heard = true; failedProbes = 0; return true; }
+  // Noch nie Ton gehört? Dann blockiert evtl. das Handy (iPhone). Nach 3 Fehlschlägen trotzdem nehmen.
+  if (!heard && ++failedProbes >= 3) return true;
+  return false;
 }
 
 /* ================= Abspielen ================= */
@@ -289,6 +311,7 @@ function setIcon(p) {
                              : '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
 }
 function onProgress(e) {
+  if (probeHit) { if (e.currentPosition > 0) probeHit(); return; }
   if (!playing && !heard && !done) {   // Erster Tipp direkt im SoundCloud-Player (iPhone)
     playing = true; seeking = false; stopAt = stages()[stage] * 1000; setIcon(true);
   }
