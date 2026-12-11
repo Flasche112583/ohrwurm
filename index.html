@@ -328,8 +328,53 @@ async function swapIn(forced) {
 }
 
 /* ================= Abspielen ================= */
+// iPhone/iPad: Web Audio bleibt dort manchmal einfach "suspended" (stumm). Darum schneiden wir
+// den Ausschnitt dort selbst als kleine WAV-Datei zurecht und spielen ihn mit einem normalen
+// <audio>-Element ab. Die Länge stimmt trotzdem exakt, weil die Datei genau so lang ist.
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let useMedia = IOS || location.search.includes("media"), player = null;
+function clipUrl(buf, from, len) {
+  const sr = buf.sampleRate, ch = Math.min(2, buf.numberOfChannels);
+  const a = Math.floor(from * sr), n = Math.max(1, Math.min(buf.length - a, Math.round(len * sr)));
+  const data = [...Array(ch)].map((_, i) => buf.getChannelData(i));
+  const v = new DataView(new ArrayBuffer(44 + n * ch * 2));
+  const w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n * ch * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true);
+  v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * ch * 2, true);
+  const fade = Math.floor(sr * 0.003);   // 3 ms ein-/ausblenden gegen Knacken
+  let o = 44;
+  for (let i = 0; i < n; i++) {
+    const g = Math.min(1, i / fade, (n - 1 - i) / fade);
+    for (let c = 0; c < ch; c++) { const x = Math.max(-1, Math.min(1, data[c][a + i] * g)); v.setInt16(o, x * 32767, true); o += 2; }
+  }
+  return URL.createObjectURL(new Blob([v], { type: "audio/wav" }));
+}
+let clipSrc = null;
+function playMedia() {
+  if (!player) { player = new Audio(); player.setAttribute("playsinline", ""); player.preload = "auto"; }
+  const len = done ? Math.max(0, current.buf.duration - START_MS / 1000) : stages()[stage];
+  stopAt = len * 1000;
+  if (clipSrc) URL.revokeObjectURL(clipSrc);
+  clipSrc = clipUrl(current.buf, START_MS / 1000, len);
+  player.src = clipSrc;
+  const mine = clipSrc;
+  player.onended = () => { if (playing && clipSrc === mine) stopPlay(true); };
+  player.play().then(() => dbg("media: spielt " + len + " s")).catch(e => {
+    dbg("media: " + e); if (clipSrc === mine) { stopPlay(); $("status").textContent = "Der Ton war blockiert. Tippe noch einmal auf ▶."; }
+  });
+  $("status").textContent = "";
+  playing = true; setIcon(true); $("playBtn").classList.add("playing");
+  const tick = () => {
+    if (!playing) return;
+    drawFill(Math.max(0, Math.min(player.currentTime * 1000, stopAt)));
+    anim = requestAnimationFrame(tick);
+  };
+  cancelAnimationFrame(anim); anim = requestAnimationFrame(tick);
+}
 function play() {
   if (playing) { stopPlay(); return; }
+  if (useMedia) return playMedia();
   unlockIOS();
   const c = audio();
   if (c.state !== "running") c.resume();   // iPhone: Ton erst nach einem Tipp erlaubt
@@ -340,6 +385,7 @@ function play() {
   watchdog = setTimeout(() => {
     if (playing && c.state !== "running") {
       stopPlay(); try { c.close(); } catch {} ctx = null;
+      useMedia = true;   // ab jetzt den anderen Abspielweg nehmen
       $("status").textContent = "Der Ton war blockiert. Tippe noch einmal auf ▶.";
     }
   }, 600);
@@ -369,6 +415,7 @@ function stopPlay(reached) {
   cancelAnimationFrame(anim);
   if (reached === true && playing) drawFill(stopAt);   // genau auf die Stufengrenze
   if (src) { try { src.onended = null; src.stop(); } catch {} src = null; }
+  if (player) { player.onended = null; player.pause(); }
   playing = false; setIcon(false); $("playBtn").classList.remove("playing");
   $("listenBtn").textContent = "▶ Hörprobe anhören";
 }
@@ -492,7 +539,7 @@ $("playBtn").onclick = () => play();
 if (DEBUG) {
   const b = document.createElement("button"); b.textContent = "Testton (Piep)"; b.style.cssText = "margin-top:10px;padding:8px 14px";
   b.onclick = () => { unlockIOS(); const c = audio(); c.resume(); const o = c.createOscillator(); o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.4); dbg("Piep: ctx=" + c.state); };
-  document.querySelector("main").appendChild(b); dbg("Debug an. " + navigator.userAgent);
+  document.querySelector("main").appendChild(b); dbg("Debug an. Abspielweg: " + (useMedia ? "audio-Element" : "Web Audio") + ". " + navigator.userAgent);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(); });
 $("skipBtn").onclick = skip;
