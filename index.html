@@ -192,7 +192,7 @@ const LEVELS = [
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
-let heard = false, unlockTimer, safety, base = null, anim, t0 = 0, SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
+let heard = false, unlockTimer, safety, deadTimer, base = null, anim, lastRep = { pos: 0, at: 0 }, lastPaused = 0, SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
 let tries = [], recent = [];
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
@@ -271,7 +271,12 @@ function loadInto(pl, song) {
 
 // Stummer Probelauf: Manche Tracks laden zwar, liefern aber keinen Ton.
 // Wir spielen kurz ohne Lautstärke und schauen, ob die Position weiterläuft.
+// iPhone/iPad erkennen (iPads melden sich teils als Mac mit Touchscreen)
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 async function probe(pl) {
+  // Auf iPhone/iPad ignoriert Safari die Lautstärke: Der "stumme" Test wäre laut zu hören
+  // und würde den laufenden Song stören. Dort prüfen wir erst beim echten Abspielen.
+  if (IOS) return true;
   const ok = await new Promise(r => {
     pl.probeHit = () => r(true);
     pl.w.setVolume(0); pl.w.seekTo(0); pl.w.play();
@@ -298,7 +303,7 @@ async function newSong(forced) {
   try { await swapIn(forced); } finally { loading = false; }
 }
 async function swapIn(forced) {
-  stopPlay(); done = false; stage = 0; tries = [];
+  stopPlay(); lastPaused = 0; done = false; stage = 0; tries = [];
   $("reveal").classList.add("hidden"); $("game").classList.remove("hidden");
   $("scWrap").classList.remove("show"); $("guess").value = ""; closeSugg();
   $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
@@ -325,12 +330,20 @@ async function swapIn(forced) {
 function play() {
   if (playing) { stopPlay(); return; }
   const len = done ? 30 : stages()[stage];
-  stopAt = len * 1000; base = null;
+  stopAt = len * 1000; base = null; lastRep = { pos: 0, at: 0 };
   playing = true; $("playBtn").classList.add("playing"); setIcon(true);
   widget.seekTo(0); widget.setVolume(100); widget.play();
-  // Notbremse: Egal was passiert, nach der erlaubten Zeit (+ Puffer zum Starten) ist Schluss.
+  // Notbremse: Egal was passiert, irgendwann ist Schluss (großzügig, weil das Handy puffern kann)
   clearTimeout(safety);
-  safety = setTimeout(() => { if (playing && heard) stopPlay(true); }, stopAt + 1500);
+  safety = setTimeout(() => { if (playing && heard) stopPlay(true); }, stopAt + 5000);
+  // Kommt trotz funktionierendem Ton nach 4 s nichts: Song ist kaputt -> nächster
+  clearTimeout(deadTimer);
+  deadTimer = setTimeout(() => {
+    if (playing && heard && base === null && !done && current) {
+      bad.add(current.path); store.set("bad", [...bad].slice(-300));
+      stopPlay(); $("status").textContent = "Dieser Song spielt nicht, nehme einen anderen…"; newSong();
+    }
+  }, 4000);
   // iPhone/iPad: Safari erlaubt Ton aus eingebetteten Playern oft erst nach einem echten Tipp
   // in den Player. Kommt nach 2,5 s kein Ton, zeigen wir den Player und einen Hinweis.
   clearTimeout(unlockTimer);
@@ -341,37 +354,42 @@ function stopPlay(reached) {
   cancelAnimationFrame(anim);
   // Reguläres Ende: Balken genau auf die Grenze der Stufe setzen
   if (reached === true && playing) drawFill(stopAt);
-  clearTimeout(unlockTimer); clearTimeout(safety);
+  if (playing && base !== null) lastPaused = base + lastRep.pos;
+  clearTimeout(unlockTimer); clearTimeout(safety); clearTimeout(deadTimer);
   playing = false; clearTimeout(stopTimer); stopTimer = null; setIcon(false); $("playBtn").classList.remove("playing");
 }
 function setIcon(p) {
   $("playBtn").innerHTML = p ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
                              : '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
 }
+// Gestoppt wird nach der Position, die SoundCloud meldet, NICHT nach der Uhr.
+// Grund: Am Handy puffert der Player oft kurz. Die Uhr läuft dann weiter, die Musik aber nicht.
 function onProgress(e) {
   if (!playing && !heard && !done) {   // Erster Tipp direkt im SoundCloud-Player (iPhone)
     playing = true; base = null; stopAt = stages()[stage] * 1000; setIcon(true);
   }
   if (!playing) return;
   const pos = e.currentPosition;
-  if (!heard && pos > 0) {   // Ton läuft: Hinweis und Player wieder ausblenden
-    heard = true; $("unlock").classList.add("hidden"); $("scWrap").classList.remove("unlocking");
-  }
-  // Startpunkt merken. Normalerweise 0. Klappt das Zurückspulen nicht (z. B. nach dem
-  // Probelauf), läuft der Song ab einer anderen Stelle: dann zählen wir ab dort.
   if (base === null) {
-    base = pos < 150 ? 0 : pos;
-    clearTimeout(stopTimer);
-    stopTimer = setTimeout(() => stopPlay(true), Math.max(0, stopAt - (pos - base) - 60));
-    // Balken mit der echten Uhr animieren (60x pro Sekunde), nicht nur bei SoundCloud-Meldungen
-    t0 = performance.now() - (pos - base);
-    const tick = () => { if (!playing) return; drawFill(Math.min(performance.now() - t0, stopAt)); anim = requestAnimationFrame(tick); };
-    cancelAnimationFrame(anim); tick();
+    // Alte Position vom letzten Abspielen (Zurückspulen noch nicht angekommen)? Ignorieren.
+    if (lastPaused > 150 && Math.abs(pos - lastPaused) < 80) return;
+    if (pos <= 0) return;
+    base = pos < 600 ? 0 : pos;   // klappte das Zurückspulen nicht, zählen wir ab hier
+    if (!heard) { heard = true; $("unlock").classList.add("hidden"); $("scWrap").classList.remove("unlocking"); }
+    const tick = () => {
+      if (!playing) return;
+      // Balken flüssig weiterziehen, aber höchstens 0,3 s über die letzte echte Meldung hinaus
+      const shown = Math.min(lastRep.pos + (performance.now() - lastRep.at), lastRep.pos + 300, stopAt);
+      drawFill(shown); anim = requestAnimationFrame(tick);
+    };
+    cancelAnimationFrame(anim); anim = requestAnimationFrame(tick);
   }
   const played = pos - base;
-  // Ein paar Millisekunden früher stoppen, weil das Pausieren selbst kurz dauert
-  if (played >= stopAt - 60) stopPlay(true);
-  else if (played < -500) stopPlay();
+  lastRep = { pos: played, at: performance.now() };
+  const left = stopAt - played;
+  if (left <= 30) return stopPlay(true);
+  // Kurz vor dem Ende: millisekundengenau per Timer stoppen (Meldungen kommen nur alle ~20-250 ms)
+  if (left < 300 && !stopTimer) stopTimer = setTimeout(() => stopPlay(true), left - 30);
 }
 
 /* ================= Zeitleiste ================= */
