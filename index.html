@@ -192,7 +192,7 @@ const LEVELS = [
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
-let heard = false, unlockTimer, safety, base = null, SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
+let heard = false, unlockTimer, safety, base = null, anim, t0 = 0, SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
 let tries = [], recent = [];
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
@@ -330,14 +330,17 @@ function play() {
   widget.seekTo(0); widget.setVolume(100); widget.play();
   // Notbremse: Egal was passiert, nach der erlaubten Zeit (+ Puffer zum Starten) ist Schluss.
   clearTimeout(safety);
-  safety = setTimeout(() => { if (playing && heard) stopPlay(); }, stopAt + 1500);
+  safety = setTimeout(() => { if (playing && heard) stopPlay(true); }, stopAt + 1500);
   // iPhone/iPad: Safari erlaubt Ton aus eingebetteten Playern oft erst nach einem echten Tipp
   // in den Player. Kommt nach 2,5 s kein Ton, zeigen wir den Player und einen Hinweis.
   clearTimeout(unlockTimer);
   unlockTimer = setTimeout(() => { if (playing && !heard) { $("scWrap").classList.add("unlocking"); $("unlock").classList.remove("hidden"); } }, 2500);
 }
-function stopPlay() {
+function stopPlay(reached) {
   if (widget && playing) widget.pause();
+  cancelAnimationFrame(anim);
+  // Reguläres Ende: Balken genau auf die Grenze der Stufe setzen
+  if (reached === true && playing) drawFill(stopAt);
   clearTimeout(unlockTimer); clearTimeout(safety);
   playing = false; clearTimeout(stopTimer); stopTimer = null; setIcon(false); $("playBtn").classList.remove("playing");
 }
@@ -359,12 +362,16 @@ function onProgress(e) {
   if (base === null) {
     base = pos < 150 ? 0 : pos;
     clearTimeout(stopTimer);
-    stopTimer = setTimeout(stopPlay, Math.max(0, stopAt - (pos - base) - 60));
+    stopTimer = setTimeout(() => stopPlay(true), Math.max(0, stopAt - (pos - base) - 60));
+    // Balken mit der echten Uhr animieren (60x pro Sekunde), nicht nur bei SoundCloud-Meldungen
+    t0 = performance.now() - (pos - base);
+    const tick = () => { if (!playing) return; drawFill(Math.min(performance.now() - t0, stopAt)); anim = requestAnimationFrame(tick); };
+    cancelAnimationFrame(anim); tick();
   }
   const played = pos - base;
-  drawFill(played);
   // Ein paar Millisekunden früher stoppen, weil das Pausieren selbst kurz dauert
-  if (played >= stopAt - 60 || played < -500) stopPlay();
+  if (played >= stopAt - 60) stopPlay(true);
+  else if (played < -500) stopPlay();
 }
 
 /* ================= Zeitleiste ================= */
@@ -478,7 +485,7 @@ function initTabs() {
   updateEras();
 }
 
-$("playBtn").onclick = play;
+$("playBtn").onclick = () => play();
 $("skipBtn").onclick = skip;
 $("nextBtn").onclick = () => newSong();
 $("shareBtn").onclick = share;
