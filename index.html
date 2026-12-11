@@ -143,7 +143,7 @@
   <section id="setup">
     <div class="lbl">Spielmodus</div>
     <div class="modes" id="modes">
-      <button data-id="runden"><b>Runden</b><span>10 Songs, je schneller erkannt, desto mehr Punkte</span></button>
+      <button data-id="runden"><b>Runden</b><span>10 Songs. Du bekommst 100 Punkte, wenn du den Song beim 1. Versuch erkennst, und 20 beim 5.</span></button>
       <button data-id="leben"><b>3 Leben</b><span>Spiel so lange, bis du 3 Songs nicht erkennst</span></button>
     </div>
     <div class="lbl">Genre</div>
@@ -210,7 +210,7 @@
   <div id="status"></div>
 
   <footer>Ohrwurm ist ein nicht-kommerzielles Schulprojekt. Hörproben bereitgestellt von iTunes (Apple),
-    alle Rechte liegen bei den Künstler:innen. Nach jeder Runde findest du den Song bei Apple Music.</footer>
+    alle Rechte liegen bei den Künstler:innen. Nach jedem Song findest du ihn bei Apple Music.</footer>
 </main>
 
 <dialog id="stats">
@@ -237,11 +237,11 @@ const ROUNDS = 10, LIVES = 3;
 // werden von "riesiger Hit" bis "kennen nur Fans" sortiert, jede Stufe nimmt einen Bereich davon
 // (0 = bekanntester Song, 1 = unbekanntester). Die Bereiche überlappen etwas, damit es fließend ist.
 const LEVELS = [
-  ["leicht",     "Leicht",    "Nur die allergrößten Hits",              [0,    0.3]],
-  ["mittel",     "Mittel",    "Bekannte Songs, die man oft hört",       [0.2,  0.5]],
-  ["schwer",     "Schwer",    "Auch Songs, die nicht jeder kennt",      [0.4,  0.7]],
-  ["profi",      "Profi",     "Für Leute, die ganze Alben kennen",      [0.6,  0.88]],
-  ["unmoeglich", "Unmöglich", "Die unbekanntesten Songs, nur für Fans", [0.78, 1]],
+  ["leicht",     "Leicht",    "Die bekanntesten Hits",                 [0,    0.3]],
+  ["mittel",     "Mittel",    "Bekannte Songs",                        [0.2,  0.5]],
+  ["schwer",     "Schwer",    "Weniger bekannte Songs",                [0.4,  0.7]],
+  ["profi",      "Profi",     "Songs, die eher Fans kennen",           [0.6,  0.88]],
+  ["unmoeglich", "Unmöglich", "Die unbekanntesten Songs der Liste",    [0.78, 1]],
 ];
 const MODES = [["runden", "Runden"], ["leben", "3 Leben"]];
 
@@ -617,7 +617,7 @@ function finish(won) {
     <div class="credit">Hörprobe bereitgestellt von iTunes</div>`;
   $("resGain").textContent =
     game.mode === "runden" ? (won ? `+${pts} Punkte` : "+0 Punkte") :
-    game.mode === "leben" ? (won ? "Leben bleibt!" : game.lives ? `Ein Leben weg, noch ${game.lives}` : "Kein Leben mehr übrig") : "";
+    game.mode === "leben" ? (won ? "Kein Leben verloren" : game.lives ? `Ein Leben weg, noch ${game.lives}` : "Kein Leben mehr übrig") : "";
   $("nextBtn").textContent = game.mode === "single" ? "Jetzt selbst spielen ⏎" : isOver() ? "Ergebnis ansehen ⏎" : "Nächster Song ⏎";
   $("shareMsg").textContent = "";
   show("reveal");
@@ -697,7 +697,8 @@ async function share() {
 /* ================= Statistik ================= */
 function updateBest() {
   const r = best["runden-" + opt.level], l = best["leben-" + opt.level];
-  $("bestLine").textContent = `Deine Rekorde auf ${levelName(opt.level)}: Runden ${r ?? "–"} Punkte · 3 Leben ${l ?? "–"} erkannt`;
+  $("bestLine").textContent = r == null && l == null ? `Auf ${levelName(opt.level)} hast du noch keinen Rekord.`
+    : `Deine Rekorde auf ${levelName(opt.level)}: Runden ${r == null ? "noch keiner" : r + " Punkte"} · 3 Leben ${l == null ? "noch keiner" : l + " erkannt"}`;
 }
 function openStats() {
   const pct = stats.played ? Math.round(stats.won / stats.played * 100) : 0;
@@ -721,7 +722,7 @@ function initTabs() {
 }
 function updateHint() {
   const l = LEVELS.find(l => l[0] === opt.level);
-  $("levelHint").textContent = `${l[1]}: ${l[2]}. Du hörst immer erst 0,1 Sekunden.`;
+  $("levelHint").textContent = `${l[1]}: ${l[2]}. Der erste Ausschnitt ist 0,1 Sekunden lang.`;
 }
 
 $("playBtn").onclick = () => play();
