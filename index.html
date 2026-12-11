@@ -236,9 +236,8 @@
       <div class="actions">
         <button class="main" id="nextBtn">Nächster Song</button>
         <button id="listenBtn">Ganze Hörprobe abspielen</button>
-        <button id="shareBtn">Freund herausfordern</button>
+        <button id="homeBtn">Zurück zum Hauptmenü</button>
       </div>
-      <div id="shareMsg"></div>
     </div>
   </section>
 
@@ -726,13 +725,12 @@ function finish(won) {
   $("resTitle").classList.toggle("miss", !won);
   $("resSong").textContent = current.title;
   $("resArtist").textContent = current.artist;
-  $("resMeta").innerHTML = `<a class="apple" href="${esc(current.link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a>
-    <div class="credit">Hörprobe bereitgestellt von iTunes</div>`;
+  // Apple verlangt den Hinweis und den Link zum Song; klein, damit nur die drei Knöpfe auffallen
+  $("resMeta").innerHTML = `<div class="credit">Hörprobe bereitgestellt von iTunes. <a href="${esc(current.link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a></div>`;
   $("resGain").textContent =
     game.mode === "runden" ? (won ? `+${pts} Punkte` : "+0 Punkte") :
     game.mode === "leben" ? (won ? "Kein Leben verloren" : game.lives ? `Ein Leben weg, noch ${game.lives}` : "Kein Leben mehr übrig") : "";
   $("nextBtn").textContent = game.mode === "single" ? "Jetzt selbst spielen" : isOver() ? "Ergebnis ansehen" : "Nächster Song";
-  $("shareMsg").textContent = "";
   show("reveal");
   $("nextBtn").focus();
 }
@@ -859,7 +857,7 @@ $("againBtn").onclick = () => startGame(game.mode);
 $("menuBtn").onclick = () => { game = null; show("setup"); };
 $("quitBtn").onclick = quit;
 $("shareScoreBtn").onclick = shareScore;
-$("shareBtn").onclick = share;
+$("homeBtn").onclick = () => { stopPlay(); game = null; show("setup"); };
 $("listenBtn").onclick = () => { play(); $("listenBtn").textContent = playing ? "Stopp" : "Ganze Hörprobe abspielen"; };
 $("statsBtn").onclick = openStats;
 $("closeStats").onclick = () => $("stats").close();
