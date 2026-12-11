@@ -184,7 +184,7 @@ const LEVELS = [
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
-let SONGS = [], ctx = null, src = null, gainNode = null, startedAt = 0, anim, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
+let watchdog, SONGS = [], ctx = null, src = null, gainNode = null, startedAt = 0, anim, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
 let tries = [], recent = [];
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
@@ -229,14 +229,22 @@ const cache = new Map();     // id -> Promise<AudioBuffer|null>
 let nextReady = null;
 const bad = new Set(store.get("bad2", []));
 
+// Das Abspiel-Audio wird erst beim ersten Tipp erzeugt: Safari am iPhone gibt Ton nur frei,
+// wenn der AudioContext direkt in einer Nutzer-Aktion entsteht bzw. fortgesetzt wird.
 function audio() {
   // iPhone: Web-Audio wäre sonst im Stumm-Modus (Schalter an der Seite) nicht zu hören
   if (navigator.audioSession) try { navigator.audioSession.type = "playback"; } catch {}
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!ctx || ctx.state === "closed") ctx = new (window.AudioContext || window.webkitAudioContext)();
   return ctx;
 }
+// Zum Umwandeln (Decodieren) reicht ein "Offline"-Context. Der darf jederzeit laufen, auch ohne Tipp.
+let decoder = null;
+function decode(bytes) {
+  if (!decoder) decoder = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100);
+  return new Promise((res, rej) => { const p = decoder.decodeAudioData(bytes, res, rej); if (p && p.then) p.then(res, rej); });
+}
 async function fetchBuffer(song) {
-  const get = async url => { const r = await fetch(url); if (!r.ok) throw r.status; return audio().decodeAudioData(await r.arrayBuffer()); };
+  const get = async url => { const r = await fetch(url); if (!r.ok) throw r.status; return decode(await r.arrayBuffer()); };
   try { return await get(song.preview); }
   catch {
     // Hörproben-Adressen ändern sich manchmal. Dann fragen wir Apple nach der aktuellen.
@@ -295,6 +303,16 @@ function play() {
   if (playing) { stopPlay(); return; }
   const c = audio();
   if (c.state !== "running") c.resume();   // iPhone: Ton erst nach einem Tipp erlaubt
+  // Läuft das Audio nach 0,6 s immer noch nicht (iPhone hat es z. B. nach Sperrbildschirm
+  // "unterbrochen"), bauen wir es beim nächsten Tipp komplett neu auf.
+  clearTimeout(watchdog);
+  watchdog = setTimeout(() => {
+    if (playing && c.state !== "running") {
+      stopPlay(); try { c.close(); } catch {} ctx = null;
+      $("status").textContent = "Der Ton war blockiert. Tippe noch einmal auf ▶.";
+    }
+  }, 600);
+  $("status").textContent = "";
   const len = done ? Math.max(0, current.buf.duration - START_MS / 1000) : stages()[stage];
   stopAt = len * 1000;
   src = c.createBufferSource(); src.buffer = current.buf;
@@ -439,6 +457,7 @@ function initTabs() {
 }
 
 $("playBtn").onclick = () => play();
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(); });
 $("skipBtn").onclick = skip;
 $("nextBtn").onclick = () => newSong();
 $("shareBtn").onclick = share;
