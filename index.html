@@ -5,185 +5,226 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ohrwurm – Erkennst du den Song?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#eef2f7">
 <style>
-  :root{ --bg:#ffd23f; --ink:#111; --card:#fff; --soft:#ffe999; --accent:#2d3cff; --ok:#0f9d58; --bad:#d62828; }
+  /* Ohrwurm: aufgebaut wie ein Hörtest-Bogen. Papier, Kugelschreiber-Blau, Signalrot für Treffer,
+     Textmarker-Gelb für das, was du ausgewählt hast. Eine Schrift (Archivo), deren Breite mitspielt. */
+  :root{
+    --paper:#eef2f7; --sheet:#fbfcfe; --grid:#c9d5e3; --ink:#1c2b8f; --ink-soft:#5562a8;
+    --hit:#e0302b; --marker:#f4e94e; --line:rgba(28,43,143,.22);
+  }
   *{box-sizing:border-box;min-width:0}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;
-    min-height:100vh;display:flex;justify-content:center;padding:20px 14px 40px}
-  main{width:100%;max-width:600px}
-  button,input{font:inherit;color:inherit}
-  button{cursor:pointer;border:2px solid var(--ink);background:var(--card);font-weight:700;border-radius:0;min-height:44px}
-  button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:400 16px/1.5 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;
+    min-height:100vh;display:flex;justify-content:center;padding:18px 16px 40px}
+  main{width:100%;max-width:560px}
+  button,input{font:inherit;color:inherit;font-variation-settings:inherit}
+  button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :focus-visible{outline:3px solid var(--hit);outline-offset:3px;border-radius:6px}
   .hidden{display:none!important}
+  a{color:inherit}
 
-  header{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:8px}
-  h1{font:400 46px/1.05 Anton,Impact,sans-serif;margin:0;text-transform:uppercase}
-  h1 span{color:var(--accent)}
-  .hdr-right{display:flex;gap:8px;align-items:center}
-  .streak{font-weight:700;font-size:14px;text-align:right;line-height:1.2}
-  .streak small{display:block;font-weight:400}
-  .icon{width:44px;padding:0;font-size:18px}
-
-  /* Auswahl-Leisten */
-  .tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
-  .tabs button{flex:none;padding:6px 14px;min-height:38px;font-size:15px}
-  .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-  .tabs button:disabled{opacity:.3;cursor:not-allowed}
-  .tabs.small button{font-size:13px;min-height:34px;padding:4px 10px;font-weight:600}
-  .lbl{font-size:12px;font-weight:700;text-transform:none;margin-top:8px}
-
-  /* Zeitleiste */
-  .bar{display:flex;height:20px;border:2px solid var(--ink);background:var(--card);margin-top:18px}
-  .seg{position:relative;border-right:2px solid var(--ink)}
-  .seg:last-child{border-right:0}
-  .seg.open{background:var(--soft)}
-  .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent)}
-  .marks{display:flex;font-size:12px;font-weight:600;margin-top:3px}
-  .marks span{text-align:right;padding-right:2px;white-space:nowrap;overflow:hidden}
-
-  .player{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px 0}
-  .play{width:110px;height:110px;border-radius:50%;background:var(--accent);border-color:var(--ink);border-width:3px;
-    display:grid;place-items:center;box-shadow:5px 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-  .play:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
-  .play svg{width:44px;height:44px;fill:var(--bg);margin-left:6px}
-  .play.playing svg{margin-left:0}
-  .len{font:400 34px Anton,Impact,sans-serif;min-width:90px}
-
-  /* Eingabe mit Vorschlägen */
-  .guessrow{display:flex;gap:8px;position:relative}
-  .guessrow input{flex:1;padding:10px 12px;border:2px solid var(--ink);background:var(--card);font-size:16px;border-radius:0;min-height:48px}
-  .guessrow .skip{padding:0 16px;background:transparent}
-  .sugg{position:absolute;left:0;right:0;bottom:calc(100% + 4px);background:var(--card);border:2px solid var(--ink);
-    max-height:260px;overflow-y:auto;z-index:5;margin:0;padding:0;list-style:none}
-  .sugg li{padding:8px 12px;cursor:pointer;border-bottom:1px solid #ddd;line-height:1.25}
-  .sugg li small{display:block;color:#555}
-  .sugg li[aria-selected=true],.sugg li:hover{background:var(--soft)}
-
-  /* Versuche */
-  .tries{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
-  .tries li{border:2px solid var(--ink);background:rgba(255,255,255,.45);padding:6px 10px;min-height:38px;font-size:14px;display:flex;gap:8px;align-items:center}
-  .tries li.x{background:var(--card)}
-  .tries li.x b{color:var(--bad)}
-  .tries li.s{color:#555}
-  .tries li.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
-
-  /* Auflösung */
-  .result{margin-top:18px;border:3px solid var(--ink);background:var(--card);padding:16px;box-shadow:6px 6px 0 var(--ink)}
-  .result h2{font:400 32px/1.05 Anton,Impact,sans-serif;margin:0 0 4px}
-  .result .song{font-size:20px;font-weight:700;margin:0}
-  .result a{color:var(--ink)}
-  .apple{display:inline-block;margin-top:8px;padding:6px 12px;background:var(--ink);color:#fff!important;text-decoration:none;font-weight:700;font-size:14px}
-  .credit{font-size:12px;margin-top:6px}
-  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .actions button{flex:1 1 160px;padding:10px 14px}
-  .actions .main{background:var(--ink);color:var(--bg)}
-  #shareMsg{font-size:13px;margin-top:6px;min-height:20px;word-break:break-all}
-
-  /* Statistik */
-  dialog{border:3px solid var(--ink);padding:20px;max-width:420px;width:calc(100% - 28px);background:var(--card);box-shadow:8px 8px 0 var(--ink)}
-  dialog::backdrop{background:rgba(0,0,0,.4)}
-  dialog h2{font:400 30px Anton,Impact,sans-serif;margin:0 0 10px}
-  .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:6px}
-  .nums b{display:block;font:400 30px Anton,Impact,sans-serif}
-  .nums span{font-size:12px}
-  .dist{display:grid;gap:4px;margin-top:14px}
-  .dist div{display:flex;align-items:center;gap:8px;font-size:13px}
-  .dist i{display:block;height:20px;background:var(--accent);color:#fff;font-style:normal;padding:0 6px;font-weight:700;min-width:22px}
+  /* Kopf */
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+  h1{margin:0;font-weight:800;font-size:34px;line-height:1;letter-spacing:-.01em;font-variation-settings:"wdth" 125}
+  .hdr-right{display:flex;gap:12px;align-items:center}
+  .icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}
+  .icon svg{width:20px;height:20px;fill:var(--ink)}
+  .hud{text-align:right;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+  .hud small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
+  .lives{display:inline-flex;gap:5px;vertical-align:middle}
+  .lives i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--hit)}
+  .lives i.lost{border-color:var(--grid)}
 
   /* Startbildschirm */
-  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .modes button{text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
-  .modes b{font:400 24px/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
-  .modes span{font-weight:400;font-size:13px;line-height:1.3}
-  .modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-  .hint{font-size:13px;margin:6px 0 0;min-height:18px}
-  .start{display:block;width:100%;margin-top:18px;min-height:60px;background:var(--accent);color:#fff;border-width:3px;
-    font:400 28px Anton,Impact,sans-serif;text-transform:uppercase;box-shadow:5px 5px 0 var(--ink)}
-  .start:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
-  .start:disabled{opacity:.6}
-  #setup .lbl{display:block;margin-top:14px}
-  /* Anzeige im Spiel */
-  .hud{font-weight:700;font-size:15px;text-align:right;line-height:1.2}
-  .hud small{display:block;font-weight:400}
-  .gamebar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700}
-  .quit{min-height:36px;padding:2px 12px;font-size:14px;background:transparent}
-  .gain{font-weight:700;margin:10px 0 0}
-  .big{font:400 64px/1 Anton,Impact,sans-serif;color:var(--accent);margin:6px 0}
-  .recap{padding-left:22px;margin:10px 0 0;font-size:14px}
-  .recap li{margin:3px 0}
-  .recap a{color:var(--ink)}
-  #overMsg{font-size:13px;margin-top:6px;min-height:20px;word-break:break-all}
-  #status{margin-top:12px;font-weight:600;min-height:22px}
-  footer{margin-top:34px;font-size:12px;border-top:2px solid var(--ink);padding-top:8px}
-  @media (max-width:600px){
-    h1{font-size:38px}
-    .lbl{display:none}
-    .tabs{padding-top:8px}
-    .tabs button{min-height:36px;font-size:14px;padding:4px 12px}
-    .tabs.small button{min-height:32px;font-size:13px;padding:2px 9px}
-    .player{margin:16px 0}
-    .play{width:92px;height:92px}
-    .tries li{min-height:32px;padding:4px 10px}
+  .tagline{margin:6px 0 22px;font-size:19px;line-height:1.35;max-width:30ch}
+  .group{margin-top:20px}
+  .lbl{display:block;font-size:14px;font-weight:600;color:var(--ink-soft);margin:0 0 8px}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modes button{text-align:left;padding:12px 14px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--sheet);
+    display:flex;flex-direction:column;gap:4px}
+  .modes b{font-size:21px;line-height:1.1;font-weight:800;font-variation-settings:"wdth" 112}
+  .modes span{font-size:14px;line-height:1.35}
+  .modes button[aria-pressed=true]{border:2px solid var(--ink);padding:11.5px 13.5px 13.5px}
+  .modes button[aria-pressed=true] b{background:linear-gradient(transparent 18%,var(--marker) 18% 88%,transparent 88%);
+    margin:0 -3px;padding:0 3px;align-self:flex-start}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px}
+  .tabs button{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);font-weight:600;font-size:15px}
+  .tabs button[aria-pressed=true]{background:var(--marker);border-color:var(--ink)}
+  .tabs button:disabled{opacity:.35;cursor:not-allowed}
+  .hint{font-size:14px;margin:10px 0 0;min-height:21px;line-height:1.4}
+  .start{display:block;width:100%;margin-top:26px;min-height:62px;border-radius:14px;background:var(--ink);color:var(--sheet);
+    font-size:24px;font-weight:800;font-variation-settings:"wdth" 118;transition:transform .1s}
+  .start:active{transform:scale(.98)}
+  .start:disabled{opacity:.55}
+  #bestLine{color:var(--ink-soft)}
+
+  /* Spiel */
+  .gamebar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:600}
+  .quit{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
+
+  /* Das Hör-Diagramm: Zeitachse logarithmisch wie bei einem Audiogramm, damit 0,1 s genauso
+     sichtbar ist wie 12 s. Freigeschaltete Abschnitte zeigen die echte Wellenform. */
+  .chart{position:relative;margin-top:14px;height:118px;border-radius:12px;background-color:var(--sheet);border:1.5px solid var(--line);overflow:hidden;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 23.4px;background-position:0 11px}
+  .chart canvas{position:absolute;inset:0;width:100%;height:100%}
+  .marks{position:relative;height:22px;margin-top:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  .marks span{position:absolute;top:0;transform:translateX(-100%);white-space:nowrap;padding-right:3px;color:var(--ink-soft)}
+  .marks span.on{color:var(--ink)}
+
+  .player{display:flex;align-items:center;gap:22px;margin:18px 0 20px}
+  .play{flex:none;width:96px;height:96px;border-radius:50%;background:var(--ink);display:grid;place-items:center;transition:transform .1s,background .15s}
+  .play:active{transform:scale(.96)}
+  .play.playing{background:var(--hit)}
+  .play:disabled{opacity:.4}
+  .play svg{width:38px;height:38px;fill:var(--sheet);margin-left:5px}
+  .play.playing svg{margin-left:0}
+  /* Die Sekundenzahl wird mit jedem Versuch breiter: von schmal (0,1 s) bis ganz breit (12 s) */
+  .len{font-size:60px;line-height:1;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;
+    font-variation-settings:"wdth" var(--w,62);transition:font-variation-settings .45s cubic-bezier(.2,.8,.2,1)}
+  .len small{font-size:.45em;font-weight:600;margin-left:.15em}
+
+  .guessrow{display:flex;gap:8px;position:relative}
+  .guessrow input{flex:1;padding:10px 14px;border:2px solid var(--ink);background:var(--sheet);font-size:17px;border-radius:12px;min-height:52px}
+  .guessrow input::placeholder{color:var(--ink-soft);opacity:.8}
+  .guessrow input:focus-visible{outline-offset:2px}
+  .skip{padding:0 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;font-size:15px}
+  .sugg{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:var(--sheet);border:2px solid var(--ink);border-radius:12px;
+    max-height:280px;overflow-y:auto;z-index:5;margin:0;padding:4px 0;list-style:none;box-shadow:0 10px 30px rgba(28,43,143,.18)}
+  .sugg li{padding:9px 14px;cursor:pointer;line-height:1.25;font-weight:600}
+  .sugg li small{display:block;font-weight:400;color:var(--ink-soft)}
+  .sugg li[aria-selected=true],.sugg li:hover{background:var(--marker)}
+
+  /* Versuche: wie die Zeilen eines Formulars, links die Länge, die du dabei gehört hast */
+  .tries{list-style:none;padding:0;margin:16px 0 0}
+  .tries li{display:grid;grid-template-columns:52px 30px 1fr;align-items:center;min-height:40px;border-bottom:1.5px dashed var(--line);font-size:15px}
+  .tries li .t{font-size:13px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .tries li .m svg{width:18px;height:18px;display:block;fill:none;stroke-width:2.6;stroke-linecap:round}
+  .tries li.x .m svg{stroke:var(--ink)}
+  .tries li.ok .m svg{stroke:var(--hit)}
+  .tries li.ok .g{font-weight:700;color:var(--hit)}
+  .tries li.s .g{color:var(--ink-soft)}
+  .tries li.x .g{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--ink-soft)}
+  .tries li.now .t{color:var(--ink)}
+
+  /* Auflösung und Ergebnis */
+  .result{margin-top:16px;background:var(--sheet);border:1.5px solid var(--line);border-radius:16px;padding:20px 18px 18px}
+  .result h2{margin:0 0 10px;font-size:40px;line-height:1;font-weight:800;font-variation-settings:"wdth" 120}
+  .result h2.miss{color:var(--ink-soft)}
+  .result .song{font-size:23px;line-height:1.2;font-weight:700;margin:0}
+  .result .artist{font-size:18px;margin:2px 0 0}
+  .apple{display:inline-flex;align-items:center;min-height:40px;margin-top:14px;padding:0 16px;background:#000;color:#fff!important;
+    border-radius:999px;text-decoration:none;font-weight:600;font-size:15px}
+  .credit{font-size:12px;margin-top:8px;color:var(--ink-soft)}
+  .gain{font-weight:700;font-size:18px;margin:14px 0 0}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .actions button{flex:1 1 150px;min-height:48px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);font-weight:600}
+  .actions .main{flex-basis:100%;background:var(--ink);color:var(--sheet);border-color:var(--ink);font-size:19px;font-weight:800;
+    font-variation-settings:"wdth" 115;min-height:56px}
+  #shareMsg,#overMsg{font-size:13px;margin-top:8px;min-height:20px;word-break:break-all}
+  .big{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.02em;font-variation-settings:"wdth" 125;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+  .big small{font-size:.32em;font-weight:600;letter-spacing:0;margin-left:.2em;font-variation-settings:"wdth" 100}
+  .recap{list-style:none;padding:0;margin:16px 0 0;font-size:15px}
+  .recap li{display:grid;grid-template-columns:26px 1fr auto;gap:2px;align-items:center;padding:7px 0;border-bottom:1.5px dashed var(--line)}
+  .recap li svg{width:16px;height:16px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke:var(--ink)}
+  .recap li.ok svg{stroke:var(--hit)}
+  .recap a{text-decoration:none;font-weight:600}
+  .recap a span{font-weight:400}
+  .recap small{color:var(--ink-soft);font-variant-numeric:tabular-nums;padding-left:8px}
+  #status{margin-top:14px;font-weight:600;min-height:22px}
+  footer{margin-top:40px;font-size:12px;line-height:1.5;color:var(--ink-soft);max-width:60ch}
+
+  /* Statistik */
+  dialog{border:0;border-radius:18px;padding:22px 20px 20px;max-width:420px;width:calc(100% - 28px);background:var(--sheet);color:var(--ink)}
+  dialog::backdrop{background:rgba(20,28,80,.45)}
+  dialog h2{margin:0 0 14px;font-size:28px;font-weight:800;font-variation-settings:"wdth" 120}
+  .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .nums b{display:block;font-size:30px;line-height:1.1;font-weight:800;font-variation-settings:"wdth" 110;font-variant-numeric:tabular-nums}
+  .nums span{font-size:13px;color:var(--ink-soft)}
+  .dist{display:grid;gap:6px;margin-top:18px}
+  .dist div{display:grid;grid-template-columns:52px 1fr;align-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+  .dist i{display:block;height:22px;border-radius:4px;background:var(--ink);color:var(--sheet);font-style:normal;padding:0 7px;font-weight:700;line-height:22px;min-width:24px}
+
+  /* Beim Laden: der Name zieht sich einmal auf, so wie sich der Ausschnitt Versuch für Versuch öffnet */
+  @keyframes stretch{from{font-variation-settings:"wdth" 62}to{font-variation-settings:"wdth" 125}}
+  h1{animation:stretch 1.1s cubic-bezier(.2,.8,.2,1) .15s both}
+
+  @media (max-width:420px){
+    h1{font-size:30px}
+    .tagline{font-size:17px;margin-bottom:16px}
+    .group{margin-top:16px}
+    .modes b{font-size:19px}
+    .modes span{font-size:13px}
+    .tabs{gap:6px}
+    .tabs button{min-height:38px;padding:4px 12px;font-size:14px}
+    .chart{height:100px;background-size:100% 20px;background-position:0 9px}
+    .player{gap:18px;margin:14px 0 16px}
+    .play{width:84px;height:84px}
+    .len{font-size:52px}
+    .tries li{min-height:36px}
   }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Ohr<span>wurm</span></h1>
+    <h1>Ohrwurm</h1>
     <div class="hdr-right">
       <div class="hud hidden" id="hud"></div>
-      <button class="icon" id="statsBtn" aria-label="Statistik">▤</button>
+      <button class="icon" id="statsBtn" aria-label="Deine Statistik"><svg viewBox="0 0 24 24"><path d="M4 20V11h3.5v9zm6.25 0V4h3.5v16zM16.5 20v-6H20v6z"/></svg></button>
     </div>
   </header>
 
   <!-- ===== Startbildschirm: erst alles auswählen, dann spielen ===== -->
   <section id="setup">
-    <div class="lbl">Spielmodus</div>
-    <div class="modes" id="modes">
-      <button data-id="runden"><b>Runden</b><span>10 Songs. Du bekommst 100 Punkte, wenn du den Song beim 1. Versuch erkennst, und 20 beim 5.</span></button>
-      <button data-id="leben"><b>3 Leben</b><span>Spiel so lange, bis du 3 Songs nicht erkennst</span></button>
+    <p class="tagline">Du hörst 0,1 Sekunden eines Songs. Erkennst du ihn? Jeder Fehlversuch spielt ein Stück mehr.</p>
+    <div class="group">
+      <span class="lbl" id="lblMode">Spielmodus</span>
+      <div class="modes" id="modes" role="group" aria-labelledby="lblMode">
+        <button data-id="runden"><b>Runden</b><span>10 Songs. 100 Punkte beim 1. Versuch, 20 beim 5.</span></button>
+        <button data-id="leben"><b>3 Leben</b><span>Spiel, bis du 3 Songs nicht erkennst.</span></button>
+      </div>
     </div>
-    <div class="lbl">Genre</div>
-    <div class="tabs" id="genres"></div>
-    <div class="lbl">Jahrzehnt</div>
-    <div class="tabs small" id="eras"></div>
-    <div class="lbl">Schwierigkeit</div>
-    <div class="tabs small" id="levels"></div>
-    <p class="hint" id="levelHint"></p>
+    <div class="group"><span class="lbl" id="lblGenre">Genre</span><div class="tabs" id="genres" role="group" aria-labelledby="lblGenre"></div></div>
+    <div class="group"><span class="lbl" id="lblEra">Jahrzehnt</span><div class="tabs" id="eras" role="group" aria-labelledby="lblEra"></div></div>
+    <div class="group"><span class="lbl" id="lblLevel">Schwierigkeit</span><div class="tabs" id="levels" role="group" aria-labelledby="lblLevel"></div>
+      <p class="hint" id="levelHint"></p></div>
     <button class="start" id="startBtn" disabled>Lade Songs…</button>
     <p class="hint" id="bestLine"></p>
   </section>
 
   <section id="game" class="hidden">
-    <div class="gamebar"><span id="roundInfo"></span><button class="quit" id="quitBtn">✕ Beenden</button></div>
-    <div class="bar" id="bar"></div>
+    <div class="gamebar"><span id="roundInfo"></span><button class="quit" id="quitBtn">Beenden</button></div>
+    <div class="chart" id="chart"><canvas id="wave" aria-hidden="true"></canvas></div>
     <div class="marks" id="marks"></div>
 
     <div class="player">
       <button class="play" id="playBtn" aria-label="Abspielen" disabled><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button>
-      <div class="len" id="len">–</div>
+      <div class="len" id="len" aria-live="polite">–</div>
     </div>
 
     <div class="guessrow" id="guessRow">
-      <input id="guess" placeholder="Song oder Künstler…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg">
-      <button class="skip" id="skipBtn">Skip ⏭</button>
+      <input id="guess" placeholder="Song oder Künstler" aria-label="Song oder Künstler eingeben" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg">
+      <button class="skip" id="skipBtn">Überspringen</button>
       <ul class="sugg hidden" id="sugg" role="listbox"></ul>
     </div>
-    <ul class="tries" id="tries"></ul>
+    <ol class="tries" id="tries" aria-label="Deine Versuche"></ol>
   </section>
 
   <section id="reveal" class="hidden">
     <div class="result">
       <h2 id="resTitle"></h2>
       <p class="song" id="resSong"></p>
+      <p class="artist" id="resArtist"></p>
       <div id="resMeta"></div>
       <p class="gain" id="resGain"></p>
       <div class="actions">
-        <button class="main" id="nextBtn">Nächster Song ⏎</button>
-        <button id="listenBtn">▶ Hörprobe anhören</button>
+        <button class="main" id="nextBtn">Nächster Song</button>
+        <button id="listenBtn">Ganze Hörprobe abspielen</button>
         <button id="shareBtn">Freund herausfordern</button>
       </div>
       <div id="shareMsg"></div>
@@ -199,7 +240,7 @@
       <ol class="recap" id="recap"></ol>
       <div class="credit">Hörproben bereitgestellt von iTunes</div>
       <div class="actions">
-        <button class="main" id="againBtn">Nochmal ⏎</button>
+        <button class="main" id="againBtn">Nochmal spielen</button>
         <button id="menuBtn">Einstellungen ändern</button>
         <button id="shareScoreBtn">Ergebnis teilen</button>
       </div>
@@ -207,7 +248,7 @@
     </div>
   </section>
 
-  <div id="status"></div>
+  <div id="status" aria-live="polite"></div>
 
   <footer>Ohrwurm ist ein nicht-kommerzielles Schulprojekt. Hörproben bereitgestellt von iTunes (Apple),
     alle Rechte liegen bei den Künstler:innen. Nach jedem Song findest du ihn bei Apple Music.</footer>
@@ -472,7 +513,7 @@ function playMedia() {
   const mine = clipSrc;
   player.onended = () => { if (playing && clipSrc === mine) stopPlay(true); };
   player.play().then(() => dbg("media: spielt " + len + " s")).catch(e => {
-    dbg("media: " + e); if (clipSrc === mine) { stopPlay(); $("status").textContent = "Der Ton war blockiert. Tippe noch einmal auf ▶."; }
+    dbg("media: " + e); if (clipSrc === mine) { stopPlay(); $("status").textContent = "Der Ton war blockiert. Tippe noch einmal auf Abspielen."; }
   });
   $("status").textContent = "";
   playing = true; setIcon(true); $("playBtn").classList.add("playing");
@@ -497,7 +538,7 @@ function play() {
     if (playing && c.state !== "running") {
       stopPlay(); try { c.close(); } catch {} ctx = null;
       useMedia = true;   // ab jetzt den anderen Abspielweg nehmen
-      $("status").textContent = "Der Ton war blockiert. Tippe noch einmal auf ▶.";
+      $("status").textContent = "Der Ton war blockiert. Tippe noch einmal auf Abspielen.";
     }
   }, 600);
   $("status").textContent = "";
@@ -528,40 +569,95 @@ function stopPlay(reached) {
   if (src) { try { src.onended = null; src.stop(); } catch {} src = null; }
   if (player) { player.onended = null; player.pause(); }
   playing = false; setIcon(false); $("playBtn").classList.remove("playing");
-  $("listenBtn").textContent = "▶ Hörprobe anhören";
+  $("listenBtn").textContent = "Ganze Hörprobe abspielen";
 }
 function setIcon(p) {
   $("playBtn").innerHTML = p ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
                              : '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
 }
 
-/* ================= Zeitleiste ================= */
+/* ================= Hör-Diagramm ================= */
+// Die Zeitachse ist logarithmisch (wie bei einem Audiogramm beim Ohrenarzt): so sind die
+// winzigen Stufen 0,1 s und 0,3 s genauso gut zu sehen wie 4 s und 12 s.
+// edges() sagt, wo jede Stufe auf der Achse endet (0 = links, 1 = rechts).
+function edges() {
+  const st = stages(), max = st[st.length - 1], lo = st[0] / 2;
+  return [0, ...st.map(s => Math.log(s / lo) / Math.log(max / lo))];
+}
+// Zeit (Sekunden) -> Position auf der Achse, und zurück. Innerhalb einer Stufe geht es gleichmäßig.
+function timeToX(t) {
+  const st = [0, ...stages()], e = edges();
+  for (let i = 1; i < st.length; i++) if (t <= st[i]) return e[i - 1] + (t - st[i - 1]) / (st[i] - st[i - 1]) * (e[i] - e[i - 1]);
+  return 1;
+}
+function xToTime(x) {
+  const st = [0, ...stages()], e = edges();
+  for (let i = 1; i < e.length; i++) if (x <= e[i]) return st[i - 1] + (x - e[i - 1]) / (e[i] - e[i - 1]) * (st[i] - st[i - 1]);
+  return st[st.length - 1];
+}
+// Lautstärke-Spitzen der Hörprobe, einmal pro Balken berechnet (das ist die "Wellenform")
+let peaks = null, peaksKey = "";
+const BAR = 3;   // ein Balken alle 3 Pixel
+function getPeaks(cols) {
+  const key = current.path + "|" + cols;
+  if (peaksKey === key) return peaks;
+  const buf = current.buf, d = buf.getChannelData(0), sr = buf.sampleRate, off = START_MS / 1000;
+  peaks = new Float32Array(cols); let top = 0;
+  for (let c = 0; c < cols; c++) {
+    let a = Math.floor((off + xToTime(c / cols)) * sr), b = Math.max(a + 1, Math.floor((off + xToTime((c + 1) / cols)) * sr));
+    b = Math.min(b, d.length);
+    const step = Math.max(1, Math.floor((b - a) / 400));
+    let m = 0; for (let i = a; i < b; i += step) { const v = Math.abs(d[i]); if (v > m) m = v; }
+    peaks[c] = m; if (m > top) top = m;
+  }
+  if (top > 0) for (let c = 0; c < cols; c++) peaks[c] /= top;
+  peaksKey = key; return peaks;
+}
 function render() {
-  const st = stages(), total = st[st.length - 1];
-  $("bar").innerHTML = st.map((s, i) => {
-    const w = (s - (st[i - 1] || 0)) / total * 100;
-    return `<div class="seg ${i <= stage || done ? "open" : ""}" style="width:${w}%"><div class="fill"></div></div>`;
-  }).join("");
-  // Beschriftung nur, wenn das Segment breit genug ist (sonst überlappen 0,1 s und 0,3 s)
-  $("marks").innerHTML = st.map((s, i) => { const w = (s - (st[i - 1] || 0)) / total * 100;
-    return `<span style="width:${w}%">${w >= 8 ? fmt(s) : ""}</span>`; }).join("");
-  $("len").textContent = done ? "" : fmt(st[stage]);
-  $("tries").innerHTML = st.map((_, i) => {
-    const t = tries[i];
-    if (!t) return `<li></li>`;
-    if (t.skip) return `<li class="s">⏭ übersprungen</li>`;
-    if (t.ok) return `<li class="ok">✓ ${esc(t.label)}</li>`;
-    return `<li class="x"><b>✗</b> ${esc(t.label)}</li>`;
+  const st = stages(), e = edges();
+  $("marks").innerHTML = st.map((s, i) =>
+    `<span class="${i <= stage || done ? "on" : ""}" style="left:${e[i + 1] * 100}%">${fmt(s)}</span>`).join("");
+  // Die Sekundenzahl wird mit jedem Versuch breiter (Schriftbreite 62 bis 125)
+  $("len").style.setProperty("--w", 62 + stage / (st.length - 1) * 63);
+  $("len").innerHTML = done ? "" : String(st[stage]).replace(".", ",") + "<small>s</small>";
+  $("tries").innerHTML = st.map((s, i) => {
+    const t = tries[i], time = `<span class="t">${fmt(s)}</span>`;
+    if (!t) return `<li class="${i === stage && !done ? "now" : ""}">${time}</li>`;
+    if (t.skip) return `<li class="s">${time}<span class="m"></span><span class="g">übersprungen</span></li>`;
+    if (t.ok) return `<li class="ok">${time}<span class="m">${MARK_O}</span><span class="g">${esc(t.label)}</span></li>`;
+    return `<li class="x">${time}<span class="m">${MARK_X}</span><span class="g">${esc(t.label)}</span></li>`;
   }).join("");
   drawFill(0);
 }
+// Treffer werden mit einem roten Kreis markiert, Fehler mit einem blauen Kreuz (wie im Audiogramm)
+const MARK_O = '<svg viewBox="0 0 20 20" aria-label="richtig"><circle cx="10" cy="10" r="7"/></svg>';
+const MARK_X = '<svg viewBox="0 0 20 20" aria-label="falsch"><path d="M4 4l12 12M16 4L4 16"/></svg>';
+// Zeichnet die Wellenform. pos = wie weit (in ms) der Ausschnitt schon gespielt hat: dieser Teil wird rot.
 function drawFill(pos) {
-  const st = stages();
-  document.querySelectorAll(".fill").forEach((f, i) => {
-    const a = (st[i - 1] || 0) * 1000, b = st[i] * 1000;
-    f.style.width = Math.max(0, Math.min(1, (pos - a) / (b - a))) * 100 + "%";
-  });
+  const cv = $("wave"); if (!current?.buf || !cv.offsetWidth) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.offsetWidth, H = cv.offsetHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const cols = Math.floor(W / BAR), pk = getPeaks(cols), e = edges();
+  const open = done ? 1 : e[stage + 1], played = pos > 0 ? timeToX(pos / 1000) : 0;
+  const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue("--ink"), hit = css.getPropertyValue("--hit"), grid = css.getPropertyValue("--grid");
+  const mid = H / 2;
+  for (let c = 0; c < cols; c++) {
+    const x = c / cols, px = c * BAR + 1;
+    if (x >= open - 1e-6) {   // noch gesperrt: nur eine gepunktete Nulllinie
+      g.fillStyle = grid; g.fillRect(px, mid - 1, 1.5, 2); continue;
+    }
+    const h = Math.max(2, pk[c] * (H - 16));
+    g.fillStyle = x < played ? hit : ink;
+    g.fillRect(px, mid - h / 2, 2, h);
+  }
+  // Grenzen der Stufen als senkrechte Linien
+  g.fillStyle = grid;
+  for (let i = 1; i < e.length - 1; i++) g.fillRect(Math.round(e[i] * W), 0, 1.5, H);
+  // Wo die freigeschaltete Zeit endet
+  if (!done) { g.fillStyle = ink; g.fillRect(Math.min(W - 2, Math.round(open * W) - 1), 6, 2, H - 12); }
 }
+let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (current?.buf) drawFill(0); }, 100); });
 
 /* ================= Raten ================= */
 let suggList = [], suggIdx = -1;
@@ -612,13 +708,15 @@ function finish(won) {
   updateHud();
   render();
   $("resTitle").textContent = won ? ["Sofort erkannt!", "Stark!", "Gut gehört!", "Knapp!", "Gerade noch!"][stage] : "Nicht erkannt";
-  $("resSong").textContent = `${current.title} – ${current.artist}`;
-  $("resMeta").innerHTML = `<a class="apple" href="${esc(current.link)}" target="_blank" rel="noopener">Bei Apple Music anhören ↗</a>
+  $("resTitle").classList.toggle("miss", !won);
+  $("resSong").textContent = current.title;
+  $("resArtist").textContent = current.artist;
+  $("resMeta").innerHTML = `<a class="apple" href="${esc(current.link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a>
     <div class="credit">Hörprobe bereitgestellt von iTunes</div>`;
   $("resGain").textContent =
     game.mode === "runden" ? (won ? `+${pts} Punkte` : "+0 Punkte") :
     game.mode === "leben" ? (won ? "Kein Leben verloren" : game.lives ? `Ein Leben weg, noch ${game.lives}` : "Kein Leben mehr übrig") : "";
-  $("nextBtn").textContent = game.mode === "single" ? "Jetzt selbst spielen ⏎" : isOver() ? "Ergebnis ansehen ⏎" : "Nächster Song ⏎";
+  $("nextBtn").textContent = game.mode === "single" ? "Jetzt selbst spielen" : isOver() ? "Ergebnis ansehen" : "Nächster Song";
   $("shareMsg").textContent = "";
   show("reveal");
   $("nextBtn").focus();
@@ -629,6 +727,7 @@ function finish(won) {
 function show(id) {
   if (id === "setup") $("status").textContent = "";
   ["setup", "game", "reveal", "over"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  window.scrollTo(0, 0);
   $("hud").classList.toggle("hidden", id === "setup");
 }
 function isOver() {
@@ -647,7 +746,7 @@ function updateHud() {
   $("roundInfo").textContent = mode === "runden" ? `Song ${n} von ${ROUNDS}` : mode === "leben" ? `Song ${n}` : "Herausforderung";
   $("hud").innerHTML =
     mode === "runden" ? `${score} Punkte<small>${levelName(opt.level)}</small>` :
-    mode === "leben" ? `<span aria-label="${lives} Leben">${"❤️".repeat(lives)}${"🤍".repeat(LIVES - lives)}</span><small>${hits} erkannt</small>` : "";
+    mode === "leben" ? `<span class="lives" role="img" aria-label="noch ${lives} Leben">${"<i></i>".repeat(lives)}${'<i class="lost"></i>'.repeat(LIVES - lives)}</span><small>${hits} erkannt</small>` : "";
 }
 const bestKey = () => game.mode + "-" + opt.level;
 const scoreOf = g => g.mode === "runden" ? g.score : g.hits;
@@ -657,12 +756,12 @@ function gameOver() {
   const val = scoreOf(game), old = best[bestKey()] ?? 0, isNew = val > old && val > 0;
   if (isNew) { best[bestKey()] = val; store.set("best", best); }
   $("overTitle").textContent = isNew ? "Neuer Rekord!" : game.mode === "runden" ? "Runde vorbei" : "Keine Leben mehr";
-  $("overScore").textContent = game.mode === "runden" ? `${val} Punkte` : `${val} erkannt`;
+  $("overScore").innerHTML = `${val}<small>${game.mode === "runden" ? "Punkte" : "erkannt"}</small>`;
   $("overInfo").textContent = (game.mode === "runden"
       ? `${game.hits} von ${ROUNDS} Songs erkannt. `
       : `Du hast ${game.n} Songs gehört. `) + `Rekord (${levelName(opt.level)}): ${Math.max(val, old)}`;
   $("recap").innerHTML = game.recap.map(r =>
-    `<li>${r.won ? "✓" : "✗"} <a href="${esc(r.song.link)}" target="_blank" rel="noopener">${esc(r.song.title)} – ${esc(r.song.artist)}</a>${r.won ? ` <small>(Versuch ${r.stage + 1})</small>` : ""}</li>`).join("");
+    `<li class="${r.won ? "ok" : ""}">${r.won ? MARK_O : MARK_X}<a href="${esc(r.song.link)}" target="_blank" rel="noopener">${esc(r.song.title)} <span>${esc(r.song.artist)}</span></a><small>${r.won ? fmt(stages()[r.stage]) : ""}</small></li>`).join("");
   $("overMsg").textContent = "";
   show("over"); updateBest();
   $("againBtn").focus();
@@ -698,7 +797,7 @@ async function share() {
 function updateBest() {
   const r = best["runden-" + opt.level], l = best["leben-" + opt.level];
   $("bestLine").textContent = r == null && l == null ? `Auf ${levelName(opt.level)} hast du noch keinen Rekord.`
-    : `Deine Rekorde auf ${levelName(opt.level)}: Runden ${r == null ? "noch keiner" : r + " Punkte"} · 3 Leben ${l == null ? "noch keiner" : l + " erkannt"}`;
+    : `Deine Rekorde auf ${levelName(opt.level)}: Runden ${r == null ? "noch keiner" : r + " Punkte"}, 3 Leben ${l == null ? "noch keiner" : l + " erkannt"}`;
 }
 function openStats() {
   const pct = stats.played ? Math.round(stats.won / stats.played * 100) : 0;
@@ -706,7 +805,7 @@ function openStats() {
     .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
   const max = Math.max(1, ...stats.dist);
   $("dist").innerHTML = stats.dist.map((n, i) =>
-    `<div>Versuch ${i + 1}<i style="width:${Math.max(6, n / max * 100)}%">${n}</i></div>`).join("");
+    `<div>${fmt(stages()[i])}<i style="width:${Math.max(6, n / max * 100)}%">${n}</i></div>`).join("");
   $("stats").showModal();
 }
 
@@ -740,7 +839,7 @@ $("menuBtn").onclick = () => { game = null; show("setup"); };
 $("quitBtn").onclick = quit;
 $("shareScoreBtn").onclick = shareScore;
 $("shareBtn").onclick = share;
-$("listenBtn").onclick = () => { play(); $("listenBtn").textContent = playing ? "⏸ Stopp" : "▶ Hörprobe anhören"; };
+$("listenBtn").onclick = () => { play(); $("listenBtn").textContent = playing ? "Stopp" : "Ganze Hörprobe abspielen"; };
 $("statsBtn").onclick = openStats;
 $("closeStats").onclick = () => $("stats").close();
 $("guess").oninput = showSugg;
