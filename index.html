@@ -7,267 +7,421 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --paper:#ffd23f; --ink:#111; --muted:#4a3f12; --accent:#2d3cff; --ok:#0f9d58; --line:#111;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;
-    min-height:100vh;display:flex;justify-content:center;padding:32px 16px}
-  main{width:100%;max-width:560px}
-  header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:3px solid var(--line);padding-bottom:10px;margin-bottom:24px}
-  h1{font-family:Anton,Impact,sans-serif;font-size:52px;margin:0;line-height:1.05;text-transform:uppercase}
-  h1 span{color:var(--accent)}
-  .score{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;line-height:1.3}
-  .score small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+  :root{ --bg:#ffd23f; --ink:#111; --card:#fff; --soft:#ffe999; --accent:#2d3cff; --ok:#0f9d58; --bad:#d62828; }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;
+    min-height:100vh;display:flex;justify-content:center;padding:20px 14px 40px}
+  main{width:100%;max-width:600px}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:2px solid var(--ink);background:var(--card);font-weight:700;border-radius:0;min-height:44px}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .hidden{display:none!important}
-  p.lead{color:var(--muted);margin:0 0 20px}
-  label{font-weight:600;font-size:14px;display:block;margin:14px 0 6px}
-  select,input{width:100%;padding:12px;border:2px solid var(--line);background:#fff;font:inherit;border-radius:0}
-  button{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--ink);color:var(--paper);
-    padding:14px 18px;cursor:pointer;border-radius:0;transition:transform .08s}
-  button:active{transform:translateY(2px)}
-  button.ghost{background:transparent;color:var(--ink)}
-  button:disabled{opacity:.35;cursor:not-allowed}
-  .row{display:flex;gap:10px;margin-top:20px}
-  .row>*{flex:1}
-  /* Zeitleiste: jede Stufe ein Segment, Breite = Sekundenanteil */
-  .bar{display:flex;height:22px;border:2px solid var(--line);margin:8px 0 6px;background:#fff}
-  .seg{position:relative;border-right:2px solid var(--line)}
+
+  header{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:8px}
+  h1{font:400 46px/1.05 Anton,Impact,sans-serif;margin:0;text-transform:uppercase}
+  h1 span{color:var(--accent)}
+  .hdr-right{display:flex;gap:8px;align-items:center}
+  .streak{font-weight:700;font-size:14px;text-align:right;line-height:1.2}
+  .streak small{display:block;font-weight:400}
+  .icon{width:44px;padding:0;font-size:18px}
+
+  /* Auswahl-Leisten */
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+  .tabs button{flex:none;padding:6px 14px;min-height:38px;font-size:15px}
+  .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .tabs button:disabled{opacity:.3;cursor:not-allowed}
+  .tabs.small button{font-size:13px;min-height:34px;padding:4px 10px;font-weight:600}
+  .lbl{font-size:12px;font-weight:700;text-transform:none;margin-top:8px}
+
+  /* Zeitleiste */
+  .bar{display:flex;height:20px;border:2px solid var(--ink);background:var(--card);margin-top:18px}
+  .seg{position:relative;border-right:2px solid var(--ink)}
   .seg:last-child{border-right:0}
-  .seg.open{background:#ffe999}
+  .seg.open{background:var(--soft)}
   .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent)}
-  .stageinfo{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-  .bigplay{width:100%;margin-top:18px;font-size:20px;padding:18px;background:var(--accent);border-color:var(--accent)}
-  .choices{display:grid;gap:10px;margin-top:18px}
-  .choices button{background:#fff;color:var(--ink);text-align:left;font-weight:600}
-  .choices button.wrong{background:transparent;text-decoration:line-through;opacity:.45}
-  .choices button.right{background:var(--ok);color:#fff;border-color:var(--ok)}
-  .result{margin-top:20px;padding:16px;border:2px solid var(--line);background:#fff}
-  .result h2{margin:0 0 6px;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px}
+  .marks{display:flex;font-size:12px;font-weight:600;margin-top:3px}
+  .marks span{text-align:right;padding-right:2px}
+
+  .player{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px 0}
+  .play{width:110px;height:110px;border-radius:50%;background:var(--accent);border-color:var(--ink);border-width:3px;
+    display:grid;place-items:center;box-shadow:5px 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .play:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+  .play svg{width:44px;height:44px;fill:var(--bg);margin-left:6px}
+  .play.playing svg{margin-left:0}
+  .len{font:400 34px Anton,Impact,sans-serif;min-width:90px}
+
+  /* Eingabe mit Vorschlägen */
+  .guessrow{display:flex;gap:8px;position:relative}
+  .guessrow input{flex:1;padding:10px 12px;border:2px solid var(--ink);background:var(--card);font-size:16px;border-radius:0;min-height:48px}
+  .guessrow .skip{padding:0 16px;background:transparent}
+  .sugg{position:absolute;left:0;right:0;bottom:calc(100% + 4px);background:var(--card);border:2px solid var(--ink);
+    max-height:260px;overflow-y:auto;z-index:5;margin:0;padding:0;list-style:none}
+  .sugg li{padding:8px 12px;cursor:pointer;border-bottom:1px solid #ddd;line-height:1.25}
+  .sugg li small{display:block;color:#555}
+  .sugg li[aria-selected=true],.sugg li:hover{background:var(--soft)}
+
+  /* Versuche */
+  .tries{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+  .tries li{border:2px solid var(--ink);background:rgba(255,255,255,.45);padding:6px 10px;min-height:38px;font-size:14px;display:flex;gap:8px;align-items:center}
+  .tries li.x{background:var(--card)}
+  .tries li.x b{color:var(--bad)}
+  .tries li.s{color:#555}
+  .tries li.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+
+  /* Auflösung */
+  .result{margin-top:18px;border:3px solid var(--ink);background:var(--card);padding:16px;box-shadow:6px 6px 0 var(--ink)}
+  .result h2{font:400 32px/1.05 Anton,Impact,sans-serif;margin:0 0 4px}
+  .result .song{font-size:20px;font-weight:700;margin:0}
   .result a{color:var(--ink)}
-  /* Der SoundCloud-Player bleibt im Dokument. Während des Ratens liegt er verdeckt,
-     nach der Runde wird er sichtbar (Namensnennung + Link zum Künstler). */
-  #playerWrap{margin-top:14px;height:166px;overflow:hidden}
-  #playerWrap.covered{height:0}
-  #msg{margin-top:12px;min-height:22px;color:var(--accent);font-weight:600}
-  footer{margin-top:36px;font-size:12px;color:var(--muted);border-top:1px solid #111;padding-top:10px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .actions button{flex:1 1 160px;padding:10px 14px}
+  .actions .main{background:var(--ink);color:var(--bg)}
+  #shareMsg{font-size:13px;margin-top:6px;min-height:20px;word-break:break-all}
+  #scWrap{height:0;overflow:hidden;margin-top:12px}
+  #scWrap.show{height:166px}
+
+  /* Statistik */
+  dialog{border:3px solid var(--ink);padding:20px;max-width:420px;width:calc(100% - 28px);background:var(--card);box-shadow:8px 8px 0 var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  dialog h2{font:400 30px Anton,Impact,sans-serif;margin:0 0 10px}
+  .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:6px}
+  .nums b{display:block;font:400 30px Anton,Impact,sans-serif}
+  .nums span{font-size:12px}
+  .dist{display:grid;gap:4px;margin-top:14px}
+  .dist div{display:flex;align-items:center;gap:8px;font-size:13px}
+  .dist i{display:block;height:20px;background:var(--accent);color:#fff;font-style:normal;padding:0 6px;font-weight:700;min-width:22px}
+  #status{margin-top:12px;font-weight:600;min-height:22px}
+  footer{margin-top:34px;font-size:12px;border-top:2px solid var(--ink);padding-top:8px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Ohr<span>wurm</span></h1>
-    <div class="score" id="scoreBox">0 Punkte<small>Runde 0/5</small></div>
+    <div class="hdr-right">
+      <div class="streak" id="streak">Serie 0<small>Rekord 0</small></div>
+      <button class="icon" id="statsBtn" aria-label="Statistik">▤</button>
+    </div>
   </header>
 
-  <!-- Startbildschirm -->
-  <section id="start">
-    <p class="lead">Ein Song startet, du hörst nur einen Hauch davon. Erkennst du ihn? Jeder Fehlversuch schaltet ein längeres Stück frei. Je früher du richtig liegst, desto mehr Punkte.</p>
-    <label for="list">Playlist</label>
-    <select id="list"></select>
-    <label for="custom">…oder eigener SoundCloud-Playlist-Link</label>
-    <input id="custom" placeholder="https://soundcloud.com/…/sets/…">
-    <div class="row"><button id="startBtn">Spiel starten</button></div>
-    <div id="msg"></div>
-  </section>
+  <div class="lbl">Genre</div>
+  <div class="tabs" id="genres"></div>
+  <div class="lbl">Jahrzehnt</div>
+  <div class="tabs small" id="eras"></div>
+  <div class="lbl">Schwierigkeit</div>
+  <div class="tabs small" id="levels"></div>
 
-  <!-- Spielrunde -->
-  <section id="game" class="hidden">
+  <section id="game">
     <div class="bar" id="bar"></div>
-    <div class="stageinfo"><span id="stageLabel">Stufe 1</span><span id="pointsLabel">5 Punkte möglich</span></div>
-    <button class="bigplay" id="playBtn">▶ Abspielen</button>
-    <div class="choices" id="choices"></div>
-    <div class="row"><button class="ghost" id="skipBtn">Überspringen (+ mehr hören)</button></div>
+    <div class="marks" id="marks"></div>
+
+    <div class="player">
+      <button class="play" id="playBtn" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button>
+      <div class="len" id="len">–</div>
+    </div>
+
+    <div class="guessrow" id="guessRow">
+      <input id="guess" placeholder="Songtitel oder Künstler eingeben…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg">
+      <button class="skip" id="skipBtn">Skip ⏭</button>
+      <ul class="sugg hidden" id="sugg" role="listbox"></ul>
+    </div>
+    <ul class="tries" id="tries"></ul>
   </section>
 
-  <!-- Auflösung -->
   <section id="reveal" class="hidden">
     <div class="result">
-      <h2 id="resultTitle"></h2>
-      <div id="resultText"></div>
+      <h2 id="resTitle"></h2>
+      <p class="song" id="resSong"></p>
+      <div id="resMeta"></div>
+      <div class="actions">
+        <button class="main" id="nextBtn">Nächster Song ⏎</button>
+        <button id="shareBtn">Freund herausfordern</button>
+      </div>
+      <div id="shareMsg"></div>
     </div>
-    <div class="row"><button id="nextBtn">Nächster Song</button></div>
   </section>
 
-  <div id="playerWrap" class="covered"><iframe id="sc" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay"
-    src="about:blank"></iframe></div>
+  <div id="scWrap"><iframe id="sc" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay"
+    src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fdrake&auto_play=false"></iframe></div>
+  <div id="status">Lade Songs…</div>
 
-  <footer>Musik wird über den offiziellen SoundCloud-Player gestreamt. Alle Rechte bei den jeweiligen Künstler:innen. Nicht-kommerzielles Schulprojekt.</footer>
+  <footer>Ohrwurm ist ein nicht-kommerzielles Schulprojekt. Die Musik wird über den offiziellen SoundCloud-Player gestreamt,
+    alle Rechte liegen bei den Künstler:innen. Nach jeder Runde siehst du den Original-Track mit Link.</footer>
 </main>
+
+<dialog id="stats">
+  <h2>Deine Statistik</h2>
+  <div class="nums" id="nums"></div>
+  <div class="dist" id="dist"></div>
+  <div class="actions"><button class="main" id="closeStats">Schließen</button></div>
+</dialog>
 
 <script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
-/* ===== Einstellungen – hier kannst du rumspielen ===== */
-const PLAYLISTS = [
-  { name: "Hip-Hop: Mitte 90er (94–96)", url: "https://soundcloud.com/hiphop-classics1/sets/mid-90s-hip-hop-94-96" },
-  { name: "Hip-Hop: Golden Era (86–94)", url: "https://soundcloud.com/hiphop-classics1/sets/golden-age-late-80s-early-90s" },
-  { name: "Hip-Hop: New York Rap",       url: "https://soundcloud.com/hiphop-classics1/sets/new-york-rap" },
+{
+/* ================= Einstellungen ================= */
+const GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["deutschrap","Deutschrap"],["pop","Pop"],["rnb","R&B"]];
+const ERAS   = [["alle","Alle"],["klassiker","Klassiker"],["2000er","2000er"],["2010er","2010er"],["2020er","2020er"]];
+// Jede Schwierigkeit hat 5 Stufen: so viele Sekunden hörst du nach 0, 1, 2, 3, 4 Fehlversuchen
+const LEVELS = [
+  ["leicht","Leicht",   [2, 4, 7, 11, 16]],
+  ["mittel","Mittel",   [1, 2, 4, 8, 16]],
+  ["schwer","Schwer",   [0.5, 1, 3, 7, 15]],
+  ["profi","Profi",     [0.25, 0.5, 2, 6, 15]],
+  ["unmoeglich","Unmöglich", [0.1, 0.3, 1, 4, 12]],
 ];
-const STAGES = [1, 2, 4, 8, 16];   // Sekunden pro Stufe
-const POINTS = [5, 4, 3, 2, 1];    // Punkte, wenn man in dieser Stufe richtig rät
-const ROUNDS = 5;                  // Songs pro Spiel
-const START_AT = 0;                // ab welcher Sekunde der Ausschnitt beginnt
 
-/* ===== Spielzustand ===== */
-let widget, sounds = [], titlePool = new Set(), used = new Set();
-let current = null, stage = 0, round = 0, score = 0, playing = false, stopAt = 0;
-
+/* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
-PLAYLISTS.forEach((p, i) => $("list").add(new Option(p.name, i)));
+let SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
+let tries = [], recent = [];
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem("ohrwurm-" + k, JSON.stringify(v)) } catch {} },
+};
+let opt = store.get("opt", { genre: "hiphop", era: "alle", level: "mittel" });
+let stats = store.get("stats", { played: 0, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0] });
 
-/* Kleine Hilfsfunktion: macht aus den Callback-Methoden des Widgets Promises */
-const ask = (fn, ...args) => new Promise(r => widget[fn](...args, r));
+const stages = () => LEVELS.find(l => l[0] === opt.level)[2];
+const fmt = s => String(s).replace(".", ",") + " s";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-async function startGame() {
-  const url = $("custom").value.trim() || PLAYLISTS[$("list").value].url;
-  $("msg").textContent = "Playlist wird geladen…";
-  $("startBtn").disabled = true;
-  try {
-    await loadPlaylist(url);
-  } catch (e) {
-    $("msg").textContent = "Konnte die Playlist nicht laden. Ist der Link öffentlich?";
-    $("startBtn").disabled = false;
-    return;
+/* ================= Auswahl-Leisten ================= */
+function tabs(el, list, key, onChange) {
+  el.innerHTML = list.map(([id, name]) => `<button data-id="${id}" aria-pressed="${opt[key] === id}">${esc(name)}</button>`).join("");
+  el.onclick = e => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    opt[key] = b.dataset.id; store.set("opt", opt);
+    [...el.children].forEach(c => c.setAttribute("aria-pressed", c === b));
+    onChange();
+  };
+}
+function updateEras() {
+  // Jahrzehnte ohne Songs im gewählten Genre ausgrauen
+  [...$("eras").children].forEach(b => {
+    const id = b.dataset.id;
+    b.disabled = id !== "alle" && !SONGS.some(s => (opt.genre === "alle" || s.genre === opt.genre) && s.era === id);
+  });
+  if ($("eras").querySelector(`[data-id="${opt.era}"]`).disabled) {
+    opt.era = "alle"; [...$("eras").children].forEach(c => c.setAttribute("aria-pressed", c.dataset.id === "alle"));
   }
-  round = 0; score = 0; used.clear();
-  show("game");
-  nextRound();
+}
+function pool() {
+  return SONGS.filter(s => (opt.genre === "alle" || s.genre === opt.genre) && (opt.era === "alle" || s.era === opt.era));
 }
 
-function loadPlaylist(url) {
-  return new Promise((resolve, reject) => {
-    const iframe = $("sc");
-    iframe.src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent(url) +
-                 "&auto_play=false&show_comments=false&visual=false";
-    widget = SC.Widget(iframe);
-    const timer = setTimeout(() => reject("timeout"), 15000);
-    widget.bind(SC.Widget.Events.READY, async () => {
-      clearTimeout(timer);
-      const all = await ask("getSounds");
-      // Nur abspielbare Tracks. Bei großen Playlists liefert das Widget für die
-      // meisten Songs nur die ID, den Titel holen wir uns später beim Laden.
-      sounds = all.filter(s => s.playable !== false && s.policy !== "BLOCK");
-      all.forEach(s => s.title && titlePool.add(s.title));
-      widget.bind(SC.Widget.Events.PLAY_PROGRESS, onProgress);
-      sounds.length >= 4 ? resolve() : reject("zu wenige Songs");
+/* ================= Song laden ================= */
+async function newSong(forced) {
+  stopPlay(); done = false; stage = 0; tries = [];
+  $("reveal").classList.add("hidden"); $("game").classList.remove("hidden");
+  $("scWrap").classList.remove("show"); $("guess").value = ""; closeSugg();
+  $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
+
+  // Bis zu 5 Versuche, falls ein Track gelöscht oder in Deutschland gesperrt ist
+  for (let attempt = 0; attempt < 5; attempt++) {
+    let song = forced;
+    if (!song) {
+      const p = pool().filter(s => !recent.includes(s.path));
+      song = p[Math.floor(Math.random() * p.length)] || pool()[0];
+    }
+    forced = null;
+    const ok = await loadTrack(song);
+    if (ok) {
+      current = song; recent = [song.path, ...recent].slice(0, 40);
+      $("status").textContent = "";
+      $("playBtn").disabled = false;
+      render();
+      return;
+    }
+  }
+  $("status").textContent = "Konnte keinen Song laden. Prüfe deine Internetverbindung.";
+}
+
+function loadTrack(song) {
+  return new Promise(res => {
+    const t = setTimeout(() => res(false), 9000);
+    widget.load("https://soundcloud.com/" + song.path, {
+      auto_play: false, show_comments: false, show_teaser: false,
+      callback: () => widget.getCurrentSound(s => { clearTimeout(t); res(!!(s && s.id)); }),
     });
   });
 }
 
-async function nextRound() {
-  if (round >= ROUNDS) return endGame();
-  round++; stage = 0; updateScore();
-  $("choices").innerHTML = ""; $("playBtn").disabled = true; $("playBtn").textContent = "Lade Song…";
-  $("playerWrap").classList.add("covered");
-
-  // Zufälligen, noch nicht gespielten Song wählen und ins Widget laden
-  let pick;
-  do { pick = sounds[Math.floor(Math.random() * sounds.length)]; } while (used.has(pick.id) && used.size < sounds.length);
-  used.add(pick.id);
-  await new Promise(r => widget.load("https://api.soundcloud.com/tracks/" + pick.id,
-                      { auto_play: false, show_comments: false, callback: r }));
-  current = await ask("getCurrentSound");
-  titlePool.add(current.title);
-
-  buildChoices();
-  drawBar();
-  $("playBtn").disabled = false; $("playBtn").textContent = "▶ Abspielen";
-}
-
-function buildChoices() {
-  // 3 falsche Antworten aus allen bekannten Titeln + die richtige, gemischt
-  const decoys = shuffle([...titlePool].filter(t => t !== current.title)).slice(0, 3);
-  const options = shuffle([current.title, ...decoys]);
-  options.forEach(t => {
-    const b = document.createElement("button");
-    b.textContent = t;
-    b.onclick = () => guess(b, t);
-    $("choices").appendChild(b);
-  });
-}
-
+/* ================= Abspielen ================= */
 function play() {
-  widget.seekTo(START_AT * 1000);
-  widget.setVolume(100);
-  stopAt = (START_AT + STAGES[stage]) * 1000;
-  playing = true;
-  widget.play();
+  if (playing) { stopPlay(); return; }
+  const len = done ? 30 : stages()[stage];
+  stopAt = len * 1000;
+  playing = true; $("playBtn").classList.add("playing"); setIcon(true);
+  widget.seekTo(0); widget.setVolume(100); widget.play();
 }
-
+function stopPlay() {
+  if (widget && playing) widget.pause();
+  playing = false; clearTimeout(stopTimer); setIcon(false); $("playBtn").classList.remove("playing");
+}
+function setIcon(p) {
+  $("playBtn").innerHTML = p ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+                             : '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
+}
 function onProgress(e) {
   if (!playing) return;
-  const pos = e.currentPosition - START_AT * 1000;
-  // Fortschritt in der Zeitleiste anzeigen
-  let left = pos;
-  document.querySelectorAll(".fill").forEach((f, i) => {
-    const len = (STAGES[i] - (STAGES[i - 1] || 0)) * 1000;
-    f.style.width = Math.max(0, Math.min(1, left / len)) * 100 + "%";
-    left -= len;
-  });
-  if (e.currentPosition >= stopAt) { widget.pause(); playing = false; }
+  const pos = e.currentPosition;
+  drawFill(pos);
+  // Ein paar Millisekunden früher stoppen, weil das Pausieren selbst kurz dauert
+  if (pos >= stopAt - 45) stopPlay();
+}
+// Zusätzlich ein Timer ab dem echten Start, damit auch 0,1 s genau klappen
+function onPlay() {
+  if (!playing) return;
+  widget.getPosition(pos => { clearTimeout(stopTimer); stopTimer = setTimeout(stopPlay, Math.max(0, stopAt - pos - 30)); });
 }
 
-function guess(btn, title) {
-  if (title === current.title) {
-    score += POINTS[stage];
-    btn.classList.add("right");
-    finishRound(true);
-  } else {
-    btn.classList.add("wrong"); btn.disabled = true;
-    advance();
-  }
-}
-
-function advance() {
-  if (stage >= STAGES.length - 1) return finishRound(false);
-  stage++;
-  drawBar();
-  play(); // direkt das längere Stück abspielen
-}
-
-function finishRound(won) {
-  widget.pause(); playing = false;
-  updateScore();
-  $("resultTitle").textContent = won ? `Richtig! +${POINTS[stage]} Punkte` : "Leider nicht…";
-  $("resultText").innerHTML = `Das war <b>${escapeHtml(current.title)}</b> von ` +
-    `<a href="${current.user.permalink_url}" target="_blank" rel="noopener">${escapeHtml(current.user.username)}</a>. ` +
-    `<a href="${current.permalink_url}" target="_blank" rel="noopener">Auf SoundCloud anhören</a>`;
-  $("nextBtn").textContent = round >= ROUNDS ? "Ergebnis anzeigen" : "Nächster Song";
-  $("playerWrap").classList.remove("covered");  // echten Player zeigen
-  show("reveal");
-}
-
-function endGame() {
-  const best = Math.max(score, +localStorage.getItem("ohrwurm-best") || 0);
-  localStorage.setItem("ohrwurm-best", best);
-  $("playerWrap").classList.add("covered");
-  widget.pause();
-  $("resultTitle").textContent = `${score} von ${ROUNDS * POINTS[0]} Punkten`;
-  $("resultText").textContent = `Dein Rekord: ${best} Punkte.`;
-  $("nextBtn").textContent = "Nochmal spielen";
-  $("nextBtn").onclick = () => { $("nextBtn").onclick = nextRound; round = 0; score = 0; used.clear(); show("game"); nextRound(); };
-  show("reveal");
-}
-
-function drawBar() {
-  const total = STAGES[STAGES.length - 1];
-  $("bar").innerHTML = STAGES.map((s, i) => {
-    const w = (s - (STAGES[i - 1] || 0)) / total * 100;
-    return `<div class="seg ${i <= stage ? "open" : ""}" style="width:${w}%"><div class="fill"></div></div>`;
+/* ================= Zeitleiste ================= */
+function render() {
+  const st = stages(), total = st[st.length - 1];
+  $("bar").innerHTML = st.map((s, i) => {
+    const w = (s - (st[i - 1] || 0)) / total * 100;
+    return `<div class="seg ${i <= stage || done ? "open" : ""}" style="width:${w}%"><div class="fill"></div></div>`;
   }).join("");
-  $("stageLabel").textContent = `Stufe ${stage + 1}: ${STAGES[stage]} Sek.`;
-  $("pointsLabel").textContent = `${POINTS[stage]} Punkte möglich`;
+  $("marks").innerHTML = st.map((s, i) => `<span style="width:${(s - (st[i - 1] || 0)) / total * 100}%">${fmt(s)}</span>`).join("");
+  $("len").textContent = done ? "" : fmt(st[stage]);
+  $("tries").innerHTML = st.map((_, i) => {
+    const t = tries[i];
+    if (!t) return `<li></li>`;
+    if (t.skip) return `<li class="s">⏭ übersprungen</li>`;
+    if (t.ok) return `<li class="ok">✓ ${esc(t.label)}</li>`;
+    return `<li class="x"><b>✗</b> ${esc(t.label)}</li>`;
+  }).join("");
+  drawFill(0);
+}
+function drawFill(pos) {
+  const st = stages();
+  document.querySelectorAll(".fill").forEach((f, i) => {
+    const a = (st[i - 1] || 0) * 1000, b = st[i] * 1000;
+    f.style.width = Math.max(0, Math.min(1, (pos - a) / (b - a))) * 100 + "%";
+  });
 }
 
-function updateScore() { $("scoreBox").innerHTML = `${score} Punkte<small>Runde ${round}/${ROUNDS}</small>`; }
-function show(id) { ["start", "game", "reveal"].forEach(s => $(s).classList.toggle("hidden", s !== id)); }
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function escapeHtml(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+/* ================= Raten ================= */
+let suggList = [], suggIdx = -1;
+function showSugg() {
+  const q = norm($("guess").value);
+  if (q.length < 2) return closeSugg();
+  // Gesucht wird im ganzen Katalog, nicht nur im gewählten Genre (sonst wäre es zu leicht)
+  suggList = SONGS.filter(s => s.key.includes(q)).slice(0, 8);
+  suggIdx = suggList.length ? 0 : -1;
+  $("sugg").innerHTML = suggList.map((s, i) =>
+    `<li role="option" data-i="${i}" aria-selected="${i === suggIdx}">${esc(s.title)}<small>${esc(s.artist)}</small></li>`).join("")
+    || `<li>Nichts gefunden</li>`;
+  $("sugg").classList.remove("hidden"); $("guess").setAttribute("aria-expanded", "true");
+}
+function closeSugg() { $("sugg").classList.add("hidden"); $("guess").setAttribute("aria-expanded", "false"); suggList = []; }
+function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
 
-$("startBtn").onclick = startGame;
+function submit(song) {
+  if (done || !song) return;
+  closeSugg(); $("guess").value = "";
+  // Richtig, wenn es derselbe Track ist oder Titel + Künstler gleich sind (gleicher Song, anderer Upload)
+  const ok = song.path === current.path || (norm(song.title) === norm(current.title) && norm(song.artist) === norm(current.artist));
+  tries[stage] = { ok, label: `${song.title} – ${song.artist}` };
+  if (ok) return finish(true);
+  next();
+}
+function skip() { if (done) return; tries[stage] = { skip: true }; next(); }
+function next() {
+  if (stage >= stages().length - 1) return finish(false);
+  stage++; render(); play();
+}
+
+function finish(won) {
+  done = true; stopPlay();
+  stats.played++;
+  if (won) { stats.won++; stats.streak++; stats.dist[stage]++; stats.best = Math.max(stats.best, stats.streak); }
+  else stats.streak = 0;
+  store.set("stats", stats); updateStreak();
+  render();
+  $("resTitle").textContent = won ? ["Sofort erkannt!", "Stark!", "Gut gehört!", "Knapp!", "Gerade noch!"][stage] : "Nicht erkannt";
+  $("resSong").textContent = `${current.title} – ${current.artist}`;
+  $("resMeta").innerHTML = `<a href="https://soundcloud.com/${esc(current.path)}" target="_blank" rel="noopener">Auf SoundCloud anhören ↗</a>`;
+  $("shareMsg").textContent = "";
+  $("game").classList.add("hidden"); $("reveal").classList.remove("hidden");
+  $("scWrap").classList.add("show");   // echter Player sichtbar = Namensnennung
+  $("nextBtn").focus();
+}
+
+/* ================= Freund herausfordern ================= */
+async function share() {
+  const url = location.origin + location.pathname + "#s=" + encodeURIComponent(current.path) + "&l=" + opt.level;
+  const text = `Erkennst du diesen Song schneller als ich? 🎧 ${url}`;
+  try {
+    if (navigator.share) { await navigator.share({ title: "Ohrwurm", text, url }); return; }
+    await navigator.clipboard.writeText(url);
+    $("shareMsg").textContent = "Link kopiert! Schick ihn deinem Freund.";
+  } catch { $("shareMsg").textContent = url; }
+}
+
+/* ================= Statistik ================= */
+function updateStreak() { $("streak").innerHTML = `Serie ${stats.streak}<small>Rekord ${stats.best}</small>`; }
+function openStats() {
+  const pct = stats.played ? Math.round(stats.won / stats.played * 100) : 0;
+  $("nums").innerHTML = [[stats.played, "gespielt"], [pct + " %", "erkannt"], [stats.streak, "Serie"], [stats.best, "Rekord"]]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  const max = Math.max(1, ...stats.dist);
+  $("dist").innerHTML = stats.dist.map((n, i) =>
+    `<div>Versuch ${i + 1}<i style="width:${Math.max(6, n / max * 100)}%">${n}</i></div>`).join("");
+  $("stats").showModal();
+}
+
+/* ================= Start ================= */
+function initTabs() {
+  tabs($("genres"), GENRES, "genre", () => { updateEras(); newSong(); });
+  tabs($("eras"), ERAS, "era", () => newSong());
+  tabs($("levels"), LEVELS, "level", () => { if (!done) render(); });
+  updateEras();
+}
+
 $("playBtn").onclick = play;
-$("skipBtn").onclick = advance;
-$("nextBtn").onclick = nextRound;
+$("skipBtn").onclick = skip;
+$("nextBtn").onclick = () => newSong();
+$("shareBtn").onclick = share;
+$("statsBtn").onclick = openStats;
+$("closeStats").onclick = () => $("stats").close();
+$("guess").oninput = showSugg;
+$("guess").onkeydown = e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); if (!suggList.length) return;
+    suggIdx = (suggIdx + (e.key === "ArrowDown" ? 1 : -1) + suggList.length) % suggList.length;
+    [...$("sugg").children].forEach((li, i) => li.setAttribute("aria-selected", i === suggIdx));
+  } else if (e.key === "Enter") { e.preventDefault(); if (suggIdx >= 0) submit(suggList[suggIdx]); }
+  else if (e.key === "Escape") closeSugg();
+};
+$("sugg").onmousedown = e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); submit(suggList[+li.dataset.i]); } };
+$("guess").onblur = () => setTimeout(closeSugg, 150);
+document.addEventListener("keydown", e => { if (e.key === "Enter" && done && document.activeElement.tagName !== "INPUT" && !$("stats").open) { e.preventDefault(); newSong(); } });
+
+(async () => {
+  try {
+    const rows = await (await fetch("songs.json")).json();
+    SONGS = rows.map(([path, artist, title, genre, era, year]) => ({ path, artist, title, genre, era, year, key: norm(title + " " + artist) }));
+  } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
+  initTabs(); updateStreak();
+  widget = SC.Widget($("sc"));
+  let booted = false;
+  widget.bind(SC.Widget.Events.READY, () => {
+    if (booted) return; booted = true;   // READY kommt nach jedem load() erneut
+    widget.bind(SC.Widget.Events.PLAY, onPlay);
+    widget.bind(SC.Widget.Events.PLAY_PROGRESS, onProgress);
+    widget.bind(SC.Widget.Events.FINISH, stopPlay);
+    // Herausforderungs-Link? Dann genau diesen Song laden
+    const h = new URLSearchParams(location.hash.slice(1));
+    const forced = h.get("s") && SONGS.find(s => s.path === h.get("s"));
+    if (h.get("l") && LEVELS.some(l => l[0] === h.get("l"))) { opt.level = h.get("l"); initTabs(); }
+    history.replaceState(null, "", location.pathname);
+    newSong(forced || null);
+  });
+})();
+}
 </script>
 </body>
 </html>
