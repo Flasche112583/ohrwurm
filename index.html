@@ -146,6 +146,7 @@
       <div id="resMeta"></div>
       <div class="actions">
         <button class="main" id="nextBtn">Nächster Song ⏎</button>
+        <button id="listenBtn">▶ Hörprobe anhören</button>
         <button id="shareBtn">Freund herausfordern</button>
       </div>
       <div id="shareMsg"></div>
@@ -319,6 +320,7 @@ function stopPlay(reached) {
   if (reached === true && playing) drawFill(stopAt);   // genau auf die Stufengrenze
   if (src) { try { src.onended = null; src.stop(); } catch {} src = null; }
   playing = false; setIcon(false); $("playBtn").classList.remove("playing");
+  $("listenBtn").textContent = "▶ Hörprobe anhören";
 }
 function setIcon(p) {
   $("playBtn").innerHTML = p ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
@@ -440,6 +442,7 @@ $("playBtn").onclick = () => play();
 $("skipBtn").onclick = skip;
 $("nextBtn").onclick = () => newSong();
 $("shareBtn").onclick = share;
+$("listenBtn").onclick = () => { play(); $("listenBtn").textContent = playing ? "⏸ Stopp" : "▶ Hörprobe anhören"; };
 $("statsBtn").onclick = openStats;
 $("closeStats").onclick = () => $("stats").close();
 $("guess").oninput = showSugg;
