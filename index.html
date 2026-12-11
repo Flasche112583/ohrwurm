@@ -192,7 +192,7 @@ const LEVELS = [
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
-let heard = false, unlockTimer, seeking = false, SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
+let heard = false, unlockTimer, safety, base = null, SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
 let tries = [], recent = [];
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
@@ -325,9 +325,12 @@ async function swapIn(forced) {
 function play() {
   if (playing) { stopPlay(); return; }
   const len = done ? 30 : stages()[stage];
-  stopAt = len * 1000;
-  playing = true; seeking = true; $("playBtn").classList.add("playing"); setIcon(true);
+  stopAt = len * 1000; base = null;
+  playing = true; $("playBtn").classList.add("playing"); setIcon(true);
   widget.seekTo(0); widget.setVolume(100); widget.play();
+  // Notbremse: Egal was passiert, nach der erlaubten Zeit (+ Puffer zum Starten) ist Schluss.
+  clearTimeout(safety);
+  safety = setTimeout(() => { if (playing && heard) stopPlay(); }, stopAt + 1500);
   // iPhone/iPad: Safari erlaubt Ton aus eingebetteten Playern oft erst nach einem echten Tipp
   // in den Player. Kommt nach 2,5 s kein Ton, zeigen wir den Player und einen Hinweis.
   clearTimeout(unlockTimer);
@@ -335,7 +338,7 @@ function play() {
 }
 function stopPlay() {
   if (widget && playing) widget.pause();
-  clearTimeout(unlockTimer);
+  clearTimeout(unlockTimer); clearTimeout(safety);
   playing = false; clearTimeout(stopTimer); stopTimer = null; setIcon(false); $("playBtn").classList.remove("playing");
 }
 function setIcon(p) {
@@ -343,28 +346,25 @@ function setIcon(p) {
                              : '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
 }
 function onProgress(e) {
-  if (probeHit) { if (e.currentPosition > 0) probeHit(); return; }
   if (!playing && !heard && !done) {   // Erster Tipp direkt im SoundCloud-Player (iPhone)
-    playing = true; seeking = false; stopAt = stages()[stage] * 1000; setIcon(true);
+    playing = true; base = null; stopAt = stages()[stage] * 1000; setIcon(true);
   }
   if (!playing) return;
   const pos = e.currentPosition;
-  // Bis das Zurückspulen auf 0 angekommen ist, können noch alte Positionen gemeldet werden
-  if (seeking) { if (pos > 150) return; seeking = false; }
   if (!heard && pos > 0) {   // Ton läuft: Hinweis und Player wieder ausblenden
     heard = true; $("unlock").classList.add("hidden"); $("scWrap").classList.remove("unlocking");
   }
-  drawFill(pos);
-  // Timer nur, wenn wir den echten Anfang sehen (sonst könnte eine alte Position zu früh stoppen)
-  if (pos > 0 && pos < 80) armTimer(pos);
+  // Startpunkt merken. Normalerweise 0. Klappt das Zurückspulen nicht (z. B. nach dem
+  // Probelauf), läuft der Song ab einer anderen Stelle: dann zählen wir ab dort.
+  if (base === null) {
+    base = pos < 150 ? 0 : pos;
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(stopPlay, Math.max(0, stopAt - (pos - base) - 60));
+  }
+  const played = pos - base;
+  drawFill(played);
   // Ein paar Millisekunden früher stoppen, weil das Pausieren selbst kurz dauert
-  if (pos >= stopAt - 60) stopPlay();
-}
-// Ein Ton ist erst wirklich da, wenn die Position > 0 ist. Ab dann stoppt ein Timer
-// millisekundengenau (die Fortschritts-Meldungen allein kommen nur alle ~20 ms).
-function armTimer(pos) {
-  if (stopTimer) return;
-  stopTimer = setTimeout(stopPlay, Math.max(0, stopAt - pos - 60));
+  if (played >= stopAt - 60 || played < -500) stopPlay();
 }
 
 /* ================= Zeitleiste ================= */
