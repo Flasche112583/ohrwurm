@@ -261,7 +261,8 @@ function loadTrack(song) {
     const t = setTimeout(() => res(false), 9000);
     widget.load("https://soundcloud.com/" + song.path, {
       auto_play: false, show_comments: false, show_teaser: false, visual: false, show_artwork: false, show_user: false,
-      callback: () => widget.getCurrentSound(s => { clearTimeout(t); res(!!(s && s.id)); }),
+      // "BLOCK" = in diesem Land gesperrt (z. B. manche US-Songs in Deutschland)
+      callback: () => widget.getCurrentSound(s => { clearTimeout(t); res(!!(s && s.id && s.playable !== false && s.policy !== "BLOCK")); }),
     });
   });
 }
