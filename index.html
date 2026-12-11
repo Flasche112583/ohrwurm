@@ -186,6 +186,14 @@ const LEVELS = [
 const $ = id => document.getElementById(id);
 let watchdog, SONGS = [], ctx = null, src = null, gainNode = null, startedAt = 0, anim, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
 let tries = [], recent = [];
+// Fehlersuche: Mit ?debug hinten an der Adresse zeigt das Spiel, was im Audio passiert
+const DEBUG = location.search.includes("debug");
+function dbg(msg) {
+  if (!DEBUG) return;
+  let el = document.getElementById("dbg");
+  if (!el) { el = document.createElement("pre"); el.id = "dbg"; el.style.cssText = "font-size:11px;white-space:pre-wrap;background:#fff;border:2px solid #111;padding:6px;margin-top:10px"; document.querySelector("main").appendChild(el); }
+  el.textContent = new Date().toLocaleTimeString() + " " + msg + "\n" + el.textContent.slice(0, 2000);
+}
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
   set(k, v) { try { localStorage.setItem("ohrwurm-" + k, JSON.stringify(v)) } catch {} },
@@ -237,6 +245,26 @@ function audio() {
   if (!ctx || ctx.state === "closed") ctx = new (window.AudioContext || window.webkitAudioContext)();
   return ctx;
 }
+// iPhone-Trick gegen den Stumm-Schalter: Web Audio ist im Stumm-Modus still, normale
+// <audio>-Elemente aber nicht. Läuft dauerhaft ein unhörbares <audio>, behandelt das
+// iPhone die ganze Seite wie einen Musik-Player, und dann ist auch Web Audio hörbar.
+let keepAlive = null;
+function silentWav() {
+  const sr = 8000, n = sr / 2, b = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); b.setUint32(16, 16, true);
+  b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true);
+  b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, "data"); b.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+function unlockIOS() {
+  if (!keepAlive) {
+    keepAlive = new Audio(silentWav());
+    keepAlive.loop = true; keepAlive.setAttribute("playsinline", "");
+  }
+  if (keepAlive.paused) keepAlive.play().catch(e => dbg("keepAlive: " + e));
+}
+
 // Zum Umwandeln (Decodieren) reicht ein "Offline"-Context. Der darf jederzeit laufen, auch ohne Tipp.
 let decoder = null;
 function decode(bytes) {
@@ -246,7 +274,8 @@ function decode(bytes) {
 async function fetchBuffer(song) {
   const get = async url => { const r = await fetch(url); if (!r.ok) throw r.status; return decode(await r.arrayBuffer()); };
   try { return await get(song.preview); }
-  catch {
+  catch (e) {
+    dbg("Laden fehlgeschlagen: " + song.title + " " + e);
     // Hörproben-Adressen ändern sich manchmal. Dann fragen wir Apple nach der aktuellen.
     try {
       const j = await (await fetch("https://itunes.apple.com/lookup?country=de&id=" + song.path)).json();
@@ -301,8 +330,10 @@ async function swapIn(forced) {
 /* ================= Abspielen ================= */
 function play() {
   if (playing) { stopPlay(); return; }
+  unlockIOS();
   const c = audio();
   if (c.state !== "running") c.resume();   // iPhone: Ton erst nach einem Tipp erlaubt
+  dbg(`play: ctx=${c.state} sr=${c.sampleRate} buf=${current.buf?.duration?.toFixed(1)} session=${navigator.audioSession?.type ?? "–"} keepAlive=${keepAlive && !keepAlive.paused}`);
   // Läuft das Audio nach 0,6 s immer noch nicht (iPhone hat es z. B. nach Sperrbildschirm
   // "unterbrochen"), bauen wir es beim nächsten Tipp komplett neu auf.
   clearTimeout(watchdog);
@@ -321,7 +352,8 @@ function play() {
   const t = c.currentTime + 0.03, end = t + len;
   gainNode.gain.setValueAtTime(0, t); gainNode.gain.linearRampToValueAtTime(1, t + 0.003);
   gainNode.gain.setValueAtTime(1, Math.max(t + 0.003, end - 0.003)); gainNode.gain.linearRampToValueAtTime(0, end);
-  src.start(t, START_MS / 1000, len);   // startet bei t, ab Sekunde 1,5 der Probe, spielt genau len Sekunden
+  src.start(t, START_MS / 1000, len);
+  setTimeout(() => dbg(`nach 0,3 s: ctx=${c.state} zeit=${c.currentTime.toFixed(2)}`), 300);   // startet bei t, ab Sekunde 1,5 der Probe, spielt genau len Sekunden
   const mine = src;
   src.onended = () => { if (playing && src === mine) stopPlay(true); };
   startedAt = t; playing = true; setIcon(true); $("playBtn").classList.add("playing");
@@ -457,6 +489,11 @@ function initTabs() {
 }
 
 $("playBtn").onclick = () => play();
+if (DEBUG) {
+  const b = document.createElement("button"); b.textContent = "Testton (Piep)"; b.style.cssText = "margin-top:10px;padding:8px 14px";
+  b.onclick = () => { unlockIOS(); const c = audio(); c.resume(); const o = c.createOscillator(); o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.4); dbg("Piep: ctx=" + c.state); };
+  document.querySelector("main").appendChild(b); dbg("Debug an. " + navigator.userAgent);
+}
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(); });
 $("skipBtn").onclick = skip;
 $("nextBtn").onclick = () => newSong();
