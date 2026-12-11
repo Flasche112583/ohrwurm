@@ -41,8 +41,8 @@
 
   /* Startbildschirm */
   .tagline{margin:6px 0 22px;font-size:19px;line-height:1.35;max-width:30ch}
-  .group{margin-top:20px}
-  .lbl{display:block;font-size:14px;font-weight:600;color:var(--ink-soft);margin:0 0 8px}
+  .group{margin-top:14px}
+  .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .modes button{text-align:left;padding:12px 14px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--sheet);
     display:flex;flex-direction:column;gap:4px}
@@ -100,7 +100,7 @@
 
   /* Versuche: wie die Zeilen eines Formulars, links die Länge, die du dabei gehört hast */
   .tries{list-style:none;padding:0;margin:16px 0 0}
-  .tries li{display:grid;grid-template-columns:52px 30px 1fr;align-items:center;min-height:40px;border-bottom:1.5px dashed var(--line);font-size:15px}
+  .tries li{display:grid;grid-template-columns:30px 1fr;align-items:center;min-height:40px;border-bottom:1.5px dashed var(--line);font-size:15px}
   .tries li .t{font-size:13px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums}
   .tries li .m svg{width:18px;height:18px;display:block;fill:none;stroke-width:2.6;stroke-linecap:round}
   .tries li.x .m svg{stroke:var(--ink)}
@@ -185,16 +185,16 @@
     <div class="group">
       <span class="lbl" id="lblMode">Spielmodus</span>
       <div class="modes" id="modes" role="group" aria-labelledby="lblMode">
-        <button data-id="runden"><b>Runden</b><span>10 Songs. 100 Punkte beim 1. Versuch, 20 beim 5.</span></button>
-        <button data-id="leben"><b>3 Leben</b><span>Spiel, bis du 3 Songs nicht erkennst.</span></button>
+        <button data-id="runden"><b>Runden</b></button>
+        <button data-id="leben"><b>3 Leben</b></button>
       </div>
     </div>
     <div class="group"><span class="lbl" id="lblGenre">Genre</span><div class="tabs" id="genres" role="group" aria-labelledby="lblGenre"></div></div>
     <div class="group"><span class="lbl" id="lblEra">Jahrzehnt</span><div class="tabs" id="eras" role="group" aria-labelledby="lblEra"></div></div>
     <div class="group"><span class="lbl" id="lblLevel">Schwierigkeit</span><div class="tabs" id="levels" role="group" aria-labelledby="lblLevel"></div>
-      <p class="hint" id="levelHint"></p></div>
+      <p class="hint hidden" id="levelHint"></p></div>
     <button class="start" id="startBtn" disabled>Lade Songs…</button>
-    <p class="hint" id="bestLine"></p>
+    <p class="hint hidden" id="bestLine"></p>
   </section>
 
   <section id="game" class="hidden">
@@ -250,8 +250,6 @@
 
   <div id="status" aria-live="polite"></div>
 
-  <footer>Ohrwurm ist ein nicht-kommerzielles Schulprojekt. Hörproben bereitgestellt von iTunes (Apple),
-    alle Rechte liegen bei den Künstler:innen. Nach jedem Song findest du ihn bei Apple Music.</footer>
 </main>
 
 <dialog id="stats">
@@ -621,7 +619,7 @@ function render() {
   $("len").style.setProperty("--w", 62 + stage / (st.length - 1) * 63);
   $("len").innerHTML = done ? "" : String(st[stage]).replace(".", ",") + "<small>s</small>";
   $("tries").innerHTML = st.map((s, i) => {
-    const t = tries[i], time = `<span class="t">${fmt(s)}</span>`;
+    const t = tries[i], time = "";
     if (!t) return `<li class="${i === stage && !done ? "now" : ""}">${time}</li>`;
     if (t.skip) return `<li class="s">${time}<span class="m"></span><span class="g">übersprungen</span></li>`;
     if (t.ok) return `<li class="ok">${time}<span class="m">${MARK_O}</span><span class="g">${esc(t.label)}</span></li>`;
@@ -745,8 +743,8 @@ function updateHud() {
   const { mode, n, score, lives, hits } = game;
   $("roundInfo").textContent = mode === "runden" ? `Song ${n} von ${ROUNDS}` : mode === "leben" ? `Song ${n}` : "Herausforderung";
   $("hud").innerHTML =
-    mode === "runden" ? `${score} Punkte<small>${levelName(opt.level)}</small>` :
-    mode === "leben" ? `<span class="lives" role="img" aria-label="noch ${lives} Leben">${"<i></i>".repeat(lives)}${'<i class="lost"></i>'.repeat(LIVES - lives)}</span><small>${hits} erkannt</small>` : "";
+    mode === "runden" ? `${score} Punkte` :
+    mode === "leben" ? `<span class="lives" role="img" aria-label="noch ${lives} Leben">${"<i></i>".repeat(lives)}${'<i class="lost"></i>'.repeat(LIVES - lives)}</span>` : "";
 }
 const bestKey = () => game.mode + "-" + opt.level;
 const scoreOf = g => g.mode === "runden" ? g.score : g.hits;
