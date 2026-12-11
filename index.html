@@ -386,7 +386,7 @@ function submit(song) {
 function skip() { if (done) return; tries[stage] = { skip: true }; next(); }
 function next() {
   if (stage >= stages().length - 1) return finish(false);
-  stage++; render(); play();
+  stopPlay(); stage++; render(); play();   // erst stoppen, sonst würde play() nur pausieren
 }
 
 function finish(won) {
