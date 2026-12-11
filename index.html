@@ -28,7 +28,7 @@
   a{color:inherit}
 
   /* Kopf */
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-bottom:8px}
   h1{margin:0;font-weight:800;font-size:34px;line-height:1;letter-spacing:-.01em;font-variation-settings:"wdth" 125}
   .hdr-right{display:flex;gap:12px;align-items:center}
   .icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}
@@ -181,7 +181,6 @@
 
   <!-- ===== Startbildschirm: erst alles auswählen, dann spielen ===== -->
   <section id="setup">
-    <p class="tagline">Du hörst 0,1 Sekunden eines Songs. Erkennst du ihn? Jeder Fehlversuch spielt ein Stück mehr.</p>
     <div class="group">
       <span class="lbl" id="lblMode">Spielmodus</span>
       <div class="modes" id="modes" role="group" aria-labelledby="lblMode">
@@ -236,7 +235,7 @@
     <div class="result">
       <h2 id="overTitle"></h2>
       <div class="big" id="overScore"></div>
-      <p id="overInfo"></p>
+      <p id="overInfo" class="hidden"></p>
       <ol class="recap" id="recap"></ol>
       <div class="credit">Hörproben bereitgestellt von iTunes</div>
       <div class="actions">
