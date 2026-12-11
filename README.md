@@ -11,13 +11,17 @@ Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und t
   - **Runden:** 10 Songs, Punkte je nach Versuch (100, 80, 60, 40, 20)
   - **3 Leben:** so lange spielen, bis du 3 Songs nicht erkennst
 - 5 Schwierigkeiten: bestimmen, wie bekannt die Songs sind (Leicht = nur die größten Hits, Unmöglich = Songs für echte Fans).
-  Die Bekanntheit schätzt das Spiel aus der Reihenfolge in `songs.json` (pro Künstler stehen die beliebtesten Songs zuerst).
+  Die Bekanntheit kommt aus zwei Quellen: Startwert aus echten Streaming-Zahlen (Deezer-Rang, pro Song als letzte Spalte in `songs.json`, 0 = Mega-Hit, 1 = unbekannt)
+  und aus den Spielen selbst: Das Spiel zählt anonym, wie schnell ein Song erkannt wurde (`functions/api/stats.js`, Datenbank Cloudflare D1, Tabelle `plays`).
+  Je mehr Spiele ein Song hat, desto mehr zählt die Messung. Ist die Datenbank nicht erreichbar, gilt einfach der Startwert.
 - Suchfeld mit Vorschlägen über den ganzen Katalog
 - Rekorde pro Modus und Schwierigkeit, Statistik (im Browser gespeichert)
 
 ## Dateien
 - `index.html` – das ganze Spiel (HTML, CSS, JavaScript)
-- `songs.json` – die Songliste: `[Apple-ID, Künstler, Titel, Genre, Jahrzehnt, Jahr, Hörproben-URL, Apple-Music-Link]`
+- `songs.json` – die Songliste: `[Apple-ID, Künstler, Titel, Genre, Jahrzehnt, Jahr, Hörproben-URL, Apple-Music-Link, Startwert Bekanntheit]`
+- `functions/api/stats.js` – speichert und liefert die gemessenen Erkennungsraten (D1)
+- `wrangler.toml` – verbindet die Datenbank `ohrwurm-spiel` mit dem Spiel
 
 ## Wie die Musik reinkommt
 Die Songs sind 30-Sekunden-Hörproben von Apple ([iTunes Search API](https://performance-partners.apple.com/search-api)).

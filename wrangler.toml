@@ -1,0 +1,8 @@
+name = "ohrwurm-spiel"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ohrwurm-spiel"
+database_id = "6e6bd404-729d-4df2-83fa-a808d2f96da0"
