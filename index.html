@@ -20,7 +20,16 @@
   body{margin:0;background:var(--paper);color:var(--ink);
     font:400 16px/1.5 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;
     min-height:100vh;display:flex;justify-content:center;padding:18px 16px 40px}
-  main{width:100%;max-width:560px}
+  main{width:100%;max-width:560px;min-height:calc(100svh - 58px);display:flex;flex-direction:column}
+  /* Startbildschirm füllt die ganze Höhe: das Diagramm oben wächst mit */
+  #setup:not(.hidden){flex:1;display:flex;flex-direction:column}
+  .hero{position:relative;flex:1 1 auto;min-height:150px;margin-top:6px;border-radius:14px;background-color:var(--sheet);border:1.5px solid var(--line);overflow:hidden;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 24px;background-position:0 11px}
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%}
+  .recs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .recs div{padding:2px 2px 0}
+  .recs b{display:block;font-size:44px;line-height:1;font-weight:800;font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums}
+  .recs span{font-size:14px;font-weight:600;color:var(--ink-soft)}
   button,input{font:inherit;color:inherit;font-variation-settings:inherit}
   button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
   :focus-visible{outline:3px solid var(--hit);outline-offset:3px;border-radius:6px}
@@ -181,6 +190,8 @@
 
   <!-- ===== Startbildschirm: erst alles auswählen, dann spielen ===== -->
   <section id="setup">
+    <div class="hero" aria-hidden="true"><canvas id="heroWave"></canvas></div>
+    <div class="recs" id="recs"></div>
     <div class="group">
       <span class="lbl" id="lblMode">Spielmodus</span>
       <div class="modes" id="modes" role="group" aria-labelledby="lblMode">
@@ -731,6 +742,7 @@ function show(id) {
   if (id === "setup") $("status").textContent = "";
   ["setup", "game", "reveal", "over"].forEach(x => $(x).classList.toggle("hidden", x !== id));
   window.scrollTo(0, 0);
+  if (id === "setup") { renderRecs(); requestAnimationFrame(drawHero); }
   $("hud").classList.toggle("hidden", id === "setup");
 }
 function isOver() {
@@ -808,6 +820,33 @@ function openStats() {
   $("stats").showModal();
 }
 
+/* ================= Startbildschirm ================= */
+// Großes Diagramm oben: eine erfundene Wellenform. Nur die ersten 0,1 s sind rot (das hörst du zuerst),
+// der Rest ist noch blass, so wie gesperrte Abschnitte im Spiel.
+function drawHero() {
+  const cv = $("heroWave"); if (!cv.offsetWidth) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.offsetWidth, H = cv.offsetHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const css = getComputedStyle(document.documentElement), e = edges();
+  const cols = Math.floor(W / 4); let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let c = 0; c < cols; c++) {
+    const x = c / cols, t = xToTime(x);
+    const beat = Math.exp(-((t * 2.1) % 1) * 5), v = 0.25 + 0.55 * beat + 0.2 * rnd();
+    const h = Math.max(3, v * (H - 24));
+    g.fillStyle = x < e[1] ? css.getPropertyValue("--hit") : css.getPropertyValue("--grid");
+    g.fillRect(c * 4 + 1, H / 2 - h / 2, 2.5, h);
+  }
+  g.fillStyle = css.getPropertyValue("--ink");
+  g.fillRect(Math.round(e[1] * W) - 1, 8, 2.5, H - 16);
+}
+function renderRecs() {
+  $("recs").innerHTML = [[rec.runden, "Punkte in Runden"], [rec.leben, "Serie in 3 Leben"]]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+}
+window.addEventListener("resize", () => { if (!$("setup").classList.contains("hidden")) drawHero(); });
+
 /* ================= Start ================= */
 function initTabs() {
   // Bei jeder Änderung schon mal einen passenden Song im Hintergrund laden
@@ -816,7 +855,7 @@ function initTabs() {
   tabs($("genres"), GENRES, "genre", () => { updateEras(); changed(); });
   tabs($("eras"), ERAS, "era", changed);
   tabs($("levels"), LEVELS, "level", changed);
-  updateEras(); updateHint(); updateBest();
+  updateEras(); updateHint(); updateBest(); renderRecs(); drawHero();
 }
 function updateHint() {
   const l = LEVELS.find(l => l[0] === opt.level);
