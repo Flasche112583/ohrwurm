@@ -371,6 +371,8 @@ const store = {
 let opt = { mode: "runden", genre: "hiphop", era: "alle", level: "mittel", ...store.get("opt", {}) };
 if (!GENRES.some(g => g[0] === opt.genre)) opt.genre = "alle";
 if (!LEVELS.some(l => l[0] === opt.level)) opt.level = "mittel";
+if (!ERAS.some(e => e[0] === opt.era)) opt.era = "alle";
+if (!MODES.some(m => m[0] === opt.mode)) opt.mode = "runden";
 let best = store.get("best", {});   // Rekorde pro Modus + Schwierigkeit, z. B. "runden-mittel": 640
 // Die laufende Partie: Modus, Punkte, Leben, wie viele Songs schon, und eine Liste für die Übersicht am Ende
 let game = null;
@@ -448,6 +450,8 @@ function computeFame() {
 // auf die Abtastrate genau, also auf 1/44100 Sekunde.
 const cache = new Map();     // id -> Promise<AudioBuffer|null>
 let nextReady = null;
+// bad = Songs, die in dieser Sitzung nicht luden. Dauerhaft gemerkt (store "bad2") werden nur Songs,
+// die es bei Apple nicht mehr gibt. Sonst würde schlechtes WLAN die Songliste Stück für Stück leeren.
 const bad = new Set(store.get("bad2", []));
 
 // Das Abspiel-Audio wird erst beim ersten Tipp erzeugt: Safari am iPhone gibt Ton nur frei,
@@ -492,7 +496,7 @@ async function fetchBuffer(song) {
     // Hörproben-Adressen ändern sich manchmal. Dann fragen wir Apple nach der aktuellen.
     try {
       const j = await (await fetch("https://itunes.apple.com/lookup?country=de&id=" + song.path)).json();
-      const u = j.results?.[0]?.previewUrl; if (!u) return null;
+      const u = j.results?.[0]?.previewUrl; if (!u) { song.gone = true; return null; }
       song.preview = u; return await get(u);
     } catch { return null; }
   }
@@ -514,7 +518,8 @@ async function prepare(forced) {
     const song = forced || pickSong(current?.path); forced = null;
     const buf = await load(song);
     if (buf) return { song, buf };
-    bad.add(song.path); store.set("bad2", [...bad].slice(-300)); cache.delete(song.path);
+    bad.add(song.path); cache.delete(song.path);
+    if (song.gone) store.set("bad2", [...new Set([...store.get("bad2", []), song.path])].slice(-300));
   }
   return null;
 }
@@ -542,7 +547,7 @@ async function swapIn(forced) {
   if (next && !forced && !pool().includes(next.song)) { cache.delete(next.song.path); next = await prepare(); }
   if (!next) { $("status").textContent = "Konnte keinen Song laden. Prüfe dein Internet."; nextReady = null; return; }
   game.n++; updateHud();
-  if (current) cache.delete(current.path);   // Speicher freigeben
+  if (current) { cache.delete(current.path); current.buf = null; }   // Speicher freigeben (auch die Audiodaten am Song selbst)
   current = next.song; current.buf = next.buf;
   recent = [current.path, ...recent].slice(0, 40);
   $("status").textContent = ""; $("playBtn").disabled = false;
