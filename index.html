@@ -425,26 +425,32 @@ function pool() {
   poolCache = { key, list: all.slice(a, b) };
   return poolCache.list;
 }
-// Wie bekannt ist ein Song? Die Songliste ist so aufgebaut: pro Künstler stehen seine Songs
-// hintereinander, sortiert nach Beliebtheit bei Apple (1. = größter Hit). Außerdem stehen die
-// bekanntesten Künstler eines Genres eher vorne. Daraus wird eine Zahl von 0 (Mega-Hit) bis 1.
+// Wie bekannt ist ein Song? Eine Zahl von 0 (Mega-Hit) bis 1 (kennt kaum jemand).
+// Startwert: aus echten Streaming-Zahlen (steht pro Song in songs.json). Ältere Songs rutschen nach
+// hinten, die kennt ein Jugendlicher kaum. Dazu lernt das Spiel mit: Wie schnell wurde der Song
+// bisher erkannt? Jede gemessene Runde zählt wie ein Beweis, der Startwert wie K=5 Probe-Runden.
+// So gewinnt die Messung mit jedem Spiel an Gewicht. Ohne Daten (oder offline) gilt nur der Startwert.
 const ERA_PENALTY = { klassiker: 0.3, "2000er": 0.12 };
-function computeFame() {
-  const parts = a => new Set(a.toLowerCase().split(/\s*(?:&|,| x | feat\.? | featuring )\s*/).filter(Boolean));
-  let key = null, rank = 0, block = -1;
+const PRIOR_WEIGHT = 5;
+function computeFame(stats) {
   for (const s of SONGS) {
-    const p = parts(s.artist), common = key ? [...key].filter(x => p.has(x)) : [];
-    if (common.length) { key = new Set(common); rank++; } else { key = p; rank = 0; block++; }
-    s.rank = rank; s.block = block;
+    const prior = s.prior + (ERA_PENALTY[s.era] || 0);
+    const expected = Math.min(1, Math.max(0.05, 0.8 - 0.6 * prior));   // so leicht sollte der Song laut Startwert sein
+    const [n, ease] = (stats && stats[s.path]) || [0, 0];
+    s.fame = 1 - (PRIOR_WEIGHT * expected + ease) / (PRIOR_WEIGHT + n);
   }
-  const byGenre = {};
-  for (const s of SONGS) (byGenre[s.genre] ??= []).includes(s.block) || byGenre[s.genre].push(s.block);
-  for (const s of SONGS) {
-    const list = byGenre[s.genre], pos = list.length > 1 ? list.indexOf(s.block) / (list.length - 1) : 0;
-    // Platz des Künstlers im Genre zählt am meisten, dazu Platz des Songs beim Künstler,
-    // und ältere Songs rutschen nach hinten (die kennt ein Jugendlicher kaum).
-    s.fame = 0.4 * Math.min(s.rank, 6) / 6 + 0.6 * pos + (ERA_PENALTY[s.era] || 0);
-  }
+  poolCache = { key: "", list: [] };
+}
+// Gemessene Erkennungsraten holen. Klappt das nicht, läuft das Spiel einfach mit dem Startwert weiter.
+async function loadStats() {
+  try {
+    const r = await fetch("/api/stats", { signal: AbortSignal.timeout(4000) });
+    if (r.ok) computeFame(await r.json());
+  } catch {}
+}
+// Meldet anonym, ob und bei welcher Zeitstufe ein Song erkannt wurde (-1 = nicht erkannt)
+function reportPlay(song, stage) {
+  try { fetch("/api/stats", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ id: +song.path, stage }) }).catch(() => {}); } catch {}
 }
 
 /* ================= Song laden ================= */
@@ -787,6 +793,7 @@ function finish(won) {
   if (game.mode === "runden") rec.runden = Math.max(rec.runden, game.score);
   store.set("rec", rec);
   game.recap.push({ song: current, won, stage });
+  if (game.mode !== "single") reportPlay(current, won ? stage : -1);
   updateHud();
   render();
   $("resTitle").textContent = won ? ["Sofort erkannt!", "Stark!", "Gut gehört!", "Knapp!", "Gerade noch!"][stage] : "Nicht erkannt";
@@ -926,9 +933,10 @@ document.addEventListener("keydown", e => {
 (async () => {
   try {
     const rows = await (await fetch("songs.json")).json();
-    SONGS = rows.map(([id, artist, title, genre, era, year, preview, link]) => ({ path: String(id), artist, title, genre: genreOf(genre, era), era, year, preview, link, words: norm(title + " " + artist).split(" ") }));
+    SONGS = rows.map(([id, artist, title, genre, era, year, preview, link, prior]) => ({ path: String(id), artist, title, genre: genreOf(genre, era), era, year, preview, link, prior: prior ?? 0.7, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
   computeFame();
+  loadStats();
   initTabs();
   const h = new URLSearchParams(location.hash.slice(1));
   const forced = h.get("s") && SONGS.find(x => x.path === h.get("s"));
