@@ -391,8 +391,10 @@ function onProgress(e) {
   lastRep = { pos: played, at: performance.now() };
   const left = stopAt - played;
   if (left <= 30) return stopPlay(true);
-  // Kurz vor dem Ende: millisekundengenau per Timer stoppen (Meldungen kommen nur alle ~20-250 ms)
-  if (left < 300 && !stopTimer) stopTimer = setTimeout(() => stopPlay(true), left - 30);
+  // Timer auf die Restzeit stellen und bei jeder neuen Meldung nachjustieren.
+  // Am iPhone kommen Meldungen nur ca. alle 250 ms – ohne Timer würde dort zu spät gestoppt.
+  clearTimeout(stopTimer);
+  stopTimer = setTimeout(() => stopPlay(true), left - 30);
 }
 
 /* ================= Zeitleiste ================= */
