@@ -174,7 +174,7 @@ const LEVELS = [
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
-let SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
+let seeking = false, SONGS = [], widget, current = null, stage = 0, done = false, playing = false, stopAt = 0, stopTimer;
 let tries = [], recent = [];
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
@@ -253,12 +253,12 @@ function play() {
   if (playing) { stopPlay(); return; }
   const len = done ? 30 : stages()[stage];
   stopAt = len * 1000;
-  playing = true; $("playBtn").classList.add("playing"); setIcon(true);
+  playing = true; seeking = true; $("playBtn").classList.add("playing"); setIcon(true);
   widget.seekTo(0); widget.setVolume(100); widget.play();
 }
 function stopPlay() {
   if (widget && playing) widget.pause();
-  playing = false; clearTimeout(stopTimer); setIcon(false); $("playBtn").classList.remove("playing");
+  playing = false; clearTimeout(stopTimer); stopTimer = null; setIcon(false); $("playBtn").classList.remove("playing");
 }
 function setIcon(p) {
   $("playBtn").innerHTML = p ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
@@ -267,14 +267,18 @@ function setIcon(p) {
 function onProgress(e) {
   if (!playing) return;
   const pos = e.currentPosition;
+  // Bis das Zurückspulen auf 0 angekommen ist, können noch alte Positionen gemeldet werden
+  if (seeking) { if (pos > 150) return; seeking = false; }
   drawFill(pos);
+  if (pos > 0) armTimer(pos);
   // Ein paar Millisekunden früher stoppen, weil das Pausieren selbst kurz dauert
-  if (pos >= stopAt - 45) stopPlay();
+  if (pos >= stopAt - 60) stopPlay();
 }
-// Zusätzlich ein Timer ab dem echten Start, damit auch 0,1 s genau klappen
-function onPlay() {
-  if (!playing) return;
-  widget.getPosition(pos => { clearTimeout(stopTimer); stopTimer = setTimeout(stopPlay, Math.max(0, stopAt - pos - 30)); });
+// Ein Ton ist erst wirklich da, wenn die Position > 0 ist. Ab dann stoppt ein Timer
+// millisekundengenau (die Fortschritts-Meldungen allein kommen nur alle ~20 ms).
+function armTimer(pos) {
+  if (stopTimer) return;
+  stopTimer = setTimeout(stopPlay, Math.max(0, stopAt - pos - 60));
 }
 
 /* ================= Zeitleiste ================= */
@@ -309,7 +313,12 @@ function showSugg() {
   const q = norm($("guess").value);
   if (q.length < 2) return closeSugg();
   // Gesucht wird im ganzen Katalog, nicht nur im gewählten Genre (sonst wäre es zu leicht)
-  suggList = SONGS.filter(s => s.key.includes(q)).slice(0, 8);
+  // Jedes eingetippte Wort muss der Anfang eines Wortes im Titel oder Künstler sein
+  const words = q.split(" ");
+  suggList = SONGS.filter(s => words.every(w => s.words.some(x => x.startsWith(w))))
+    .sort((a, b) => norm(b.title).startsWith(q) - norm(a.title).startsWith(q))
+    .filter((s, i, arr) => arr.findIndex(t => norm(t.title) === norm(s.title) && norm(t.artist) === norm(s.artist)) === i)
+    .slice(0, 8);
   suggIdx = suggList.length ? 0 : -1;
   $("sugg").innerHTML = suggList.map((s, i) =>
     `<li role="option" data-i="${i}" aria-selected="${i === suggIdx}">${esc(s.title)}<small>${esc(s.artist)}</small></li>`).join("")
@@ -403,14 +412,13 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && done && doc
 (async () => {
   try {
     const rows = await (await fetch("songs.json")).json();
-    SONGS = rows.map(([path, artist, title, genre, era, year]) => ({ path, artist, title, genre, era, year, key: norm(title + " " + artist) }));
+    SONGS = rows.map(([path, artist, title, genre, era, year]) => ({ path, artist, title, genre, era, year, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
   initTabs(); updateStreak();
   widget = SC.Widget($("sc"));
   let booted = false;
   widget.bind(SC.Widget.Events.READY, () => {
     if (booted) return; booted = true;   // READY kommt nach jedem load() erneut
-    widget.bind(SC.Widget.Events.PLAY, onPlay);
     widget.bind(SC.Widget.Events.PLAY_PROGRESS, onProgress);
     widget.bind(SC.Widget.Events.FINISH, stopPlay);
     // Herausforderungs-Link? Dann genau diesen Song laden
