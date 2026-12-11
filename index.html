@@ -428,6 +428,7 @@ function pool() {
 // Wie bekannt ist ein Song? Die Songliste ist so aufgebaut: pro Künstler stehen seine Songs
 // hintereinander, sortiert nach Beliebtheit bei Apple (1. = größter Hit). Außerdem stehen die
 // bekanntesten Künstler eines Genres eher vorne. Daraus wird eine Zahl von 0 (Mega-Hit) bis 1.
+const ERA_PENALTY = { klassiker: 0.3, "2000er": 0.12 };
 function computeFame() {
   const parts = a => new Set(a.toLowerCase().split(/\s*(?:&|,| x | feat\.? | featuring )\s*/).filter(Boolean));
   let key = null, rank = 0, block = -1;
@@ -440,7 +441,9 @@ function computeFame() {
   for (const s of SONGS) (byGenre[s.genre] ??= []).includes(s.block) || byGenre[s.genre].push(s.block);
   for (const s of SONGS) {
     const list = byGenre[s.genre], pos = list.length > 1 ? list.indexOf(s.block) / (list.length - 1) : 0;
-    s.fame = 0.7 * Math.min(s.rank, 6) / 6 + 0.3 * pos;
+    // Platz des Künstlers im Genre zählt am meisten, dazu Platz des Songs beim Künstler,
+    // und ältere Songs rutschen nach hinten (die kennt ein Jugendlicher kaum).
+    s.fame = 0.4 * Math.min(s.rank, 6) / 6 + 0.6 * pos + (ERA_PENALTY[s.era] || 0);
   }
 }
 
