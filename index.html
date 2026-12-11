@@ -328,7 +328,9 @@
 <script>
 {
 /* ================= Einstellungen ================= */
-const GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["deutschrap","Deutschrap"],["pop","Pop"],["rnb","R&B"]];
+const GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["rap","Rap"],["deutschrap","Deutschrap"],["pop","Pop"]];
+// Hip-Hop = Klassiker und 2000er, Rap = US-Songs ab 2010. R&B ist raus.
+const genreOf = (genre, era) => genre === "rnb" ? null : genre === "hiphop" && (era === "2010er" || era === "2020er") ? "rap" : genre;
 const ERAS   = [["alle","Alle"],["klassiker","Klassiker"],["2000er","2000er"],["2010er","2010er"],["2020er","2020er"]];
 // Die Sekunden sind immer gleich (wie früher bei "Unmöglich"): so viele Sekunden hörst du
 // nach 0, 1, 2, 3, 4 Fehlversuchen. Der Ausschnitt startet kurz nach dem Anfang der Hörprobe
@@ -367,6 +369,7 @@ const store = {
   set(k, v) { try { localStorage.setItem("ohrwurm-" + k, JSON.stringify(v)) } catch {} },
 };
 let opt = { mode: "runden", genre: "hiphop", era: "alle", level: "mittel", ...store.get("opt", {}) };
+if (!GENRES.some(g => g[0] === opt.genre)) opt.genre = "alle";
 if (!LEVELS.some(l => l[0] === opt.level)) opt.level = "mittel";
 let best = store.get("best", {});   // Rekorde pro Modus + Schwierigkeit, z. B. "runden-mittel": 640
 // Die laufende Partie: Modus, Punkte, Leben, wie viele Songs schon, und eine Liste für die Übersicht am Ende
@@ -915,7 +918,7 @@ document.addEventListener("keydown", e => {
 (async () => {
   try {
     const rows = await (await fetch("songs.json")).json();
-    SONGS = rows.map(([id, artist, title, genre, era, year, preview, link]) => ({ path: String(id), artist, title, genre, era, year, preview, link, words: norm(title + " " + artist).split(" ") }));
+    SONGS = rows.filter(r => genreOf(r[3], r[4])).map(([id, artist, title, genre, era, year, preview, link]) => ({ path: String(id), artist, title, genre: genreOf(genre, era), era, year, preview, link, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
   computeFame();
   initTabs();
