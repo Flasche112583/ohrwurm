@@ -81,6 +81,7 @@
   #scWrap.show{height:166px}
   /* Freischalt-Modus: nur der Play-Knopf des Players ist sichtbar, Titel bleibt verdeckt */
   #scWrap{position:relative}
+  #scWrap iframe.off{position:absolute;left:-9999px;top:0}
   #scWrap.unlocking{height:66px}
   #mask{display:none;position:absolute;left:66px;top:0;right:0;bottom:0;background:var(--card);border:2px solid var(--ink);
     align-items:center;padding:0 12px;font-weight:700;font-size:14px}
@@ -159,8 +160,7 @@
     </div>
   </section>
 
-  <div id="scWrap"><div id="mask">◀ Hier einmal tippen</div><iframe id="sc" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay"
-    src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fdrake&auto_play=false"></iframe></div>
+  <div id="scWrap"><div id="mask">◀ Hier einmal tippen</div></div>
   <div class="unlock hidden" id="unlock">📱 Dein Handy blockiert noch den Ton. Tippe einmal auf den orangen ▶-Knopf links. Danach funktioniert der große Knopf.</div>
   <div id="status">Lade Songs…</div>
 
@@ -230,42 +230,40 @@ function pool() {
 }
 
 /* ================= Song laden ================= */
-async function newSong(forced) {
-  stopPlay(); done = false; stage = 0; tries = [];
-  $("reveal").classList.add("hidden"); $("game").classList.remove("hidden");
-  $("scWrap").classList.remove("show"); $("guess").value = ""; closeSugg();
-  $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
+// Zwei unsichtbare SoundCloud-Player: Während du rätst, lädt und prüft der zweite
+// schon den nächsten Song. Bei "Nächster Song" werden die beiden nur getauscht.
+const players = [];          // [{ el, w, probeHit }]
+let act = 0;                 // Index des aktiven Players
+let nextReady = null;        // Promise auf den vorbereiteten nächsten Song
+let failedProbes = 0;
+const bad = new Set(store.get("bad", []));   // Songs, die hier nie Ton hatten
 
-  // Bis zu 8 Versuche, falls ein Track gelöscht oder in Deutschland gesperrt ist
-  for (let attempt = 0; attempt < 8; attempt++) {
-    let song = forced;
-    if (!song) {
-      const p = pool().filter(s => !recent.includes(s.path));
-      song = p[Math.floor(Math.random() * p.length)] || pool()[0];
-    }
-    forced = null;
-    const ok = await loadTrack(song);
-    if (ok) {
-      current = song; recent = [song.path, ...recent].slice(0, 40);
-      $("status").textContent = "";
-      $("playBtn").disabled = false;
-      render();
-      return;
-    }
-  }
-  $("status").textContent = "Konnte keinen Song laden. Prüfe dein Internet oder versuch es in ein paar Minuten nochmal (SoundCloud bremst manchmal).";
+function pickSong(exclude) {
+  const p = pool().filter(s => !recent.includes(s.path) && !bad.has(s.path) && s.path !== exclude);
+  return p[Math.floor(Math.random() * p.length)] || pool()[0];
 }
 
-function loadTrack(song) {
+// Lädt Songs in einen Player, bis einer wirklich Ton liefert
+async function prepare(pl, forced) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const song = forced || pickSong(players[act]?.song?.path);
+    forced = null;
+    if (await loadInto(pl, song)) { pl.song = song; return song; }
+    bad.add(song.path); store.set("bad", [...bad].slice(-300));
+  }
+  return null;
+}
+
+function loadInto(pl, song) {
   return new Promise(res => {
-    const t = setTimeout(() => res(false), 9000);
-    widget.load("https://soundcloud.com/" + song.path, {
-      auto_play: false, show_comments: false, show_teaser: false, visual: false, show_artwork: false, show_user: false,
+    const t = setTimeout(() => res(false), 8000);
+    pl.w.load("https://soundcloud.com/" + song.path, {
+      auto_play: false, single_active: false, show_comments: false, show_teaser: false, visual: false, show_artwork: false,
       // "BLOCK" = in diesem Land gesperrt (z. B. manche US-Songs in Deutschland)
-      callback: () => widget.getCurrentSound(async s => {
+      callback: () => pl.w.getCurrentSound(async s => {
         clearTimeout(t);
         if (!(s && s.id && s.playable !== false && s.policy !== "BLOCK")) return res(false);
-        res(await probe());
+        res(await probe(pl));
       }),
     });
   });
@@ -273,22 +271,54 @@ function loadTrack(song) {
 
 // Stummer Probelauf: Manche Tracks laden zwar, liefern aber keinen Ton.
 // Wir spielen kurz ohne Lautstärke und schauen, ob die Position weiterläuft.
-let probeHit = null;
-let failedProbes = 0;
-async function probe() {
+async function probe(pl) {
   const ok = await new Promise(r => {
-    probeHit = () => r(true);
-    widget.setVolume(0); widget.seekTo(0); widget.play();
-    setTimeout(() => r(false), 2500);
+    pl.probeHit = () => r(true);
+    pl.w.setVolume(0); pl.w.seekTo(0); pl.w.play();
+    setTimeout(() => r(false), 2000);
   });
-  probeHit = null;
-  widget.pause(); widget.seekTo(0);
-  await new Promise(r => setTimeout(r, 200));   // Pause und Zurückspulen ankommen lassen
-  widget.setVolume(100);
+  pl.probeHit = null;
+  pl.w.pause(); pl.w.seekTo(0);
+  await new Promise(r => setTimeout(r, 150));   // Pause und Zurückspulen ankommen lassen
+  pl.w.setVolume(100);
   if (ok) { heard = true; failedProbes = 0; return true; }
   // Noch nie Ton gehört? Dann blockiert evtl. das Handy (iPhone). Nach 3 Fehlschlägen trotzdem nehmen.
   if (!heard && ++failedProbes >= 3) return true;
   return false;
+}
+
+function prepareNext() {
+  nextReady = prepare(players[1 - act]);
+}
+
+let loading = false;
+async function newSong(forced) {
+  if (loading) return;   // doppelte Klicks ignorieren
+  loading = true;
+  try { await swapIn(forced); } finally { loading = false; }
+}
+async function swapIn(forced) {
+  stopPlay(); done = false; stage = 0; tries = [];
+  $("reveal").classList.add("hidden"); $("game").classList.remove("hidden");
+  $("scWrap").classList.remove("show"); $("guess").value = ""; closeSugg();
+  $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
+
+  let song;
+  if (forced) { await nextReady; song = await prepare(players[1 - act], forced); }
+  else {
+    song = await nextReady;
+    // Passt der vorbereitete Song nicht mehr zum gewählten Genre/Jahrzehnt? Dann neu.
+    if (song && !pool().includes(song)) song = await prepare(players[1 - act]);
+  }
+  if (!song) { $("status").textContent = "Konnte keinen Song laden. Prüfe dein Internet oder versuch es in ein paar Minuten nochmal (SoundCloud bremst manchmal)."; prepareNext(); return; }
+
+  // Player tauschen: der vorbereitete wird aktiv
+  act = 1 - act; widget = players[act].w;
+  players.forEach((pl, i) => pl.el.classList.toggle("off", i !== act));
+  current = song; recent = [song.path, ...recent].slice(0, 40);
+  $("status").textContent = ""; $("playBtn").disabled = false;
+  render();
+  prepareNext();   // gleich den übernächsten vorbereiten
 }
 
 /* ================= Abspielen ================= */
@@ -473,19 +503,38 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && done && doc
     SONGS = rows.map(([path, artist, title, genre, era, year]) => ({ path, artist, title, genre, era, year, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
   initTabs(); updateStreak();
-  widget = SC.Widget($("sc"));
-  let booted = false;
-  widget.bind(SC.Widget.Events.READY, () => {
-    if (booted) return; booted = true;   // READY kommt nach jedem load() erneut
-    widget.bind(SC.Widget.Events.PLAY_PROGRESS, onProgress);
-    widget.bind(SC.Widget.Events.FINISH, stopPlay);
-    // Herausforderungs-Link? Dann genau diesen Song laden
-    const h = new URLSearchParams(location.hash.slice(1));
-    const forced = h.get("s") && SONGS.find(s => s.path === h.get("s"));
-    if (h.get("l") && LEVELS.some(l => l[0] === h.get("l"))) { opt.level = h.get("l"); initTabs(); }
-    history.replaceState(null, "", location.pathname);
-    newSong(forced || null);
-  });
+  const h = new URLSearchParams(location.hash.slice(1));
+  const forced = h.get("s") && SONGS.find(x => x.path === h.get("s"));
+  if (h.get("l") && LEVELS.some(l => l[0] === h.get("l"))) { opt.level = h.get("l"); initTabs(); }
+  history.replaceState(null, "", location.pathname);
+
+  // Zwei Player anlegen. Der erste startet direkt mit einem echten Song (spart einen Ladevorgang).
+  const first = forced || pickSong();
+  await Promise.all([0, 1].map(i => new Promise(res => {
+    const el = document.createElement("iframe");
+    Object.assign(el, { width: "100%", height: 166, scrolling: "no", frameBorder: "no", allow: "autoplay" });
+    el.src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent("https://soundcloud.com/" + first.path) +
+             "&auto_play=false&single_active=false&show_comments=false&visual=false&show_artwork=false";
+    if (i === 1) el.classList.add("off");
+    $("scWrap").appendChild(el);
+    const pl = { el, w: SC.Widget(el), probeHit: null, song: null };
+    players[i] = pl;
+    let booted = false;
+    pl.w.bind(SC.Widget.Events.READY, () => {
+      if (booted) return; booted = true;   // READY kommt nach jedem load() erneut
+      pl.w.bind(SC.Widget.Events.PLAY_PROGRESS, e => {
+        if (pl.probeHit) { if (e.currentPosition > 0) pl.probeHit(); return; }
+        if (players[act] === pl) onProgress(e);
+      });
+      pl.w.bind(SC.Widget.Events.FINISH, () => { if (players[act] === pl) stopPlay(); });
+      res();
+    });
+  })));
+  // Player 0 hat den ersten Song schon geladen: nur noch stumm prüfen. newSong() tauscht dann auf Player 0
+  // und lässt Player 1 sofort den nächsten Song vorbereiten.
+  act = 1;
+  nextReady = probe(players[0]).then(ok => ok ? (players[0].song = first) : prepare(players[0]));
+  newSong();
 })();
 }
 </script>
