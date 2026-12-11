@@ -150,6 +150,7 @@
 
   /* Statistik */
   dialog{border:0;border-radius:18px;padding:22px 20px 20px;max-width:420px;width:calc(100% - 28px);background:var(--sheet);color:var(--ink)}
+  dialog:focus{outline:none}
   dialog::backdrop{background:rgba(20,28,80,.45)}
   dialog h2{margin:0 0 14px;font-size:28px;font-weight:800;font-variation-settings:"wdth" 120}
   .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -264,7 +265,7 @@
 
 </main>
 
-<dialog id="stats">
+<dialog id="stats" tabindex="-1">
   <h2>Deine Statistik</h2>
   <div class="nums" id="nums"></div>
   <div class="actions"><button class="main" id="closeStats">Schließen</button></div>
@@ -821,6 +822,8 @@ function openStats() {
   $("nums").innerHTML = [[rec.runden, "Punkte in Runden"], [rec.leben, "Serie in 3 Leben"]]
     .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
   $("stats").showModal();
+  // Den Fokus auf das Fenster selbst legen, nicht auf "Schließen": sonst zeigt das iPhone dort einen roten Rahmen
+  $("stats").focus();
 }
 
 /* ================= Startbildschirm ================= */
