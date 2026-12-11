@@ -182,6 +182,9 @@
 const GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["deutschrap","Deutschrap"],["pop","Pop"],["rnb","R&B"]];
 const ERAS   = [["alle","Alle"],["klassiker","Klassiker"],["2000er","2000er"],["2010er","2010er"],["2020er","2020er"]];
 // Jede Schwierigkeit hat 5 Stufen: so viele Sekunden hörst du nach 0, 1, 2, 3, 4 Fehlversuchen
+// Der Ausschnitt startet kurz nach dem Anfang: Viele Songs beginnen mit Stille oder leisem Einblenden,
+// und das iPhone verschluckt beim Starten die ersten Millisekunden.
+const START_MS = 1500;
 const LEVELS = [
   ["leicht","Leicht",   [2, 4, 7, 11, 16]],
   ["mittel","Mittel",   [1, 2, 4, 8, 16]],
@@ -332,7 +335,7 @@ function play() {
   const len = done ? 30 : stages()[stage];
   stopAt = len * 1000; base = null; lastRep = { pos: 0, at: 0 };
   playing = true; $("playBtn").classList.add("playing"); setIcon(true);
-  widget.seekTo(0); widget.setVolume(100); widget.play();
+  widget.seekTo(START_MS); widget.setVolume(100); widget.play();
   // Notbremse: Egal was passiert, irgendwann ist Schluss (großzügig, weil das Handy puffern kann)
   clearTimeout(safety);
   safety = setTimeout(() => { if (playing && heard) stopPlay(true); }, stopAt + 5000);
@@ -374,7 +377,7 @@ function onProgress(e) {
     // Alte Position vom letzten Abspielen (Zurückspulen noch nicht angekommen)? Ignorieren.
     if (lastPaused > 150 && Math.abs(pos - lastPaused) < 80) return;
     if (pos <= 0) return;
-    base = pos < 600 ? 0 : pos;   // klappte das Zurückspulen nicht, zählen wir ab hier
+    base = Math.abs(pos - START_MS) < 600 ? START_MS : pos;   // klappte das Spulen nicht, zählen wir ab hier
     if (!heard) { heard = true; $("unlock").classList.add("hidden"); $("scWrap").classList.remove("unlocking"); }
     const tick = () => {
       if (!playing) return;
