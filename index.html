@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Ohrwurm – Erkennst du den Song?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,10 @@
     --hit:#e0302b; --marker:#f4e94e; --line:rgba(28,43,143,.22);
   }
   *{box-sizing:border-box;min-width:0}
-  html{-webkit-text-size-adjust:100%}
+  /* Kein Zoom per Doppeltipp, kein sichtbarer Scrollbalken */
+  html{-webkit-text-size-adjust:100%;touch-action:manipulation;scrollbar-width:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+  *{touch-action:manipulation}
   body{margin:0;background:var(--paper);color:var(--ink);
     font:400 16px/1.5 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;
     min-height:100vh;display:flex;justify-content:center;padding:18px 16px 40px}
