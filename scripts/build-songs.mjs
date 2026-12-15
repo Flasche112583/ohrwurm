@@ -15,8 +15,9 @@ const nset = list => new Set(list.map(norm));
 // ---------- Künstlerlisten ----------
 const DEUTSCHRAP = nset(`Capital Bra|Apache 207|Bonez MC|Luciano|Pashanim|AYLIVA|RAF Camora|Ufo361|Samra|Dardan|Kontra K|Jazeek|RIN|Summer Cem|Bausa|Nimo|Miksu / Macloud|KC Rebell|Sido|Azet|reezy|Shirin David|Loredana|MERO|CRO|Ski Aggu|Zartmann|LACAZETTE|Gzuz|Jamule|Juju|AK AUSSERKONTROLLE|Kollegah|Shindy|01099|Montez|Olexesh|Tream|Eno|Veysel|CAPO|FiNCH|187 Strassenbande|KITSCHKRIEG|FOURTY|YAKARY|MilleniumKid|SDP|Peter Fox|Aymen|Haftbefehl|t-low|Amo|BENNETT|KALIM|Alligatoah|Miami Yacine|Bushido|Farid Bang|Zuna|Sosa La M|Bobby Vandamme|Trettmann|badmómzjay|Pajel|SIRA|CIVO|KASIMIR1441|Kurdo|Fero47|Kool Savas|$OHO BANI|Oimara|HoodBlaq|PA Sports|Yung Yury|SSIO|1986zig|Berq|Kay One|Mert|Monet192|Kianush|Milano|Aymo|Katja Krasavice|makko|THIZZY52|Joker Bra|Bozza|KUMMER|GRiNGO|GReeeN|Marteria|benno!|SXTN|KAMRAD|257ers|KAYEF|BHZ|Jaxomy|BL3SS|Öwnboss|Leon Machère|Chapo102|Fler|Jamal|Eddin|Azzi Memo|Filow|Kalazh44|LIZOT|ZAH1DE|Ramz|Souly|MoTrip|Noizy|Beginner|BLOK3|C ARMA|Lucio101|Dante YN|Culcha Candela|Seeed|Paula Hartmann|Mucco|18 Karat|FAYAN|Genetikk|Moe Phoenix|Sero El Mero|LA Vision|Contec|Yung Hurn|Celo|Samo104|Trailerpark|Casper|Majoe|Ali Bumaye|XATAR|Prinz Pi|Danger Dan|Die Fantastischen Vier|Savas|AZAD|Fard|Nura|badchieff|Hanybal|Sa4|Ali As|Sinan-G|ENNIO|Die Orsons|Mozzik|Udo Lindenberg|Gentleman|Brings`.split("|"));
 const US_RAP = nset(`Eminem|Drake|Post Malone|Lil Nas X|Travis Scott|Juice WRLD|Macklemore|The Kid LAROI|Kendrick Lamar|Pop Smoke|XXXTENTACION|Pitbull|Coolio|Future|Metro Boomin|G-Eazy|DJ Khaled|SAINt JHN|Tyga|French Montana|Jack Harlow|24kGoldn|Kanye West|DaBaby|Flo Rida|Dave|6ix9ine|Central Cee|Cardi B|Internet Money|Lil Uzi Vert|Masked Wolf|Lil Peep|Gunna|NF|Roddy Ricch|mgk|Machine Gun Kelly|Nicki Minaj|Desiigner|A$AP Rocky|Lil Wayne|Logic|Arizona Zervas|Powfu|Wiz Khalifa|Don Toliver|21 Savage|A Boogie Wit da Hoodie|Doechii|JAŸ-Z|JAY-Z|Playboi Carti|Migos|50 Cent|Lil Mosey|Rae Sremmurd|Lil Dicky|Fetty Wap|Kodak Black|Mac Miller|Polo G|Lil Tjay|Dr. Dre|Big Shaq|Lil Pump|J. Cole|Young Thug|Megan Thee Stallion|Offset|Lil Baby|Meek Mill|Tory Lanez|Blxst|Yeat|Big Sean|Quavo|YG|Wale|Rich The Kid|Childish Gambino|JID|2Pac|The Notorious B.I.G.|Snoop Dogg|Ice Cube|Nelly|OutKast|Ludacris|Busta Rhymes|DMX|Wu-Tang Clan|Beastie Boys|LL COOL J|Soulja Boy|Lil Jon|House of Pain|Fugees|Waka Flocka Flame|Chief Keef|Akon|Missy Elliott|Tyler, The Creator|Ty Dolla $ign|Ice Spice|Latto|GloRilla|Aitch|Stormzy|Kid Ink|Armani White|Coi Leray|Sheck Wes|BlocBoy JB|Tion Wayne|Mustard|Rod Wave|Lil Durk|Gucci Mane|2 Chainz|Rick Ross|T.I.|Vince Staples|Cypress Hill|Naughty by Nature|A Tribe Called Quest|Public Enemy|Run-DMC|Eve|Mobb Deep|Sean Kingston|Lil Tecca|Juice Wrld|Jack Harlow|Bryson Tiller`.split("|"));
+const ROCK = nset(`Linkin Park|Nirvana|Journey|Queen|The Police|Kings of Leon|Wir sind Helden|Wheatus|Green Day|Radiohead|AC/DC|Red Hot Chili Peppers|Rammstein|Disturbed|Evanescence|Papa Roach|Electric Callboy|Ghost|Die Ärzte|Kraftklub|Eagles|Fleetwood Mac|Bruce Springsteen|Oasis|Men At Work|Kate Bush|The Outfield|Sportfreunde Stiller|Bonnie Tyler|Depeche Mode|Guns N' Roses|The Rolling Stones|Led Zeppelin|Metallica|Bon Jovi|Foo Fighters|My Chemical Romance|Arctic Monkeys|Pearl Jam|Limp Bizkit|Survivor|Europe|Toto|Scorpions|Dire Straits|Lynyrd Skynyrd|Three Days Grace|The Strokes|Blink-182|Fall Out Boy|Panic! At The Disco|Twenty One Pilots|Måneskin|The Killers|Chuck Berry|Kansas|Foreigner|Boston|Survivor|Billy Joel|Elton John|Phil Collins|Rage Against The Machine|Slipknot|System Of A Down|Korn|Deftones|Avenged Sevenfold|Sum 41|Nickelback|Creed|Seether|Linkin park`.split("|"));
 // Diese Künstler kommen nie in die Liste (Kinder, Hörspiele, Weihnachts-Klassiker, Rock/Metal, Schlager/Party, Sonstiges)
-const EXCLUDE = nset(`Rolf Zuckowski|Die drei ???|Bibi und Tina|Simone Sommerland|Bibi Blocksberg|Lichterkinder|Pinkfong|Ingo ohne Flamingo|Die Zipfelbuben|Mykola Dmytrovych Leontovych|Band Aid|Band Aid 30|Dean Martin|Frank Sinatra|Nat King Cole|Bobby Helms|Brenda Lee|Andy Williams|Bing Crosby|Perry Como|Burl Ives|Eartha Kitt|Gene Autry|Darlene Love|Cliff Richard|The Ronettes|José Feliciano|Shakin' Stevens|Chris Rea|John Lennon|Paul McCartney|Elvis Presley|Rammstein|Disturbed|Nirvana|Journey|Linkin Park|Green Day|Radiohead|AC/DC|Red Hot Chili Peppers|Queen|Evanescence|Papa Roach|Electric Callboy|Ghost|Die Ärzte|Kraftklub|Ikke Hüftgold|Roy Bianco|Mickie Krause|DJ Ötzi|Andreas Gabalier|Vanessa Mai|Die Draufgänger|Querbeat|Kasalla|FäaschtBänkler|Münchener Freiheit|Helene Fischer|Eagles|Fleetwood Mac|Bruce Springsteen|ABBA|Boney M.|Slade|The Pogues|Kate Bush|Depeche Mop|Depeche Mode|Chuck Berry|Prince|The Beach Boys|The Police|Oasis|Kings of Leon|Men At Work|Bonnie Tyler|Rod Stewart|Frankie Goes To Hollywood|Peter Schilling|Nena|Alphaville|Ricchi E Poveri|Wheatus|The Outfield|Tom Twers|Arcane|Schubi AKpella|Honk!|Mr. Polska|Glasperlenspiel|Die Prinzen|Sportfreunde Stiller|Wir sind Helden|Bosse|Milky Chance|Savas`.split("|"));
+const EXCLUDE = nset(`Rolf Zuckowski|Die drei ???|Bibi und Tina|Simone Sommerland|Bibi Blocksberg|Lichterkinder|Pinkfong|Ingo ohne Flamingo|Die Zipfelbuben|Mykola Dmytrovych Leontovych|Band Aid|Band Aid 30|Dean Martin|Frank Sinatra|Nat King Cole|Bobby Helms|Brenda Lee|Andy Williams|Bing Crosby|Perry Como|Burl Ives|Eartha Kitt|Gene Autry|Darlene Love|Cliff Richard|The Ronettes|José Feliciano|Shakin' Stevens|Chris Rea|John Lennon|Paul McCartney|Elvis Presley|Ikke Hüftgold|Roy Bianco|Mickie Krause|DJ Ötzi|Andreas Gabalier|Vanessa Mai|Die Draufgänger|Querbeat|Kasalla|FäaschtBänkler|Münchener Freiheit|Helene Fischer|ABBA|Boney M.|Slade|The Pogues|Depeche Mop|Prince|The Beach Boys|Rod Stewart|Frankie Goes To Hollywood|Peter Schilling|Nena|Alphaville|Ricchi E Poveri|Tom Twers|Arcane|Schubi AKpella|Honk!|Mr. Polska|Glasperlenspiel|Die Prinzen|Bosse|Milky Chance|Savas`.split("|"));
 // Songs mit diesen Wörtern im Titel fallen raus
 const BAD_TITLE = /remix|mashup|\bmix\b|\bedit\b|sped up|slowed|nightcore|bootleg|\bflip\b|\brework|\blive\b|acoustic|instrumental|karaoke|\bcover\b|piano version|lofi|lo-fi|christmas|weihnacht|xmas|santa|jingle|navidad|\bversion\b|reprise|\bintro\b|\boutro\b|interlude|\bskit\b|\bdemo\b|remaster|radio edit|extended|\bvip\b|\bdub\b|a cappella|acapella|kinderlied|hörspiel|soundtrack|theme from|\bost\b/i;
 
@@ -47,14 +48,14 @@ for (const m of gHtml.matchAll(/<td class="text"><div>(.*?)<\/div><\/td><td>([\d
   const txt = decode(m[1]), i = txt.indexOf(" - "); if (i < 0) continue;
   const artistTxt = txt.slice(0, i), title = txt.slice(i + 3);
   const artists = artistTxt.split(/, | & /);
-  if (!US_RAP.has(norm(artists[0])) && !US_RAP.has(norm(artistTxt))) continue;
+  if (!US_RAP.has(norm(artists[0])) && !US_RAP.has(norm(artistTxt)) && !ROCK.has(norm(artists[0]))) continue;
   const key = norm(artists[0]) + "|" + cleanTitle(title);
   if (!tracks.has(key)) tracks.set(key, { artists: [artistTxt], artist: artistTxt, title, score: num(m[2]) * 0.12, src: "global" });
 }
 console.log("Songs aus kworb:", tracks.size);
 
 // ---------- Genre vergeben ----------
-const dropped = [], unclassified = new Map(), pools = { deutschrap: [], usrap: [], pop: [] };
+const dropped = [], unclassified = new Map(), pools = { deutschrap: [], usrap: [], rock: [], pop: [] };
 for (const t of tracks.values()) {
   if (BAD_TITLE.test(t.title)) { if (t.score > 4e7) dropped.push(`Titel: ${t.artist} - ${t.title}`); continue; }
   const names = t.artists.map(norm), first = names[0];
@@ -62,10 +63,11 @@ for (const t of tracks.values()) {
   if (EXCLUDE.has(first)) { if (t.score > 4e7) dropped.push(`Künstler: ${t.artist} - ${t.title}`); continue; }
   if (isDE) pools.deutschrap.push(t);
   else if (isUS) pools.usrap.push(t);
+  else if (ROCK.has(first)) pools.rock.push(t);
   else if (t.src === "de") { pools.pop.push(t); if (t.score > 4e7) unclassified.set(t.artists[0], (unclassified.get(t.artists[0]) || 0) + 1); }
 }
 for (const k in pools) pools[k].sort((a, b) => b.score - a.score);
-pools.deutschrap = pools.deutschrap.slice(0, 1000); pools.usrap = pools.usrap.slice(0, 1100); pools.pop = pools.pop.slice(0, 800);
+pools.deutschrap = pools.deutschrap.slice(0, 1000); pools.usrap = pools.usrap.slice(0, 1100); pools.rock = pools.rock.slice(0, 350); pools.pop = pools.pop.slice(0, 800);
 console.log("Kandidaten:", Object.fromEntries(Object.entries(pools).map(([k, v]) => [k, v.length])));
 
 // ---------- iTunes ----------
@@ -113,8 +115,8 @@ for (const [pool, list] of Object.entries(pools)) {
 }
 
 // ---------- Auswahl pro Genre ----------
-const CAP = { hiphop: 200, rap: 350, deutschrap: 450, pop: 500 }, PER_ARTIST = { hiphop: 8, rap: 8, deutschrap: 10, pop: 8 };
-const byGenre = { hiphop: [], rap: [], deutschrap: [], pop: [] }, seen = new Set();
+const CAP = { hiphop: 200, rap: 350, deutschrap: 450, rock: 250, pop: 500 }, PER_ARTIST = { hiphop: 8, rap: 8, deutschrap: 10, rock: 6, pop: 8 };
+const byGenre = { hiphop: [], rap: [], deutschrap: [], rock: [], pop: [] }, seen = new Set();
 for (const m of matched.sort((a, b) => b.t.score - a.t.score)) {
   const genre = m.pool === "usrap" ? (m.year && m.year < 2010 ? "hiphop" : "rap") : m.pool;
   const id = m.r.trackId; if (seen.has(id)) continue;
@@ -134,7 +136,7 @@ fs.writeFileSync("songs.json", JSON.stringify(rows));
 const count = g => byGenre[g].length;
 const rep = [
   `# Bericht Songliste (${new Date().toISOString().slice(0, 10)})`,
-  `Songs: ${rows.length} (Hip-Hop ${count("hiphop")}, Rap ${count("rap")}, Deutschrap ${count("deutschrap")}, Pop ${count("pop")})`,
+  `Songs: ${rows.length} (Hip-Hop ${count("hiphop")}, Rap ${count("rap")}, Deutschrap ${count("deutschrap")}, Rock ${count("rock")}, Pop ${count("pop")})`,
   `\n## Pop: Künstler mit Songs über 40 Mio. Streams (Anzahl). Gehören die alle zu Pop?`, [...unclassified].sort((a, b) => b[1] - a[1]).map(([a, n]) => `${a} (${n})`).join(", "),
   `\n## Beliebte Songs, die ausgefiltert wurden`, [...new Set(dropped)].slice(0, 150).join("\n"),
   `\n## Ohne iTunes-Hörprobe gefunden (nicht aufgenommen), Auszug`, missing.slice(0, 150).join("\n"),
