@@ -545,6 +545,7 @@ async function prepare(forced) {
     const song = forced || pickSong(current?.path); forced = null;
     const buf = await load(song);
     if (buf) return { song, buf };
+    dbg("Song nicht ladbar: " + song.title);
     bad.add(song.path); cache.delete(song.path);
     if (song.gone && !song.custom) store.set("bad2", [...new Set([...store.get("bad2", []), song.path])].slice(-300));
   }
@@ -900,17 +901,17 @@ const baseTitle = t => norm(t.split(/ - |\(|\[/)[0]);
 async function resolveCustom(song) {
   const first = norm(song.artist.split(",")[0]), want = baseTitle(song.title);
   try {
-    const term = encodeURIComponent(song.artist.split(",")[0] + " " + baseTitle(song.title));
-    // Erst über unseren Server (kein Browser-Sperrproblem), sonst direkt bei iTunes
-    let j;
-    try { const r = await fetch("/api/itunes?term=" + term); if (!r.ok) throw r.status; j = await r.json(); }
-    catch { j = await (await fetch("https://itunes.apple.com/search?country=de&media=music&entity=song&limit=10&term=" + term)).json(); }
+    const url = "https://itunes.apple.com/search?country=de&media=music&entity=song&limit=10&term=" + encodeURIComponent(song.artist.split(",")[0] + " " + baseTitle(song.title));
+    const r = await fetch(url);
+    if (!r.ok) { dbg("iTunes-Suche " + r.status + ": " + song.title); return false; }
+    const j = await r.json();
     const hit = (j.results || []).find(r => r.previewUrl && baseTitle(r.trackName) === want && norm(r.artistName).includes(first));
+    dbg("iTunes-Suche " + song.title + ": " + (j.results || []).length + " Treffer, " + (hit ? "gefunden" : "kein passender"));
     if (!hit) { song.gone = true; return false; }
     song.preview = hit.previewUrl; song.apple = String(hit.trackId);
     song.link = hit.trackViewUrl || ("https://music.apple.com/de/search?term=" + encodeURIComponent(song.artist + " " + song.title));
     return true;
-  } catch { return false; }
+  } catch (e) { dbg("iTunes-Suche Fehler: " + song.title + " " + e); return false; }
 }
 function setPlaylist(list, name) {
   SONGS = SONGS.filter(s => !s.custom);
@@ -935,6 +936,7 @@ async function loadPlaylist(url) {
   $("plBtn").disabled = true; msg("Lade…");
   try {
     const r = await fetch("/api/playlist?id=" + id);
+    dbg("Playlist: HTTP " + r.status);
     const j = await r.json();
     if (!r.ok || !j.tracks?.length) return msg("Playlist nicht lesbar. Ist sie öffentlich?");
     store.set("playlist", { name: j.name, tracks: j.tracks });
