@@ -6,7 +6,7 @@ import fs from "node:fs";
 
 const T0 = Date.now(), LOG = [];
 const log = (...a) => { const s = ((Date.now() - T0) / 60000).toFixed(1) + " min: " + a.join(" "); LOG.push(s); console.log(s); };
-const late = () => Date.now() - T0 > 95 * 60000;   // nach 95 Minuten mit dem Stand abschließen
+const late = () => Date.now() - T0 > 140 * 60000;   // nach 140 Minuten mit dem Stand abschließen
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\$/g, "s").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 const decode = s => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&#x27;/g, "'");
@@ -49,7 +49,7 @@ for (const m of gHtml.matchAll(/<td class="text"><div>(.*?)<\/div><\/td><td>([\d
   const artists = artistTxt.split(/, | & /);
   if (!US_RAP.has(norm(artists[0])) && !US_RAP.has(norm(artistTxt))) continue;
   const key = norm(artists[0]) + "|" + cleanTitle(title);
-  if (!tracks.has(key)) tracks.set(key, { artists: [artistTxt], artist: artistTxt, title, score: num(m[2]) * 0.05, src: "global" });
+  if (!tracks.has(key)) tracks.set(key, { artists: [artistTxt], artist: artistTxt, title, score: num(m[2]) * 0.12, src: "global" });
 }
 console.log("Songs aus kworb:", tracks.size);
 
@@ -65,7 +65,7 @@ for (const t of tracks.values()) {
   else if (t.src === "de") { pools.pop.push(t); if (t.score > 4e7) unclassified.set(t.artists[0], (unclassified.get(t.artists[0]) || 0) + 1); }
 }
 for (const k in pools) pools[k].sort((a, b) => b.score - a.score);
-pools.deutschrap = pools.deutschrap.slice(0, 650); pools.usrap = pools.usrap.slice(0, 800); pools.pop = pools.pop.slice(0, 750);
+pools.deutschrap = pools.deutschrap.slice(0, 1000); pools.usrap = pools.usrap.slice(0, 1100); pools.pop = pools.pop.slice(0, 800);
 console.log("Kandidaten:", Object.fromEntries(Object.entries(pools).map(([k, v]) => [k, v.length])));
 
 // ---------- iTunes ----------
