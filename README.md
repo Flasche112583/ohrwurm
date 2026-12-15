@@ -14,7 +14,7 @@ Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und t
   Die Bekanntheit kommt aus zwei Quellen: Startwert aus echten Streaming-Zahlen (Deezer-Rang, pro Song als letzte Spalte in `songs.json`, 0 = Mega-Hit, 1 = unbekannt)
   und aus den Spielen selbst: Das Spiel zählt anonym, wie schnell ein Song erkannt wurde (`functions/api/stats.js`, Datenbank Cloudflare D1, Tabelle `plays`).
   Je mehr Spiele ein Song hat, desto mehr zählt die Messung. Ist die Datenbank nicht erreichbar, gilt einfach der Startwert.
-- Eigene Spotify-Playlist: Link einer öffentlichen Playlist einfügen, dann erscheint das Genre „Playlist“. `functions/api/playlist.js` liest Titel und Künstler von der Spotify-Einbett-Seite (kein Login, höchstens 100 Songs). Die Hörprobe wird erst beim Spielen bei iTunes gesucht, nicht gefundene Songs werden übersprungen. Schwierigkeit und Rekorde gelten dort nicht.
+- Eigene Spotify-Playlist: Link einer öffentlichen Playlist einfügen, dann erscheint das Genre „Playlist“. `functions/api/playlist.js` liest Titel und Künstler von der Spotify-Einbett-Seite (kein Login, höchstens 100 Songs). Die Hörprobe wird erst beim Spielen bei iTunes gesucht, nicht gefundene Songs werden übersprungen. Schwierigkeit und Rekorde gelten dort nicht. Alternativ eine CSV-Datei hochladen (Knopf „CSV“, z. B. von Exportify, Spalten „Track Name“ und „Artist Name(s)“): keine Grenze bei der Songzahl. Die offizielle Spotify-API geht nicht, sie liefert seit Februar 2026 im Entwicklungsmodus nur eigene Playlists.
 - Suchfeld mit Vorschlägen über den ganzen Katalog
 - Rekorde pro Modus und Schwierigkeit, Statistik (im Browser gespeichert)
 

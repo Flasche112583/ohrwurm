@@ -71,6 +71,7 @@
   .plist input{flex:1;min-width:0;padding:8px 14px;border:1.5px solid var(--line);background:var(--sheet);font-size:16px;border-radius:12px;min-height:44px}
   .plist button{min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px}
   .plist button:disabled{opacity:.55}
+  .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px;cursor:pointer}
   .hint{font-size:14px;margin:10px 0 0;min-height:21px;line-height:1.4}
   .start{display:block;width:100%;margin-top:26px;min-height:62px;border-radius:14px;background:var(--ink);color:var(--sheet);
     font-size:24px;font-weight:800;font-variation-settings:"wdth" 118;transition:transform .1s}
@@ -267,6 +268,7 @@
     <form class="group plist" id="plForm">
       <input id="plInput" type="url" inputmode="url" placeholder="Spotify-Playlist-Link" aria-label="Link zu einer öffentlichen Spotify-Playlist" autocomplete="off">
       <button type="submit" id="plBtn">Laden</button>
+      <label class="filebtn">CSV<input type="file" id="plFile" accept=".csv,text/csv,text/plain" hidden></label>
     </form>
     <p class="hint hidden" id="plMsg" aria-live="polite"></p>
     <div class="group" id="eraGroup"><span class="lbl" id="lblEra">Jahrzehnt</span><div class="tabs" id="eras" role="group" aria-labelledby="lblEra"></div></div>
@@ -936,6 +938,43 @@ async function loadPlaylist(url) {
   } catch { msg("Das hat nicht geklappt."); }
   finally { $("plBtn").disabled = false; }
 }
+// CSV (z. B. von Exportify): Spalten "Track Name" und "Artist Name(s)". Trennzeichen , oder ; werden erkannt.
+function parseCsv(text) {
+  text = text.replace(/^\uFEFF/, "");
+  const delim = (text.split(/\r?\n/)[0].match(/;/g) || []).length > (text.split(/\r?\n/)[0].match(/,/g) || []).length ? ";" : ",";
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+async function loadCsv(file) {
+  const msg = t => { $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); };
+  try {
+    const rows = parseCsv(await file.text());
+    const head = (rows.shift() || []).map(h => norm(h));
+    const ti = head.findIndex(h => h === "track name" || h === "track" || h === "title" || h === "song" || h === "name");
+    const ai = head.findIndex(h => h.startsWith("artist"));
+    if (ti < 0 || ai < 0) return msg("Datei nicht lesbar.");
+    const seen = new Set(), tracks = [];
+    for (const r of rows) {
+      const t = (r[ti] || "").trim(), a = (r[ai] || "").trim().replace(/\s*;\s*/g, ", ");
+      const k = norm(t + " " + a);
+      if (t && a && !seen.has(k)) { seen.add(k); tracks.push([t, a]); }
+    }
+    if (!tracks.length) return msg("Datei nicht lesbar.");
+    const name = file.name.replace(/\.csv$/i, "").replace(/_/g, " ");
+    store.set("playlist", { name, tracks });
+    setPlaylist(tracks, name);
+  } catch { msg("Datei nicht lesbar."); }
+}
+$("plFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadCsv(f); };
 $("plForm").onsubmit = e => { e.preventDefault(); const v = $("plInput").value.trim(); if (v) loadPlaylist(v); };
 
 /* ================= Startbildschirm ================= */
