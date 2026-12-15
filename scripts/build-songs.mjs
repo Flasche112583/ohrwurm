@@ -4,6 +4,9 @@
 // Aufruf: node scripts/build-songs.mjs   (Node 20+)
 import fs from "node:fs";
 
+const T0 = Date.now(), LOG = [];
+const log = (...a) => { const s = ((Date.now() - T0) / 60000).toFixed(1) + " min: " + a.join(" "); LOG.push(s); console.log(s); };
+const late = () => Date.now() - T0 > 95 * 60000;   // nach 95 Minuten mit dem Stand abschließen
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\$/g, "s").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 const decode = s => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&#x27;/g, "'");
@@ -67,12 +70,12 @@ console.log("Kandidaten:", Object.fromEntries(Object.entries(pools).map(([k, v])
 
 // ---------- iTunes ----------
 async function itunes(url) {
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 5; i++) {
     try {
       const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0" } });
       if (r.ok) return (await r.json()).results || [];
-      console.log("iTunes", r.status, "- warte", 20 * (i + 1), "s");
-      await sleep(20000 * (i + 1));
+      log("iTunes", r.status, "- warte", 15 * (i + 1), "s");
+      await sleep(15000 * (i + 1));
     } catch (e) { await sleep(5000); }
   }
   return null;
@@ -80,7 +83,8 @@ async function itunes(url) {
 const cache = new Map();
 async function artistSongs(name) {
   const k = norm(name); if (cache.has(k)) return cache.get(k);
-  await sleep(3000);
+  if (late()) return [];
+  await sleep(2000);
   const res = await itunes(`https://itunes.apple.com/de/search?entity=song&attribute=artistTerm&limit=200&country=de&term=${encodeURIComponent(name)}`);
   cache.set(k, res || []); return res || [];
 }
@@ -98,13 +102,13 @@ for (const [pool, list] of Object.entries(pools)) {
   let n = 0;
   for (const t of list) {
     let { r, year } = pick(await artistSongs(firstArtist(t.artist)), t);
-    if (!r) {   // Zweite Chance: gezielte Suche
-      await sleep(3000);
+    if (!r && !late()) {   // Zweite Chance: gezielte Suche
+      await sleep(2000);
       const res = await itunes(`https://itunes.apple.com/de/search?entity=song&limit=15&country=de&term=${encodeURIComponent(firstArtist(t.artist) + " " + t.title.replace(/\(.*?\)/g, ""))}`);
       ({ r, year } = pick(res || [], t));
     }
     if (!r) { missing.push(`${t.artist} - ${t.title}`); continue; }
-    matched.push({ t, pool, year, r }); if (++n % 50 === 0) console.log(pool, n, "Songs gefunden");
+    matched.push({ t, pool, year, r }); if (++n % 50 === 0) log(pool, n, "Songs gefunden");
   }
 }
 
@@ -134,6 +138,7 @@ const rep = [
   `\n## Pop: Künstler mit Songs über 40 Mio. Streams (Anzahl). Gehören die alle zu Pop?`, [...unclassified].sort((a, b) => b[1] - a[1]).map(([a, n]) => `${a} (${n})`).join(", "),
   `\n## Beliebte Songs, die ausgefiltert wurden`, [...new Set(dropped)].slice(0, 150).join("\n"),
   `\n## Ohne iTunes-Hörprobe gefunden (nicht aufgenommen), Auszug`, missing.slice(0, 150).join("\n"),
+  `\n## Ablauf\n` + LOG.join("\n"),
   ...Object.keys(byGenre).map(g => `\n## ${g}: erste 40\n` + byGenre[g].slice(0, 40).map(s => `${s.r.artistName} - ${s.r.trackName} (${Math.round(s.t.score / 1e6)} Mio, ${s.year})`).join("\n")),
 ];
 fs.writeFileSync("scripts/songs-report.md", rep.join("\n"));
