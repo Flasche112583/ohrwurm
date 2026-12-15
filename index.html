@@ -430,23 +430,13 @@ function pool() {
 // bisher erkannt? Jede gemessene Runde zählt wie ein Beweis, der Startwert wie K=5 Probe-Runden.
 // So gewinnt die Messung mit jedem Spiel an Gewicht. Ohne Daten (oder offline) gilt nur der Startwert.
 const PRIOR_WEIGHT = 5;
-// Startwert verbessern: Der Deezer-Rang zeigt, was gerade viel gehört wird, nicht was Jugendliche erkennen.
-// Darum zählt auch der Künstler (Mittel seiner drei größten Songs), Weihnachts-/Remix-Fassungen rutschen nach hinten,
-// und jedes Genre wird für sich eingestuft, damit auch Deutschrap echte Hits in "Leicht" hat.
+// Startwert verbessern: Der Deezer-Rang zeigt, was gerade viel gehört wird. Weihnachts-/Remix-Fassungen rutschen nach hinten,
+// und jedes Genre wird für sich eingestuft, damit auch Deutschrap echte Hits in "Leicht" hat. Der Künstler zählt nicht, nur der Song.
 const NOISE = /christmas|weihnacht|santa|mistletoe|snow|xmas|remix|rerecord|remaster|live|acoustic|instrumental|edit\b|club mix|sped up|slowed|version/i;
-const mainArtist = a => a.split(/ & |, | feat\.? | x /i)[0].trim().toLowerCase();
 function adjustPriors() {
   const real = SONGS.filter(s => !s.custom);
-  const by = {};
-  real.forEach(s => (by[mainArtist(s.artist)] ||= []).push(s.prior));
-  const artistScore = {};
-  for (const k in by) { const v = by[k].sort((a, b) => a - b).slice(0, 3); artistScore[k] = v.reduce((x, y) => x + y, 0) / v.length; }
-  real.forEach(s => {
-    const own = Math.min(1, s.prior + (NOISE.test(s.title) ? 0.25 : 0));
-    s.raw = 0.5 * own + 0.5 * artistScore[mainArtist(s.artist)];
-  });
-  const rank = list => { list.sort((a, b) => a.raw - b.raw); list.forEach((s, i) => (s.pr = (s.pr || 0) + (i / (list.length - 1 || 1)) / 2)); };
-  real.forEach(s => (s.pr = 0));
+  real.forEach(s => { s.raw = Math.min(1, s.prior + (NOISE.test(s.title) ? 0.25 : 0)); s.pr = 0; });
+  const rank = list => { list.sort((a, b) => a.raw - b.raw); list.forEach((s, i) => (s.pr += (i / (list.length - 1 || 1)) / 2)); };
   rank(real.slice());
   const g = {}; real.forEach(s => (g[s.genre] ||= []).push(s));
   Object.values(g).forEach(rank);
