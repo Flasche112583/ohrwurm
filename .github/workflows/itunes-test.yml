@@ -9,11 +9,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          curl -s -A "Mozilla/5.0" "https://itunes.apple.com/de/search?entity=song&attribute=artistTerm&limit=200&country=de&term=Apache%20207" | python3 -c "
+          curl -s -A "Mozilla/5.0" "https://itunes.apple.com/de/search?entity=song&attribute=artistTerm&limit=15&country=de&term=Apache%20207%20Roller" | python3 -c "
           import json,sys
           r=json.load(sys.stdin)['results']
           print('N',len(r))
           for x in r:
-            if 'oller' in x['trackName']: print(x['trackName'],'|',x['artistName'],'|',x.get('collectionName'),'|',bool(x.get('previewUrl')),x.get('kind'))
-          print([x['trackName'] for x in r[:10]])
+            print(x['trackName'],'|',x['artistName'],'|',x.get('collectionName'),'|',bool(x.get('previewUrl')),x.get('kind'))
+          pass
           "
