@@ -541,12 +541,16 @@ function pickSong(exclude) {
 }
 // Sucht einen Song, dessen Hörprobe sich laden lässt
 async function prepare(forced) {
+  let trans = 0;
   for (let i = 0; i < 6; i++) {
     const song = forced || pickSong(current?.path); forced = null;
     const buf = await load(song);
     if (buf) return { song, buf };
     dbg("Song nicht ladbar: " + song.title);
-    bad.add(song.path); cache.delete(song.path);
+    cache.delete(song.path);
+    // Suche nur gedrosselt (nicht "Song gibt es nicht"): Song nicht sperren, später nochmal probieren
+    if (song.transient) { song.transient = false; if (++trans >= 2) return null; continue; }
+    bad.add(song.path);
     if (song.gone && !song.custom) store.set("bad2", [...new Set([...store.get("bad2", []), song.path])].slice(-300));
   }
   return null;
@@ -898,20 +902,32 @@ function openStats() {
 // Die Songliste (Titel + Künstler) holt unsere Funktion /api/playlist von Spotify. Die Hörprobe suchen wir
 // erst, wenn der Song dran ist, bei iTunes. Findet iTunes den Song nicht, wird er übersprungen.
 const baseTitle = t => norm(t.split(/ - |\(|\[/)[0]);
+// Apple drosselt die Suche (HTTP 403), wenn viele Anfragen auf einmal kommen. Darum: immer nur eine Suche,
+// mit 1,5 Sekunden Abstand, und bei 403/Netzfehler später noch einmal versuchen.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let itQueue = Promise.resolve(), itLast = 0;
+function itSearch(url) {
+  const run = async () => { await sleep(Math.max(0, itLast + 1500 - Date.now())); itLast = Date.now(); return fetch(url); };
+  const p = itQueue.then(run, run); itQueue = p.catch(() => {}); return p;
+}
+// true = gefunden, false = Apple kennt den Song nicht (song.gone), null = klappte gerade nicht (song.transient)
 async function resolveCustom(song) {
   const first = norm(song.artist.split(",")[0]), want = baseTitle(song.title);
-  try {
-    const url = "https://itunes.apple.com/search?country=de&media=music&entity=song&limit=10&term=" + encodeURIComponent(song.artist.split(",")[0] + " " + baseTitle(song.title));
-    const r = await fetch(url);
-    if (!r.ok) { dbg("iTunes-Suche " + r.status + ": " + song.title); return false; }
-    const j = await r.json();
-    const hit = (j.results || []).find(r => r.previewUrl && baseTitle(r.trackName) === want && norm(r.artistName).includes(first));
-    dbg("iTunes-Suche " + song.title + ": " + (j.results || []).length + " Treffer, " + (hit ? "gefunden" : "kein passender"));
-    if (!hit) { song.gone = true; return false; }
-    song.preview = hit.previewUrl; song.apple = String(hit.trackId);
-    song.link = hit.trackViewUrl || ("https://music.apple.com/de/search?term=" + encodeURIComponent(song.artist + " " + song.title));
-    return true;
-  } catch (e) { dbg("iTunes-Suche Fehler: " + song.title + " " + e); return false; }
+  const url = "https://itunes.apple.com/de/search?entity=song&limit=25&term=" + encodeURIComponent(song.artist.split(",")[0] + " " + baseTitle(song.title));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await itSearch(url);
+      if (!r.ok) { dbg("iTunes-Suche " + r.status + ": " + song.title); await sleep(3000 * (attempt + 1)); continue; }
+      const j = await r.json();
+      const hit = (j.results || []).find(r => r.previewUrl && baseTitle(r.trackName) === want && norm(r.artistName).includes(first));
+      dbg("iTunes-Suche " + song.title + ": " + (j.results || []).length + " Treffer, " + (hit ? "gefunden" : "kein passender"));
+      if (!hit) { song.gone = true; return false; }
+      song.preview = hit.previewUrl; song.apple = String(hit.trackId);
+      song.link = hit.trackViewUrl || ("https://music.apple.com/de/search?term=" + encodeURIComponent(song.artist + " " + song.title));
+      return true;
+    } catch (e) { dbg("iTunes-Suche Fehler: " + song.title + " " + e); await sleep(3000 * (attempt + 1)); }
+  }
+  song.transient = true; return null;
 }
 function setPlaylist(list, name) {
   SONGS = SONGS.filter(s => !s.custom);
