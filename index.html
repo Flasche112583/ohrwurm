@@ -549,7 +549,7 @@ async function prepare(forced) {
     dbg("Song nicht ladbar: " + song.title);
     cache.delete(song.path);
     // Suche nur gedrosselt (nicht "Song gibt es nicht"): Song nicht sperren, später nochmal probieren
-    if (song.transient) { song.transient = false; if (++trans >= 2) return null; continue; }
+    if (song.transient) { song.transient = false; if (Date.now() < itBlockedUntil || ++trans >= 2) return null; continue; }
     bad.add(song.path);
     if (song.gone && !song.custom) store.set("bad2", [...new Set([...store.get("bad2", []), song.path])].slice(-300));
   }
@@ -577,7 +577,7 @@ async function swapIn(forced) {
   // Passt der vorbereitete Song nicht mehr zum gewählten Genre/Jahrzehnt? Dann neu.
   if (!game) return;   // inzwischen auf "Beenden" getippt
   if (next && !forced && !pool().includes(next.song)) { cache.delete(next.song.path); next = await prepare(); }
-  if (!next) { $("status").textContent = "Konnte keinen Song laden. Prüfe dein Internet."; nextReady = null; return; }
+  if (!next) { $("status").textContent = Date.now() < itBlockedUntil ? "Apple macht gerade Pause. Versuch es in ein, zwei Minuten nochmal." : "Konnte keinen Song laden. Prüfe dein Internet."; nextReady = null; return; }
   game.n++; updateHud();
   if (current) { cache.delete(current.path); current.buf = null; }   // Speicher freigeben (auch die Audiodaten am Song selbst)
   current = next.song; current.buf = next.buf;
@@ -911,23 +911,30 @@ function itSearch(url) {
   const p = itQueue.then(run, run); itQueue = p.catch(() => {}); return p;
 }
 // true = gefunden, false = Apple kennt den Song nicht (song.gone), null = klappte gerade nicht (song.transient)
+// Antwortet Apple mit 403 (zu viele Anfragen), fragen wir 2 Minuten lang gar nicht mehr, sonst bleibt die Sperre bestehen.
+// Gefundene Hörproben merkt sich der Browser, jeder Song wird also nur einmal gesucht.
+let itBlockedUntil = 0;
+const itCache = store.get("itcache", {});
 async function resolveCustom(song) {
-  const first = norm(song.artist.split(",")[0]), want = baseTitle(song.title);
+  const first = norm(song.artist.split(",")[0]), want = baseTitle(song.title), key = norm(song.title + " " + song.artist);
+  const c = itCache[key];
+  if (c) { song.preview = c[0]; song.apple = c[1]; song.link = c[2]; dbg("aus dem Speicher: " + song.title); return true; }
+  if (Date.now() < itBlockedUntil) { song.transient = true; return null; }
   const url = "https://itunes.apple.com/de/search?entity=song&limit=25&term=" + encodeURIComponent(song.artist.split(",")[0] + " " + baseTitle(song.title));
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const r = await itSearch(url);
-      if (!r.ok) { dbg("iTunes-Suche " + r.status + ": " + song.title); await sleep(3000 * (attempt + 1)); continue; }
-      const j = await r.json();
-      const hit = (j.results || []).find(r => r.previewUrl && baseTitle(r.trackName) === want && norm(r.artistName).includes(first));
-      dbg("iTunes-Suche " + song.title + ": " + (j.results || []).length + " Treffer, " + (hit ? "gefunden" : "kein passender"));
-      if (!hit) { song.gone = true; return false; }
-      song.preview = hit.previewUrl; song.apple = String(hit.trackId);
-      song.link = hit.trackViewUrl || ("https://music.apple.com/de/search?term=" + encodeURIComponent(song.artist + " " + song.title));
-      return true;
-    } catch (e) { dbg("iTunes-Suche Fehler: " + song.title + " " + e); await sleep(3000 * (attempt + 1)); }
-  }
-  song.transient = true; return null;
+  try {
+    const r = await itSearch(url);
+    if (!r.ok) { dbg("iTunes-Suche " + r.status + ": " + song.title + " (Pause 2 Min.)"); if (r.status === 403 || r.status === 429) itBlockedUntil = Date.now() + 120000; song.transient = true; return null; }
+    const j = await r.json();
+    const hit = (j.results || []).find(r => r.previewUrl && baseTitle(r.trackName) === want && norm(r.artistName).includes(first));
+    dbg("iTunes-Suche " + song.title + ": " + (j.results || []).length + " Treffer, " + (hit ? "gefunden" : "kein passender"));
+    if (!hit) { song.gone = true; return false; }
+    song.preview = hit.previewUrl; song.apple = String(hit.trackId);
+    song.link = hit.trackViewUrl || ("https://music.apple.com/de/search?term=" + encodeURIComponent(song.artist + " " + song.title));
+    itCache[key] = [song.preview, song.apple, song.link];
+    const keys = Object.keys(itCache); if (keys.length > 400) delete itCache[keys[0]];
+    store.set("itcache", itCache);
+    return true;
+  } catch (e) { dbg("iTunes-Suche Fehler: " + song.title + " " + e); song.transient = true; return null; }
 }
 function setPlaylist(list, name) {
   SONGS = SONGS.filter(s => !s.custom);
