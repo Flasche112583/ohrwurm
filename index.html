@@ -352,10 +352,10 @@ const ROUNDS = 10, LIVES = 3;
 // werden von "riesiger Hit" bis "kennen nur Fans" sortiert, jede Stufe nimmt einen Bereich davon
 // (0 = bekanntester Song, 1 = unbekanntester). Die Bereiche überlappen etwas, damit es fließend ist.
 const LEVELS = [
-  ["leicht",     "Leicht",    "Die bekanntesten Hits",                 [0,    0.3]],
-  ["mittel",     "Mittel",    "Bekannte Songs",                        [0.2,  0.5]],
-  ["schwer",     "Schwer",    "Weniger bekannte Songs",                [0.4,  0.7]],
-  ["profi",      "Profi",     "Songs, die eher Fans kennen",           [0.6,  0.88]],
+  ["leicht",     "Leicht",    "Die bekanntesten Hits",                 [0,    0.12]],
+  ["mittel",     "Mittel",    "Bekannte Songs",                        [0.1,  0.4]],
+  ["schwer",     "Schwer",    "Weniger bekannte Songs",                [0.3,  0.65]],
+  ["profi",      "Profi",     "Songs, die eher Fans kennen",           [0.55, 0.88]],
   ["unmoeglich", "Unmöglich", "Die unbekanntesten Songs der Liste",    [0.78, 1]],
 ];
 const MODES = [["runden", "Runden"], ["leben", "3 Leben"]];
@@ -430,6 +430,28 @@ function pool() {
 // bisher erkannt? Jede gemessene Runde zählt wie ein Beweis, der Startwert wie K=5 Probe-Runden.
 // So gewinnt die Messung mit jedem Spiel an Gewicht. Ohne Daten (oder offline) gilt nur der Startwert.
 const PRIOR_WEIGHT = 5;
+// Startwert verbessern: Der Deezer-Rang zeigt, was gerade viel gehört wird, nicht was Jugendliche erkennen.
+// Darum zählt auch der Künstler (Mittel seiner drei größten Songs), Weihnachts-/Remix-Fassungen rutschen nach hinten,
+// und jedes Genre wird für sich eingestuft, damit auch Deutschrap echte Hits in "Leicht" hat.
+const NOISE = /christmas|weihnacht|santa|mistletoe|snow|xmas|remix|rerecord|remaster|live|acoustic|instrumental|edit\b|club mix|sped up|slowed|version/i;
+const mainArtist = a => a.split(/ & |, | feat\.? | x /i)[0].trim().toLowerCase();
+function adjustPriors() {
+  const real = SONGS.filter(s => !s.custom);
+  const by = {};
+  real.forEach(s => (by[mainArtist(s.artist)] ||= []).push(s.prior));
+  const artistScore = {};
+  for (const k in by) { const v = by[k].sort((a, b) => a - b).slice(0, 3); artistScore[k] = v.reduce((x, y) => x + y, 0) / v.length; }
+  real.forEach(s => {
+    const own = Math.min(1, s.prior + (NOISE.test(s.title) ? 0.25 : 0));
+    s.raw = 0.5 * own + 0.5 * artistScore[mainArtist(s.artist)];
+  });
+  const rank = list => { list.sort((a, b) => a.raw - b.raw); list.forEach((s, i) => (s.pr = (s.pr || 0) + (i / (list.length - 1 || 1)) / 2)); };
+  real.forEach(s => (s.pr = 0));
+  rank(real.slice());
+  const g = {}; real.forEach(s => (g[s.genre] ||= []).push(s));
+  Object.values(g).forEach(rank);
+  real.forEach(s => (s.prior = s.pr));   // 0 = jeder kennt es, 1 = kaum jemand
+}
 function computeFame(stats) {
   for (const s of SONGS) {
     if (s.custom) continue;
@@ -1051,6 +1073,7 @@ document.addEventListener("keydown", e => {
     const rows = await (await fetch("songs.json")).json();
     SONGS = rows.map(([id, artist, title, genre, preview, link, prior]) => ({ path: String(id), artist, title, genre, preview, link, prior: prior ?? 0.7, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
+  adjustPriors();
   computeFame();
   loadStats();
   initTabs();
