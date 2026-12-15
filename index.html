@@ -338,7 +338,7 @@
 <script>
 {
 /* ================= Einstellungen ================= */
-const BASE_GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["rap","Rap"],["deutschrap","Deutschrap"],["pop","Pop"]];
+const BASE_GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["rap","Rap"],["deutschrap","Deutschrap"],["rock","Rock"],["pop","Pop"]];
 let GENRES = BASE_GENRES;   // mit geladener Playlist kommt "Playlist" dazu
 // Die Sekunden sind immer gleich (wie früher bei "Unmöglich"): so viele Sekunden hörst du
 // nach 0, 1, 2, 3, 4 Fehlversuchen. Der Ausschnitt startet kurz nach dem Anfang der Hörprobe
@@ -426,22 +426,10 @@ function pool() {
 }
 // Wie bekannt ist ein Song? Eine Zahl von 0 (Mega-Hit) bis 1 (kennt kaum jemand).
 // Startwert: aus echten Streaming-Zahlen (steht pro Song in songs.json). Ältere Songs (schon im Startwert eingerechnet) rutschen nach
-// hinten, die kennt ein Jugendlicher kaum. Dazu lernt das Spiel mit: Wie schnell wurde der Song
+// hinten. Dazu lernt das Spiel mit: Wie schnell wurde der Song
 // bisher erkannt? Jede gemessene Runde zählt wie ein Beweis, der Startwert wie K=5 Probe-Runden.
 // So gewinnt die Messung mit jedem Spiel an Gewicht. Ohne Daten (oder offline) gilt nur der Startwert.
 const PRIOR_WEIGHT = 5;
-// Startwert verbessern: Der Deezer-Rang zeigt, was gerade viel gehört wird. Weihnachts-/Remix-Fassungen rutschen nach hinten,
-// und jedes Genre wird für sich eingestuft, damit auch Deutschrap echte Hits in "Leicht" hat. Der Künstler zählt nicht, nur der Song.
-const NOISE = /christmas|weihnacht|santa|mistletoe|snow|xmas|remix|rerecord|remaster|live|acoustic|instrumental|edit\b|club mix|sped up|slowed|version/i;
-function adjustPriors() {
-  const real = SONGS.filter(s => !s.custom);
-  real.forEach(s => { s.raw = Math.min(1, s.prior + (NOISE.test(s.title) ? 0.25 : 0)); s.pr = 0; });
-  const rank = list => { list.sort((a, b) => a.raw - b.raw); list.forEach((s, i) => (s.pr += (i / (list.length - 1 || 1)) / 2)); };
-  rank(real.slice());
-  const g = {}; real.forEach(s => (g[s.genre] ||= []).push(s));
-  Object.values(g).forEach(rank);
-  real.forEach(s => (s.prior = s.pr));   // 0 = jeder kennt es, 1 = kaum jemand
-}
 function computeFame(stats) {
   for (const s of SONGS) {
     if (s.custom) continue;
@@ -1063,7 +1051,6 @@ document.addEventListener("keydown", e => {
     const rows = await (await fetch("songs.json")).json();
     SONGS = rows.map(([id, artist, title, genre, preview, link, prior]) => ({ path: String(id), artist, title, genre, preview, link, prior: prior ?? 0.7, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
-  adjustPriors();
   computeFame();
   loadStats();
   initTabs();
