@@ -5,7 +5,7 @@ Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und t
 **Spielen:** https://ohrwurm-spiel.pages.dev
 
 ## Funktionen
-- Genres: Hip-Hop (Klassiker und 2000er), Rap (US ab 2010), Deutschrap, Pop (oder alle)
+- Genres: Hip-Hop (Klassiker und 2000er), Rap (US ab 2010), Deutschrap, Rock, Pop (oder alle)
 - Zwei Spielmodi, vorher auf dem Startbildschirm wählen:
   - **Runden:** 10 Songs, Punkte je nach Versuch (100, 80, 60, 40, 20)
   - **3 Leben:** so lange spielen, bis du 3 Songs nicht erkennst
@@ -19,7 +19,7 @@ Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und t
 
 ## Dateien
 - `index.html` – das ganze Spiel (HTML, CSS, JavaScript)
-- `songs.json` – die Songliste: `[Apple-ID, Künstler, Titel, Genre, Hörproben-URL, Apple-Music-Link, Startwert Bekanntheit]` (Genre: hiphop, rap, deutschrap, pop)
+- `songs.json` – die Songliste: `[Apple-ID, Künstler, Titel, Genre, Hörproben-URL, Apple-Music-Link, Startwert Bekanntheit]` (Genre: hiphop, rap, deutschrap, rock, pop). Gebaut von `scripts/build-songs.mjs` (GitHub-Workflow „Songliste bauen“): sortiert nach Spotify-Gesamt-Streams in Deutschland (kworb.net), nur normale Songs (keine Remixe, Weihnachts- oder Kinderlieder)
 - `functions/api/playlist.js` – liest eine öffentliche Spotify-Playlist
 - `functions/api/stats.js` – speichert und liefert die gemessenen Erkennungsraten (D1)
 - `wrangler.toml` – verbindet die Datenbank `ohrwurm-spiel` mit dem Spiel
