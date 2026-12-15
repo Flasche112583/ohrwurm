@@ -900,7 +900,11 @@ const baseTitle = t => norm(t.split(/ - |\(|\[/)[0]);
 async function resolveCustom(song) {
   const first = norm(song.artist.split(",")[0]), want = baseTitle(song.title);
   try {
-    const j = await (await fetch("https://itunes.apple.com/search?country=de&media=music&entity=song&limit=10&term=" + encodeURIComponent(song.artist.split(",")[0] + " " + baseTitle(song.title)))).json();
+    const term = encodeURIComponent(song.artist.split(",")[0] + " " + baseTitle(song.title));
+    // Erst über unseren Server (kein Browser-Sperrproblem), sonst direkt bei iTunes
+    let j;
+    try { const r = await fetch("/api/itunes?term=" + term); if (!r.ok) throw r.status; j = await r.json(); }
+    catch { j = await (await fetch("https://itunes.apple.com/search?country=de&media=music&entity=song&limit=10&term=" + term)).json(); }
     const hit = (j.results || []).find(r => r.previewUrl && baseTitle(r.trackName) === want && norm(r.artistName).includes(first));
     if (!hit) { song.gone = true; return false; }
     song.preview = hit.previewUrl; song.apple = String(hit.trackId);
