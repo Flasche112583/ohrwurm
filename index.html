@@ -787,14 +787,14 @@ function drawFill(pos) {
 let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (current?.buf) drawFill(0); }, 100); });
 
 /* ================= Raten ================= */
-let suggList = [], suggIdx = -1;
+let suggList = [], suggIdx = -1, EXTRA = [];   // EXTRA: viele Zusatz-Songs nur als Ablenkung in der Suche, werden nie gespielt
 function showSugg() {
   const q = norm($("guess").value);
   if (q.length < 2) return closeSugg();
   // Gesucht wird im ganzen Katalog, nicht nur im gewählten Genre (sonst wäre es zu leicht)
   // Jedes eingetippte Wort muss der Anfang eines Wortes im Titel oder Künstler sein
   const words = q.split(" ");
-  suggList = SONGS.filter(s => words.every(w => s.words.some(x => x.startsWith(w))))
+  suggList = SONGS.concat(EXTRA).filter(s => words.every(w => s.words.some(x => x.startsWith(w))))
     .sort((a, b) => norm(b.title).startsWith(q) - norm(a.title).startsWith(q))
     .filter((s, i, arr) => arr.findIndex(t => norm(t.title) === norm(s.title) && norm(t.artist) === norm(s.artist)) === i)
     .slice(0, 8);
@@ -1160,6 +1160,8 @@ document.addEventListener("keydown", e => {
     SONGS = rows.map(([id, artist, title, genre, preview, link, prior]) => ({ path: String(id), artist, title, genre, preview, link, prior: prior ?? 0.7, words: norm(title + " " + artist).split(" ") }));
   } catch { $("status").textContent = "Songliste konnte nicht geladen werden."; return; }
   computeFame();
+  // Zusatz-Vorschläge im Hintergrund laden; Fehler sind egal, die Suche geht auch ohne
+  fetch("suggest.json").then(r => r.json()).then(rows => { EXTRA = rows.map(([artist, title]) => ({ path: "x", artist, title, words: norm(title + " " + artist).split(" ") })); }).catch(() => {});
   loadStats();
   initTabs();
   const h = new URLSearchParams(location.hash.slice(1));
