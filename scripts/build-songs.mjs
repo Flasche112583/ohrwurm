@@ -6,7 +6,7 @@ import fs from "node:fs";
 
 const T0 = Date.now(), LOG = [];
 const log = (...a) => { const s = ((Date.now() - T0) / 60000).toFixed(1) + " min: " + a.join(" "); LOG.push(s); console.log(s); };
-const late = () => Date.now() - T0 > 140 * 60000;   // nach 140 Minuten mit dem Stand abschließen
+const late = () => Date.now() - T0 > 165 * 60000;   // nach 165 Minuten mit dem Stand abschließen
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\$/g, "s").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 const decode = s => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&#x27;/g, "'");
@@ -29,6 +29,7 @@ const num = s => +s.replace(/,/g, "");
 
 // ---------- Quelle 1: Deutschland ----------
 const deHtml = await getText("https://kworb.net/spotify/country/de_daily_totals.html");
+const artistIds = new Map(), artistSum = new Map();   // normierter Name -> kworb-Künstler-ID bzw. Summe der DE-Streams
 const tracks = new Map();   // key -> {artists[], artist, title, score, src}
 for (const chunk of deHtml.split("</tr>")) {
   const div = chunk.match(/<div>(.*?)<\/div>/s); if (!div) continue;
@@ -38,6 +39,8 @@ for (const chunk of deHtml.split("</tr>")) {
   const title = decode(trackA[2]);
   const tds = [...chunk.matchAll(/<td>([\d,]+)<\/td>/g)]; const total = num(tds[tds.length - 1][1]);
   if (!artists.length) continue;
+  const aid = anchors.find(a => a[1] === "artist")[0].match(/artist\/([^"]+)\.html/)[1];
+  artistIds.set(norm(artists[0]), aid); artistSum.set(norm(artists[0]), (artistSum.get(norm(artists[0])) || 0) + total);
   const key = norm(artists[0]) + "|" + cleanTitle(title);
   const old = tracks.get(key);
   if (!old || old.score < total) tracks.set(key, { artists, artist: artists.join(", "), title, score: total, src: "de" });
@@ -52,6 +55,25 @@ for (const m of gHtml.matchAll(/<td class="text"><div>(.*?)<\/div><\/td><td>([\d
   const key = norm(artists[0]) + "|" + cleanTitle(title);
   if (!tracks.has(key)) tracks.set(key, { artists: [artistTxt], artist: artistTxt, title, score: num(m[2]) * 0.12, src: "global" });
 }
+
+// ---------- Quelle 3: komplette Songlisten der Künstler (weltweite Gesamt-Streams, auf Deutschland umgerechnet) ----------
+// Score = größerer Wert aus Deutschland-Streams und 12 % der weltweiten Streams, damit ältere Songs nicht benachteiligt sind.
+const wantArtists = new Set([...DEUTSCHRAP, ...US_RAP, ...ROCK]);
+[...artistSum].filter(([n]) => !wantArtists.has(n) && !EXCLUDE.has(n)).sort((a, b) => b[1] - a[1]).slice(0, 300).forEach(([n]) => wantArtists.add(n));
+let fetched = 0;
+for (const n of wantArtists) {
+  const aid = artistIds.get(n); if (!aid) continue;
+  let html; try { await sleep(700); html = await getText(`https://kworb.net/spotify/artist/${aid}_songs.html`); } catch (e) { continue; }
+  const name = [...tracks.values()].find(x => norm(x.artists[0]) === n)?.artists[0] || n;
+  for (const m of html.matchAll(/<td class="text"><div><a href="https:\/\/open\.spotify\.com\/track\/[^"]+"[^>]*>(.*?)<\/a><\/div><\/td><td>([\d,]+)<\/td>/g)) {
+    const title = decode(m[1]), score = num(m[2]) * 0.12, key = n + "|" + cleanTitle(title);
+    const old = tracks.get(key);
+    if (old) { if (old.score < score) old.score = score; }
+    else if (score >= 3e6) tracks.set(key, { artists: [name], artist: name, title, score, src: "de" });
+  }
+  fetched++;
+}
+console.log("Künstlerseiten geladen:", fetched, "Songs gesamt:", tracks.size);
 console.log("Songs aus kworb:", tracks.size);
 
 // ---------- Genre vergeben ----------
@@ -67,7 +89,7 @@ for (const t of tracks.values()) {
   else if (t.src === "de") { pools.pop.push(t); if (t.score > 4e7) unclassified.set(t.artists[0], (unclassified.get(t.artists[0]) || 0) + 1); }
 }
 for (const k in pools) pools[k].sort((a, b) => b.score - a.score);
-pools.deutschrap = pools.deutschrap.slice(0, 1000); pools.usrap = pools.usrap.slice(0, 1100); pools.rock = pools.rock.slice(0, 350); pools.pop = pools.pop.slice(0, 800);
+pools.deutschrap = pools.deutschrap.slice(0, 1100); pools.usrap = pools.usrap.slice(0, 1500); pools.rock = pools.rock.slice(0, 450); pools.pop = pools.pop.slice(0, 1000);
 console.log("Kandidaten:", Object.fromEntries(Object.entries(pools).map(([k, v]) => [k, v.length])));
 
 // ---------- iTunes ----------
@@ -86,7 +108,7 @@ const cache = new Map();
 async function artistSongs(name) {
   const k = norm(name); if (cache.has(k)) return cache.get(k);
   if (late()) return [];
-  await sleep(2000);
+  await sleep(1500);
   const res = await itunes(`https://itunes.apple.com/de/search?entity=song&attribute=artistTerm&limit=200&country=de&term=${encodeURIComponent(name)}`);
   cache.set(k, res || []); return res || [];
 }
@@ -105,7 +127,7 @@ for (const [pool, list] of Object.entries(pools)) {
   for (const t of list) {
     let { r, year } = pick(await artistSongs(firstArtist(t.artist)), t);
     if (!r && !late()) {   // Zweite Chance: gezielte Suche
-      await sleep(2000);
+      await sleep(1500);
       const res = await itunes(`https://itunes.apple.com/de/search?entity=song&limit=15&country=de&term=${encodeURIComponent(firstArtist(t.artist) + " " + t.title.replace(/\(.*?\)/g, ""))}`);
       ({ r, year } = pick(res || [], t));
     }
@@ -115,7 +137,7 @@ for (const [pool, list] of Object.entries(pools)) {
 }
 
 // ---------- Auswahl pro Genre ----------
-const CAP = { hiphop: 200, rap: 350, deutschrap: 450, rock: 250, pop: 500 }, PER_ARTIST = { hiphop: 8, rap: 8, deutschrap: 10, rock: 6, pop: 8 };
+const CAP = { hiphop: 300, rap: 450, deutschrap: 550, rock: 300, pop: 650 }, PER_ARTIST = { hiphop: 10, rap: 10, deutschrap: 12, rock: 8, pop: 10 };
 const byGenre = { hiphop: [], rap: [], deutschrap: [], rock: [], pop: [] }, seen = new Set();
 for (const m of matched.sort((a, b) => b.t.score - a.t.score)) {
   const genre = m.pool === "usrap" ? (m.year && m.year < 2010 ? "hiphop" : "rap") : m.pool;
@@ -131,6 +153,11 @@ for (const l of Object.values(byGenre)) l.forEach((s, i) => (s.pp = i / (l.lengt
 const rows = Object.values(byGenre).flatMap(l => l.map(s => [
   s.r.trackId, s.r.artistName, s.r.trackName.replace(/\s*\[.*?\]\s*$/, ""), s.genre, s.r.previewUrl,
   (s.r.collectionViewUrl || s.r.trackViewUrl).split("?")[0], +(0.5 * s.gp + 0.5 * s.pp).toFixed(3)]));
+// Aufräumen: Fremdschrift raus, "(feat. ...)" aus dem Titel, "featuring" im Künstler zu "&", keine Doppelten
+const CJK = /[\u0400-\u04ff\u0600-\u06ff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/, seenRows = new Set();
+const clean = rows.map(r => { r = [...r]; r[1] = r[1].replace(/\s+(featuring|feat\.?|ft\.?)\s+/gi, " & "); r[2] = r[2].replace(/\s*\((bonus track|eurovision[^)]*|laxed - siren beat)\)\s*$/gi, "").replace(/\s*[(\[]\s*(feat|ft|with|featuring)\.?[^)\]]*[)\]]/gi, "").trim(); return r; })
+  .filter(r => { if (/bonus beat|\bdemo\b/i.test(r[2])) return false; if (CJK.test(r[1] + r[2])) return false; const k = norm(r[1]) + "|" + norm(r[2]); if (seenRows.has(k)) return false; seenRows.add(k); return true; });
+rows.length = 0; rows.push(...clean);
 fs.writeFileSync("songs.json", JSON.stringify(rows));
 
 const count = g => byGenre[g].length;
