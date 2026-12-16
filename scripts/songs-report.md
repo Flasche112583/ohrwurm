@@ -1,8 +1,8 @@
-# Bericht Songliste (2026-12-15)
-Songs: 1449 (Hip-Hop 61, Rap 320, Deutschrap 362, Rock 206, Pop 500)
+# Bericht Songliste (2026-12-16)
+Songs: 1939 (Hip-Hop 115, Rap 450, Deutschrap 429, Rock 300, Pop 650)
 
 ## Pop: Künstler mit Songs über 40 Mio. Streams (Anzahl). Gehören die alle zu Pop?
-Ed Sheeran (7), The Weeknd (5), Nina Chuba (5), Justin Bieber (5), David Guetta (4), Billie Eilish (4), Lady Gaga (4), Robin Schulz (4), Tate McRae (3), Taylor Swift (3), sombr (3), Tiësto (3), Shawn Mendes (3), Ofenbach (3), Major Lazer (3), VIZE (3), The Chainsmokers (3), MEDUZA (3), Rihanna (3), felix jaehn (3), Marshmello (3), Dua Lipa (3), DJ Snake (3), Jonas Blue (3), The Neighbourhood (2), Lost Frequencies (2), Harry Styles (2), Sia (2), Ava Max (2), Teddy Swims (2), Olivia Rodrigo (2), RAYE (2), Calvin Harris (2), OneRepublic (2), Imagine Dragons (2), The Cratez (2), Doja Cat (2), Clean Bandit (2), Jason Derulo (2), Shakira (2), Tom Odell (1), Macklemore & Ryan Lewis (1), Tones And I (1), Glass Animals (1), Benson Boone (1), Vance Joy (1), Natasha Bedingfield (1), Alex Warren (1), cassö (1), Don Omar (1), Lewis Capaldi (1), Dynoro (1), Miley Cyrus (1), Djo (1), Zara Larsson (1), ROSÉ (1), Kelly Clarkson (1), Artemas (1), Dimitri Vegas & Like Mike (1), Luca-Dante Spadafora (1), Lord Huron (1), DJ Robin (1), Ion Miles (1), Timbaland (1), HUNTR/X (1), Topic (1), Joel Corry (1), HUGEL (1), CYRIL (1), Gigi Perez (1), Riton (1), Coldplay (1), ART (1), David Kushner (1), Farruko (1), Adam Port (1), Regard (1), Sabrina Carpenter (1), Mark Ambor (1), Gracie Abrams (1), Jawsh 685 (1), FloyyMenor (1), The Goo Goo Dolls (1), Axwell /\ Ingrosso (1), James Hype (1), Imanbek (1), Ravyn Lenae (1), Disco Lines (1), Sam Smith (1), Kenya Grace (1), Niklas Dee (1), Camila Cabello (1), Liaze (1), Provinz (1), Pentatonix (1), Dennis Lloyd (1), WizTheMc (1), Bad Bunny (1), Loud Luxury (1), ACRAZE (1), Michael Jackson (1), WALK THE MOON (1), Gustav (1), Shaboozey (1), southstar (1), twocolors (1), ATB (1), Hozier (1), GAYLE (1), Britney Spears (1), Alan Walker (1), Dasha (1), Roy Bianco & Die Abbrunzati Boys (1), Myles Smith (1), Black Eyed Peas (1), Lola Young (1), Trevor Daniel (1), Alok (1), Endzone (1), LUM!X (1), Dominic Fike (1), Olivia Dean (1), HVME (1), Tinlicker (1), Temper City (1), USHER (1), Martin Jensen (1), Íñigo Quintero (1), Leony (1), Elley Duhé (1), Julian Sommer (1), Rosa Linn (1), Dean Lewis (1), Jaymes Young (1), Empire Of The Sun (1), Mabel (1), Lukas Graham (1), Mark Forster (1), Daddy Yankee (1), R3HAB (1), Mike Perry (1), Chris Brown (1), Burak Yeter (1), blackbear (1), benny blanco (1), Bryan Adams (1), Cheat Codes (1), J Balvin (1), Sean Paul (1), Rudimental (1), Lauv (1), Chappell Roan (1), Maroon 5 (1), Kygo (1), Jerome (1), Purple Disco Machine (1), Gestört aber GeiL (1), Rema (1), Lune (1), Ariana Grande (1), Meghan Trainor (1), Surf Mesa (1)
+Taylor Swift (90), Bad Bunny (83), BTS (50), Billie Eilish (48), The Weeknd (43), Ariana Grande (43), Ed Sheeran (37), Rihanna (36), Justin Bieber (34), Lana Del Rey (32), KAROL G (31), Olivia Rodrigo (27), David Guetta (26), Harry Styles (25), Shakira (25), Lady Gaga (23), J Balvin (23), Bruno Mars (23), Calvin Harris (21), Imagine Dragons (21), Beyoncé (21), Coldplay (20), Doja Cat (20), Adele (20), SZA (20), Shawn Mendes (19), Dua Lipa (19), Maroon 5 (19), Daddy Yankee (18), Katy Perry (18), Sabrina Carpenter (17), Michael Jackson (17), BLACKPINK (17), One Direction (17), Chris Brown (16), Don Omar (15), OneRepublic (14), Black Eyed Peas (14), Selena Gomez (14), Miley Cyrus (13), Tate McRae (13), Sam Smith (13), Jason Derulo (13), Kygo (13), Marshmello (12), USHER (12), Halsey (12), Avicii (12), Khalid (12), The Neighbourhood (11), Sia (11), The Chainsmokers (11), Britney Spears (11), Alan Walker (11), Sean Paul (10), Charlie Puth (10), Nicky Jam (10), Tame Impala (10), Tiësto (9), Hozier (9), Lauv (9), Meghan Trainor (9), James Arthur (9), Justin Timberlake (9), P!nk (9), Lewis Capaldi (8), Camila Cabello (8), Major Lazer (8), Olivia Dean (8), Robin Schulz (8), Chappell Roan (8), Martin Garrix (8), Enrique Iglesias (8), Charli xcx (8), Benson Boone (7), Alex Warren (7), DJ Snake (7), Kesha (7), Zedd (7), Ellie Goulding (7), Mariah Carey (7), Gracie Abrams (6), Clean Bandit (6), Jonas Blue (6), 5 Seconds of Summer (6), George Ezra (6), Macklemore & Ryan Lewis (5), Nina Chuba (5), Vance Joy (5), Zara Larsson (5), ROSÉ (5), Kelly Clarkson (5), sombr (5), Ava Max (5), Dominic Fike (5), Jax Jones (5), Nelly Furtado (5), PinkPantheress (5), Alessia Cara (5), Hailee Steinfeld (5), Michael Bublé (5), Lost Frequencies (4), HUNTR/X (4), Farruko (4), Ofenbach (4), MEDUZA (4), Alok (4), Dean Lewis (4), Empire Of The Sun (4), benny blanco (4), Bryan Adams (4), Fifth Harmony (4), Galantis (4), ZAYN (4), Tyla (4), Jonas Brothers (4), AJR (4), GIMS (4), Daryl Hall & John Oates (4), Gwen Stefani (4), Tom Odell (3), Tones And I (3), Timbaland (3), Joel Corry (3), Teddy Swims (3), Regard (3), FloyyMenor (3), VIZE (3), felix jaehn (3), Lukas Graham (3), blackbear (3), Cheat Codes (3), Rita Ora (3), Anne-Marie (3), Luis Fonsi (3), Oliver Tree (3), Jennifer Lopez (3), Bebe Rexha (3), Tove Lo (3), Sigala (3), *NSYNC (3), Glass Animals (2), Natasha Bedingfield (2), Artemas (2), Lord Huron (2), HUGEL (2), Riton (2), David Kushner (2), The Goo Goo Dolls (2), Axwell /\ Ingrosso (2), RAYE (2), The Cratez (2), Myles Smith (2), Jaymes Young (2), Mabel (2), Rudimental (2), Purple Disco Machine (2), Liam Payne (2), Armin van Buuren (2), Kungs (2), Zerb (2), Mark Ronson (2), Carly Rae Jepsen (2), Rag'n'Bone Man (2), Saja Boys (2), Ali Gatie (2), John Legend (2), Alvaro Soler (2), Dermot Kennedy (2), cassö (1), Dynoro (1), Djo (1), Dimitri Vegas & Like Mike (1), Luca-Dante Spadafora (1), DJ Robin (1), Ion Miles (1), Topic (1), CYRIL (1), Gigi Perez (1), ART (1), Adam Port (1), Mark Ambor (1), Jawsh 685 (1), James Hype (1), Ravyn Lenae (1), Imanbek (1), Disco Lines (1), Kenya Grace (1), Niklas Dee (1), Liaze (1), Provinz (1), Pentatonix (1), Dennis Lloyd (1), WizTheMc (1), Loud Luxury (1), ACRAZE (1), WALK THE MOON (1), Gustav (1), Shaboozey (1), southstar (1), twocolors (1), ATB (1), GAYLE (1), Dasha (1), Roy Bianco & Die Abbrunzati Boys (1), Lola Young (1), Trevor Daniel (1), Endzone (1), LUM!X (1), HVME (1), Temper City (1), Tinlicker (1), Martin Jensen (1), Íñigo Quintero (1), Leony (1), Elley Duhé (1), Julian Sommer (1), Rosa Linn (1), Mark Forster (1), R3HAB (1), Mike Perry (1), Burak Yeter (1), Jerome (1), Gestört aber GeiL (1), Rema (1), Lune (1), Surf Mesa (1), Gabry Ponte (1), CJ (1), Luude (1), Cheriimoya (1), Duncan Laurence (1), Master KG (1), Vegedream (1), a-ha (1), Zoe Wees (1), ¥$ (1), Martin Solveig (1), CKay (1), AnnenMayKantereit (1), Kylie Minogue (1), Wham! (1)
 
 ## Beliebte Songs, die ausgefiltert wurden
 Titel: Wham! - Last Christmas
@@ -45,15 +45,116 @@ Titel: Luis Fonsi - Despacito - Remix
 Titel: Daryl Hall & John Oates - Jingle Bell Rock - Daryl's Version
 Titel: Michael Bublé - Holly Jolly Christmas
 Titel: El Profesor - Bella ciao - HUGEL Remix
-Titel: Mike Posner - I Took A Pill In Ibiza - Seeb Remix
 Künstler: The Ronettes - Sleigh Ride
+Titel: Mike Posner - I Took A Pill In Ibiza - Seeb Remix
 Titel: Nirvana - Smells Like Teen Spirit - Remastered
 Titel: Coldplay - Christmas Lights
 Titel: Starley - Call On Me - Ryan Riback Extended Remix
 Künstler: Dean Martin - Rudolph The Red-Nosed Reindeer
 Titel: Amaru - Blonde Chaya - Sped Up
 Künstler: Münchener Freiheit - Ohne Dich (schlaf' ich heut Nacht nicht ein)
+Titel: Oasis - Wonderwall - Remastered
+Titel: ZAYN - I Don’t Wanna Live Forever (Fifty Shades Darker)
+Titel: Maggie Lindemann - Pretty Girl - Cheat Codes X CADE Remix
+Titel: Gwen Stefani - You Make It Feel Like Christmas
+Titel: Kelly Clarkson - Santa, Can’t You Hear Me
+Titel: Elton John - Step Into Christmas
+Titel: P!nk - Cover Me In Sunshine
+Titel: Disturbed - The Sound of Silence - CYRIL Remix
+Titel: Imany - Don't Be So Shy - Filatov & Karas Remix
+Titel: Sia - Santa's Coming for Us
+Titel: OMI - Cheerleader (Felix Jaehn Remix)
+Titel: Sam Smith - Have Yourself A Merry Little Christmas
+Titel: Matt Simons - Catch & Release - Deepend Remix
+Titel: Tame Impala - Dracula - JENNIE Remix
+Titel: Elley Duhé - MONEY ON THE DASH - SPED UP
+Titel: Eagles - Please Come Home for Christmas - Eagles 2013 Remaster
+Titel: Bruce Springsteen - Santa Claus Is Comin' to Town - Live at C.W. Post College, Greenvale, NY - December 1975
+Titel: Queen - Bohemian Rhapsody - Remastered 2011
+Titel: Michael Jackson - Dirty Diana - 2012 Remaster
+Titel: A$AP Rocky - I Smoked Away My Brain (I'm God x Demons Mashup)
+Titel: Michael Bublé - Santa Claus Is Coming to Town
+Titel: Chuck Berry - Run Rudolph Run - Single Version
+Titel: Michael Jackson - Smooth Criminal - 2012 Remaster
+Titel: Mariah Carey - Christmas (Baby Please Come Home)
+Titel: Bruno Mars - Finesse - Remix; feat. Cardi B
+Titel: Tion Wayne - Body (Remix)
+Titel: Michael Jackson - Don't Stop 'Til You Get Enough - Single Version
+Titel: Fleetwood Mac - Dreams - 2004 Remaster
+Titel: Queen - Don't Stop Me Now - Remastered 2011
+Titel: Taylor Swift - Is It Over Now? (Taylor's Version) (From The Vault)
+Titel: Imagine Dragons - Shots - Broiler Remix
+Titel: Lil Uzi Vert - Watch This - ARIZONATEARS Pluggnb Remix
+Titel: Tove Lo - Stay High - Habits Remix
+Titel: Doja Cat - Vegas (From the Original Motion Picture Soundtrack ELVIS)
+Titel: Michael Jackson - Bad - 2012 Remaster
+Titel: Megan Thee Stallion - Savage Remix
+Titel: Red Hot Chili Peppers - Can't Stop - 2014 Remaster
+Titel: G-Eazy - Lady Killers II - Christoph Andersson Remix
+Titel: Ariana Grande - Last Christmas
+Titel: Justin Bieber - Confident - Single Version
+Titel: Taylor Swift - All Too Well (10 Minute Version) (Taylor's Version) (From The Vault)
+Titel: Taylor Swift - Wildest Dreams (Taylor's Version)
+Titel: The Weeknd - Often - Kygo Remix
+Titel: Taylor Swift - Now That We Don't Talk (Taylor's Version) (From The Vault)
+Titel: Young Thug - Hot (Remix)
+Titel: Taylor Swift - "Slut!" (Taylor's Version) (From The Vault)
+Titel: Taylor Swift - I Can See You (Taylor’s Version) (From The Vault)
+Titel: Queen - Another One Bites The Dust - Remastered 2011
+Titel: Metallica - Enter Sandman - Remastered 2021
+Titel: Fleetwood Mac - Everywhere - 2017 Remaster
+Titel: Sam Smith - Latch - Acoustic
+Titel: Billie Eilish - hotline (edit)
+Titel: Taylor Swift - Love Story (Taylor’s Version)
+Titel: Taylor Swift - Out Of The Woods (Taylor's Version)
+Titel: Enrique Iglesias - Bailando - Spanish Version
+Titel: Taylor Swift - Bad Blood (Taylor's Version)
+Titel: Taylor Swift - New Romantics (Taylor's Version)
+Titel: Taylor Swift - This Love (Taylor’s Version)
+Titel: Metallica - Nothing Else Matters - Remastered 2021
+Titel: Nirvana - Something In The Way - Remastered
+Titel: The Weeknd - Stargirl Interlude
+Titel: Taylor Swift - Mr. Perfectly Fine (Taylor’s Version) (From The Vault)
+Titel: 2Pac - California Love - Original Version
+Titel: Stormzy - Vossi Bop (Remix)
+Titel: Ariana Grande - intro (end of the world)
+Titel: Oasis - Don't Look Back in Anger - Remastered
+Titel: Queen - Under Pressure - Remastered
+Titel: Taylor Swift - You Belong With Me (Taylor’s Version)
+Titel: Red Hot Chili Peppers - Californication - 2014 Remaster
+Titel: Red Hot Chili Peppers - Otherside - 2014 Remaster
+Titel: Taylor Swift - Back To December (Taylor's Version)
+Titel: Avicii - I Could Be The One (Avicii Vs. Nicky Romero) - Nicktim / Radio Edit
+Titel: Taylor Swift - Red (Taylor's Version)
+Titel: Taylor Swift - I Knew You Were Trouble (Taylor's Version)
+Titel: Hozier - Cherry Wine - Live
 Titel: T.I. - Live Your Life
+Titel: Drake - Cameras / Good Ones Go Interlude - Medley
+Titel: Travis Scott - sdp interlude
+Titel: Pitbull - Como Yo Le Doy - Spanglish Version
+Titel: Doechii - What It Is (Solo Version)
+Titel: Playboi Carti - Long Time - Intro
+Titel: 50 Cent - Best Friend - Remix
+Titel: Wale - Bad (feat. Rihanna) - Remix
+Titel: Nirvana - The Man Who Sold The World - Live
+Titel: Journey - Separate Ways (Worlds Apart) [2023 Remaster]
+Titel: Journey - Faithfully (2023 Remaster)
+Titel: Journey - Open Arms (2022 Remaster)
+Titel: Queen - Love Of My Life - Remastered 2011
+Titel: Queen - You're My Best Friend - Remastered 2011
+Titel: Queen - Good Old-Fashioned Lover Boy - Remastered 2011
+Titel: Queen - Fat Bottomed Girls - 2011 Remaster
+Titel: Red Hot Chili Peppers - Give It Away - 2014 Remaster
+Titel: Eagles - One of These Nights - 2013 Remaster
+Titel: Eagles - Life in the Fast Lane - 2013 Remaster
+Titel: Fleetwood Mac - Silver Springs - 2004 Remaster
+Titel: Fleetwood Mac - Never Going Back Again - 2004 Remaster
+Titel: Bruce Springsteen - Streets of Philadelphia - Single Edit
+Titel: Oasis - Champagne Supernova - Remastered
+Titel: Oasis - Live Forever
+Titel: Oasis - Stand By Me - Remastered
+Titel: Kate Bush - Army Dreamers - 2018 Remaster
+Titel: Depeche Mode - Personal Jesus - Single Version
 
 ## Ohne iTunes-Hörprobe gefunden (nicht aufgenommen), Auszug
 Apache 207 - Roller
@@ -208,133 +309,144 @@ Amo - Amo aller Amos
 Noizy - Toto
 
 ## Ablauf
-3.5 min: deutschrap 50 Songs gefunden
-6.4 min: deutschrap 100 Songs gefunden
-8.8 min: deutschrap 150 Songs gefunden
-11.9 min: deutschrap 200 Songs gefunden
-14.4 min: deutschrap 250 Songs gefunden
-16.8 min: deutschrap 300 Songs gefunden
-19.2 min: deutschrap 350 Songs gefunden
-23.1 min: deutschrap 400 Songs gefunden
-28.0 min: usrap 50 Songs gefunden
-29.7 min: usrap 100 Songs gefunden
-31.4 min: usrap 150 Songs gefunden
-32.8 min: usrap 200 Songs gefunden
-33.9 min: usrap 250 Songs gefunden
-35.1 min: usrap 300 Songs gefunden
-35.9 min: usrap 350 Songs gefunden
-37.1 min: usrap 400 Songs gefunden
-38.5 min: usrap 450 Songs gefunden
-40.0 min: usrap 500 Songs gefunden
-41.4 min: usrap 550 Songs gefunden
-42.7 min: usrap 600 Songs gefunden
-44.3 min: usrap 650 Songs gefunden
-45.9 min: usrap 700 Songs gefunden
-47.6 min: usrap 750 Songs gefunden
-50.1 min: rock 50 Songs gefunden
-51.1 min: rock 100 Songs gefunden
-52.3 min: rock 150 Songs gefunden
-52.8 min: rock 200 Songs gefunden
-53.3 min: rock 250 Songs gefunden
-53.7 min: rock 300 Songs gefunden
-56.7 min: pop 50 Songs gefunden
-59.5 min: pop 100 Songs gefunden
-61.6 min: pop 150 Songs gefunden
-63.4 min: pop 200 Songs gefunden
-65.4 min: pop 250 Songs gefunden
-66.8 min: pop 300 Songs gefunden
-68.6 min: pop 350 Songs gefunden
-70.6 min: pop 400 Songs gefunden
-72.3 min: pop 450 Songs gefunden
-74.0 min: pop 500 Songs gefunden
-75.4 min: pop 550 Songs gefunden
-77.1 min: pop 600 Songs gefunden
-79.2 min: pop 650 Songs gefunden
-81.3 min: pop 700 Songs gefunden
+12.2 min: deutschrap 50 Songs gefunden
+15.1 min: deutschrap 100 Songs gefunden
+17.1 min: deutschrap 150 Songs gefunden
+20.1 min: deutschrap 200 Songs gefunden
+22.1 min: deutschrap 250 Songs gefunden
+24.2 min: deutschrap 300 Songs gefunden
+26.1 min: deutschrap 350 Songs gefunden
+27.6 min: deutschrap 400 Songs gefunden
+29.8 min: deutschrap 450 Songs gefunden
+32.0 min: deutschrap 500 Songs gefunden
+34.9 min: usrap 50 Songs gefunden
+36.9 min: usrap 100 Songs gefunden
+38.6 min: usrap 150 Songs gefunden
+40.1 min: usrap 200 Songs gefunden
+41.4 min: usrap 250 Songs gefunden
+42.7 min: usrap 300 Songs gefunden
+43.9 min: usrap 350 Songs gefunden
+44.8 min: usrap 400 Songs gefunden
+45.6 min: usrap 450 Songs gefunden
+47.0 min: usrap 500 Songs gefunden
+48.4 min: usrap 550 Songs gefunden
+49.6 min: usrap 600 Songs gefunden
+51.0 min: usrap 650 Songs gefunden
+52.2 min: usrap 700 Songs gefunden
+53.8 min: usrap 750 Songs gefunden
+55.5 min: usrap 800 Songs gefunden
+56.8 min: usrap 850 Songs gefunden
+58.1 min: usrap 900 Songs gefunden
+59.3 min: usrap 950 Songs gefunden
+60.3 min: rock 50 Songs gefunden
+60.9 min: rock 100 Songs gefunden
+61.3 min: rock 150 Songs gefunden
+61.7 min: rock 200 Songs gefunden
+61.9 min: rock 250 Songs gefunden
+62.0 min: rock 300 Songs gefunden
+62.4 min: rock 350 Songs gefunden
+62.7 min: rock 400 Songs gefunden
+63.6 min: pop 50 Songs gefunden
+64.6 min: pop 100 Songs gefunden
+65.3 min: pop 150 Songs gefunden
+65.7 min: pop 200 Songs gefunden
+66.6 min: pop 250 Songs gefunden
+67.1 min: pop 300 Songs gefunden
+67.7 min: pop 350 Songs gefunden
+68.5 min: pop 400 Songs gefunden
+68.9 min: pop 450 Songs gefunden
+69.4 min: pop 500 Songs gefunden
+69.9 min: pop 550 Songs gefunden
+70.5 min: pop 600 Songs gefunden
+70.8 min: pop 650 Songs gefunden
+71.4 min: pop 700 Songs gefunden
+72.2 min: pop 750 Songs gefunden
+72.9 min: pop 800 Songs gefunden
+73.2 min: pop 850 Songs gefunden
 
 ## hiphop: erste 40
+Eminem - Without Me (400 Mio, 2002)
+Eminem - Lose Yourself (373 Mio, 2002)
+Coolio - Gangsta's Paradise (329 Mio, 1995)
+Eminem - Mockingbird (321 Mio, 2004)
+Eminem - 'Till I Collapse (feat. Nate Dogg) (317 Mio, 2002)
+Eminem - The Real Slim Shady (315 Mio, 2000)
+50 Cent - In da Club (276 Mio, 2003)
+Kanye West - Heartless (263 Mio, 2008)
+OutKast - Hey Ya! (246 Mio, 2003)
+Dr. Dre - Still D.R.E. (feat. Snoop Dogg) (243 Mio, 1999)
 Kanye West - Flashing Lights (241 Mio, 2007)
+Kanye West - Stronger (234 Mio, 2007)
+Akon featuring Eminem - Smack That (feat. Eminem) (223 Mio, 2006)
+Flo Rida - Low (feat. T-Pain) (215 Mio, 2007)
 The Notorious B.I.G. - Hypnotize (214 Mio, 1997)
 Ice Cube - It Was a Good Day (200 Mio, 1992)
 The Notorious B.I.G. - Big Poppa (199 Mio, 2001)
+Kanye West - Gold Digger (feat. Jamie Foxx) (192 Mio, 2005)
+Eminem - Stan (feat. Dido) (191 Mio, 2000)
+Eminem - Superman (feat. Dina Rae) (179 Mio, 2002)
+Dr. Dre - The Next Episode (feat. Snoop Dogg) (172 Mio, 1999)
+50 Cent - Candy Shop (feat. Olivia) (170 Mio, 2005)
+Linkin Park & Jay-Z - Numb / Encore (Bonus Beat) (168 Mio, 2004)
 Kelly Rowland featuring Nelly - Dilemma (feat. Nelly) (160 Mio, 2002)
-Eminem - Mockingbird (155 Mio, 2004)
 Kanye West - I Wonder (153 Mio, 2007)
 Sean Kingston - Beautiful Girls (150 Mio, 2007)
+Flo Rida - Right Round (feat. Ke$ha) (148 Mio, 2009)
 50 Cent - P.I.M.P. (146 Mio, 2003)
 Kanye West - All Falls Down (feat. Syleena Johnson) (145 Mio, 2004)
+Kanye West - Homecoming (feat. Chris Martin) (144 Mio, 2007)
 Akon - Lonely (144 Mio, 2004)
 50 Cent - 21 Questions (feat. Nate Dogg) (140 Mio, 2003)
 Kanye West - Can't Tell Me Nothing (138 Mio, 2007)
+Dr. Dre - Forgot About Dre (feat. Eminem) (136 Mio, 1999)
 2Pac - Hit 'Em Up (136 Mio, 1998)
 Soulja Boy Tell 'Em - Kiss Me Thru the Phone (feat. Sammie) (133 Mio, 2008)
-Coolio - Gangsta's Paradise (131 Mio, 1995)
 Fugees - Killing Me Softly with His Song (129 Mio, 1996)
+Pitbull - Hotel Room Service (129 Mio, 2009)
 50 Cent - Just A Lil Bit (126 Mio, 2005)
-2Pac - Ambitionz Az A Ridah (123 Mio, 1996)
-Eminem - Without Me (121 Mio, 2002)
-Ice Cube - You Know How We Do It (115 Mio, 1993)
-2Pac - All Eyez On Me (feat. Big Syke) (114 Mio, 1996)
-Drake - Best I Ever Had (113 Mio, 2009)
-Eminem - Lose Yourself (110 Mio, 2002)
-Nelly featuring City Spud - Ride Wit Me (feat. City Spud) (108 Mio, 2000)
-Akon - Right Now (Na Na Na) (108 Mio, 2008)
-Snoop Dogg - Drop It Like It's Hot (feat. Pharrell Williams) (105 Mio, 2004)
-Lil Wayne - Lollipop (feat. Static Major) (104 Mio, 2008)
-Lil Wayne - A Milli (101 Mio, 2008)
-Drake, Kanye West, Lil Wayne & Eminem - Forever (with Drake, Kanye West & Lil Wayne) (100 Mio, 2009)
-Soulja Boy Tell 'Em - Crank That (Soulja Boy) [Clean] (99 Mio, 2007)
-House of Pain - Jump Around (98 Mio, 1992)
-Akon featuring Snoop Dogg - I Wanna Love You (feat. Snoop Dogg) (97 Mio, 2006)
-Nelly - Hot In Herre (97 Mio, 2002)
-Eminem - My Name Is (96 Mio, 1999)
-T.I. - Whatever You Like (92 Mio, 2008)
-Eminem - Shake That (91 Mio, 2005)
-Eminem - Sing For the Moment (91 Mio, 2002)
-Eve - Let Me Blow Ya Mind (feat. Gwen Stefani & Stevie J.) (88 Mio, 2001)
-Eminem - The Real Slim Shady (49 Mio, 2000)
+Flo Rida - Club Can't Handle Me (feat. David Guetta) (123 Mio, 2009)
 
 ## rap: erste 40
+Drake - One Dance (feat. Wizkid & Kyla) (554 Mio, 2016)
+Post Malone & Swae Lee - Sunflower (Spider-Man: Into the Spider-Verse) (552 Mio, 2018)
+The Kid LAROI & Justin Bieber - STAY (500 Mio, 2021)
 Macklemore & Ryan Lewis - Can't Hold Us (feat. Ray Dalton) (435 Mio, 2011)
-Nicki Minaj - Starships (207 Mio, 2012)
-Lil Wayne - Love Me (feat. Drake & Future) (197 Mio, 2013)
-Eminem - Not Afraid (167 Mio, 2010)
-Bryson Tiller - Exchange (166 Mio, 2015)
-Drake - Headlines (161 Mio, 2011)
-Kanye West & Pusha T - Runaway (feat. Pusha T) (159 Mio, 2010)
-Childish Gambino - Les (157 Mio, 2011)
-Nicki Minaj - Super Bass (148 Mio, 2010)
-Pitbull - Feel This Moment (feat. Christina Aguilera) (145 Mio, 2012)
-Waka Flocka Flame - No Hands (feat. Roscoe Dash and Wale) (144 Mio, 2010)
-Flo Rida - Whistle (140 Mio, 2012)
-Chief Keef - Love Sosa (135 Mio, 2012)
-Kanye West - All of the Lights (Interlude) (126 Mio, 2010)
-J. Cole - Power Trip (feat. Miguel) (126 Mio, 2013)
-The Kid LAROI & Justin Bieber - STAY (124 Mio, 2021)
-Rae Sremmurd - This Could Be Us (120 Mio, 2015)
-Lil Baby - Pure Cocaine (118 Mio, 2018)
-Travis Scott - 90210 (feat. Kacy Hill) (117 Mio, 2015)
-Childish Gambino - Me and Your Mama (110 Mio, 2016)
-Bryson Tiller - Right My Wrongs (109 Mio, 2015)
-Drake - One Dance (feat. Wizkid & Kyla) (106 Mio, 2016)
-Young Thug & Travis Scott - pick up the phone (105 Mio, 2016)
-Rae Sremmurd - Swang (105 Mio, 2016)
-Drake - Marvins Room (105 Mio, 2011)
-Tyler & Meghna - She (103 Mio, 2011)
-Juice WRLD - Wasted (feat. Lil Uzi Vert) (100 Mio, 2018)
-Post Malone - rockstar (feat. 21 Savage) (99 Mio, 2017)
-Nelly - Just a Dream (99 Mio, 2010)
-DaBaby - ROCKSTAR (feat. Roddy Ricch) (99 Mio, 2020)
-Juice WRLD - Lucid Dreams (98 Mio, 2017)
-Kanye West & Rick Ross - Devil In a New Dress (feat. Rick Ross) (94 Mio, 2010)
-Rae Sremmurd - Come Get Her (94 Mio, 2015)
-Lil Wayne - Mirror (feat. Bruno Mars) (93 Mio, 2011)
-Lil Tecca - 500lbs (93 Mio, 2023)
-G-Eazy - Tumblr Girls (feat. Christoph Andersson) (93 Mio, 2014)
-Brother Dave - Location (90 Mio, 2025)
-NF - Lie (90 Mio, 2017)
-Lil Tecca - Love Me (89 Mio, 2019)
-Pitbull, AFROJACK & Ne-Yo - Give Me Everything (feat. Nayer) (79 Mio, 2011)
+Post Malone - rockstar (feat. 21 Savage) (420 Mio, 2017)
+Post Malone - Circles (404 Mio, 2019)
+Travis Scott - goosebumps (396 Mio, 2016)
+Kendrick Lamar, SZA - All The Stars (395 Mio, 2018)
+Drake - God's Plan (392 Mio, 2018)
+Juice WRLD - Lucid Dreams (381 Mio, 2017)
+J. Cole - No Role Modelz (376 Mio, 2014)
+Kendrick Lamar - HUMBLE. (365 Mio, 2017)
+Wiz Khalifa - See You Again (feat. Charlie Puth) (311 Mio, 2015)
+Drake - Passionfruit (297 Mio, 2017)
+Eminem - Love The Way You Lie (feat. Rihanna) (296 Mio, 2010)
+Post Malone - Congratulations (feat. Quavo) (292 Mio, 2016)
+Lil Nas X & Jack Harlow - INDUSTRY BABY (288 Mio, 2021)
+Pitbull, AFROJACK & Ne-Yo - Give Me Everything (feat. Nayer) (288 Mio, 2011)
+Post Malone - Better Now (282 Mio, 2018)
+Pitbull - Timber (feat. Kesha) (280 Mio, 2013)
+Juice WRLD - All Girls Are The Same (269 Mio, 2017)
+Lil Nas X - MONTERO (Call Me By Your Name) (268 Mio, 2021)
+Childish Gambino - Redbone (256 Mio, 2017)
+Powfu & beabadoobee - death bed (coffee for your head) [feat. beabadoobee] (255 Mio, 2020)
+Kendrick Lamar - Not Like Us (253 Mio, 2024)
+Lil Tecca - Ransom (249 Mio, 2019)
+Bryson Tiller - Don't (243 Mio, 2015)
+Travis Scott - BUTTERFLY EFFECT (241 Mio, 2017)
+Kendrick Lamar - LOVE. (FEAT. ZACARI.) (240 Mio, 2017)
+Post Malone - Wow. (238 Mio, 2018)
+Eminem - Godzilla (feat. Juice WRLD) (237 Mio, 2020)
+Snoop Dogg & Wiz Khalifa - Young, Wild & Free (feat. Bruno Mars) (235 Mio, 2011)
+Kanye West & JAŸ-Z - Ni**as in Paris (235 Mio, 2011)
+Metro Boomin, The Weeknd & 21 Savage - Creepin' (225 Mio, 2022)
+Post Malone - I Fall Apart (224 Mio, 2016)
+DaBaby - ROCKSTAR (feat. Roddy Ricch) (221 Mio, 2020)
+Drake - Hotline Bling (219 Mio, 2015)
+Fetty Wap - Trap Queen (218 Mio, 2014)
+NF - Let You Down (213 Mio, 2017)
+Post Malone - Psycho (feat. Ty Dolla $ign) (211 Mio, 2018)
 
 ## deutschrap: erste 40
 Apache 207 & Udo Lindenberg - Komet (225 Mio, 2023)
@@ -362,10 +474,12 @@ reezy - SABÍA QUE NO (80 Mio, 2025)
 Shirin David - Bauch Beine Po (80 Mio, 2024)
 Apache 207 - Fame (78 Mio, 2020)
 Apache 207 - Breaking your heart (77 Mio, 2023)
+Ramz - Barking (77 Mio, 2017)
 RIN - Dior 2001 (76 Mio, 2018)
 CRO - Einmal um die Welt (73 Mio, 2011)
 Jazeek - Superstars (73 Mio, 2023)
 Zartmann, Drumla & Dauner - eehhhyyy (70 Mio, 2024)
+BL3SS & CamrinWatsin - Kisses (feat. bbyclose) (70 Mio, 2024)
 Alligatoah - Willst du (70 Mio, 2013)
 KITSCHKRIEG & Jamule - Unterwegs (70 Mio, 2020)
 01099, Paul & Ski Aggu - Anders (68 Mio, 2023)
@@ -373,91 +487,89 @@ Capital Bra - Melodien (feat. Juju) (64 Mio, 2018)
 Ski Aggu & SIRA - mietfrei (64 Mio, 2023)
 GReeeN - Panama (63 Mio, 2023)
 Capital Bra - Cherry Lady (62 Mio, 2019)
-Apache 207 - Kein Problem (60 Mio, 2019)
-RIN & Bausa - Keine Liebe (60 Mio, 2019)
-KC Rebell - DNA (feat. Summer Cem & Capital Bra) (57 Mio, 2019)
-Joker Bra & VIZE - Baby (56 Mio, 2020)
+Öwnboss & SEVEK - Move Your Body (61 Mio, 2021)
+Jaxomy, Agatino Romero & Raffaella Carrà - Pedro (60 Mio, 2024)
 
 ## rock: erste 40
+Arctic Monkeys - I Wanna Be Yours (501 Mio, 2013)
+The Police - Every Breath You Take (473 Mio, 1983)
+The Killers - Mr. Brightside (440 Mio, 2003)
+LINKIN PARK - In the End (421 Mio, 2000)
+Arctic Monkeys - Do I Wanna Know? (393 Mio, 2013)
+twenty one pilots - Stressed Out (392 Mio, 2015)
+Arctic Monkeys - 505 (382 Mio, 2007)
+LINKIN PARK - Numb (364 Mio, 2003)
 Guns N' Roses - Sweet Child O' Mine (360 Mio, 1987)
+Toto - Africa (344 Mio, 1982)
 Arctic Monkeys - Why'd You Only Call Me When You're High? (304 Mio, 2013)
+AC/DC - Highway to Hell (302 Mio, 1979)
+Bon Jovi - Livin' On a Prayer (297 Mio, 1986)
+AC/DC - Thunderstruck (297 Mio, 1990)
+twenty one pilots - Ride (295 Mio, 2015)
 Eagles - Hotel California (291 Mio, 1976)
+Måneskin - Beggin' (289 Mio, 2017)
+twenty one pilots - Heathens (287 Mio, 2016)
+Kings of Leon - Sex on Fire (286 Mio, 2008)
 AC/DC - Back In Black (281 Mio, 1980)
+Evanescence - Bring Me to Life (279 Mio, 2003)
 Nirvana - Come As You Are (272 Mio, 1991)
+System Of A Down - Chop Suey! (265 Mio, 2001)
 Red Hot Chili Peppers - Under the Bridge (256 Mio, 1991)
-LINKIN PARK - In the End (248 Mio, 2000)
+Panic! At the Disco - High Hopes (248 Mio, 2018)
 Dire Straits - Sultans Of Swing (238 Mio, 1978)
 Fleetwood Mac - The Chain (237 Mio, 1977)
+Survivor - Eye of the Tiger (236 Mio, 1981)
+Nickelback - How You Remind Me (234 Mio, 2001)
 Foo Fighters - Everlong (232 Mio, 1997)
+Kate Bush - Running Up That Hill (A Deal With God) (224 Mio, 1985)
 The Rolling Stones - Paint It Black (219 Mio, 1964)
 Guns N' Roses - Welcome To The Jungle (219 Mio, 1987)
+AC/DC - You Shook Me All Night Long (219 Mio, 1980)
+Elton John - I'm Still Standing (216 Mio, 1983)
 Lynyrd Skynyrd - Sweet Home Alabama (215 Mio, 1974)
-Red Hot Chili Peppers - Scar Tissue (208 Mio, 1999)
+Red Hot Chili Peppers - Scar Tissue (209 Mio, 1999)
+The Outfield - Your Love (206 Mio, 1985)
 Bon Jovi - You Give Love a Bad Name (205 Mio, 1986)
-Queen - We Will Rock You (204 Mio, 1977)
-blink-182 - All the Small Things (202 Mio, 1999)
-Elton John - Rocket Man (I Think It's Going to Be a Long, Long Time) (196 Mio, 1972)
-Foreigner - I Want to Know What Love Is (189 Mio, 1984)
-Guns N' Roses - Paradise City (187 Mio, 1987)
-Billy Joel - Uptown Girl (185 Mio, 1983)
-Radiohead - No Surprises (183 Mio, 1997)
-Fleetwood Mac - Go Your Own Way (181 Mio, 1976)
-Guns N' Roses - November Rain (179 Mio, 1991)
-Arctic Monkeys - R U Mine? (178 Mio, 2012)
-Led Zeppelin - Stairway to Heaven (171 Mio, 1971)
-Three Days Grace - I Hate Everything About You (170 Mio, 2003)
-My Chemical Romance - Teenagers (170 Mio, 2006)
-Bon Jovi - It's My Life (167 Mio, 2000)
-The Killers - Somebody Told Me (162 Mio, 2004)
-Limp Bizkit - Break Stuff (158 Mio, 1999)
-Queen - Crazy Little Thing Called Love (156 Mio, 1979)
-Slipknot - Duality (156 Mio, 2004)
-Fleetwood Mac - Landslide (153 Mio, 1975)
-The Killers - Mr. Brightside (153 Mio, 2003)
-Arctic Monkeys - Fluorescent Adolescent (152 Mio, 2007)
-Elton John - Your Song (152 Mio, 1970)
-Boston - More Than a Feeling (151 Mio, 1976)
-Three Days Grace - Animal I Have Become (147 Mio, 2006)
-Nirvana - Heart-Shaped Box (147 Mio, 1993)
+System Of A Down - Toxicity (205 Mio, 2001)
 
 ## pop: erste 40
-Tom Odell - Another Love (252 Mio, 2013)
-The Weeknd - Blinding Lights (227 Mio, 2019)
-The Neighbourhood - Sweater Weather (210 Mio, 2012)
-Tones And I - Dance Monkey (186 Mio, 2019)
-Glass Animals - Heat Waves (167 Mio, 2020)
-Benson Boone - Beautiful Things (157 Mio, 2024)
-Nina Chuba - Wildberry Lillet (156 Mio, 2022)
-Vance Joy - Riptide (149 Mio, 2013)
-Natasha Bedingfield - Unwritten (149 Mio, 2004)
-David Guetta & Bebe Rexha - I'm Good (Blue) (149 Mio, 2022)
-Alex Warren - Ordinary (145 Mio, 2024)
-Lost Frequencies - Where Are You Now (feat. Chesqua) (141 Mio, 2015)
-cassö & RAYE - Prada (feat. D-Block Europe) (137 Mio, 2023)
-Don Omar - Danza Kuduro (feat. Lucenzo) (129 Mio, 2010)
-Lewis Capaldi - Someone You Loved (128 Mio, 2018)
-Ed Sheeran - Shape of You (128 Mio, 2017)
-Dynoro & Gigi D'Agostino - In My Mind (127 Mio, 2017)
-Miley Cyrus - Flowers (125 Mio, 2023)
-Djo - End of Beginning (125 Mio, 2024)
-Zara Larsson - Lush Life (125 Mio, 2017)
-ROSÉ & Bruno Mars - APT. (123 Mio, 2024)
-Harry Styles - As It Was (122 Mio, 2022)
-Billie Eilish - BIRDS OF A FEATHER (120 Mio, 2024)
-Kelly Clarkson - Underneath the Tree (117 Mio, 2013)
-Artemas - i like the way you kiss me (116 Mio, 2024)
-Dimitri Vegas & Like Mike, Tiësto & Dido - Thank You (Not So Bad) (115 Mio, 2023)
-Luca-Dante Spadafora, Niklas Dee, Octavian, Peter Plate & Ulf Leo Sommer - Mädchen auf dem Pferd (115 Mio, 2023)
-Lord Huron - The Night We Met (113 Mio, 2015)
-DJ Robin & Schürze - Layla (111 Mio, 2022)
-Lady Gaga & Bruno Mars - Die With A Smile (110 Mio, 2024)
-Tate McRae - greedy (109 Mio, 2023)
-Timbaland - The Way I Are (feat. Keri Hilson & D.O.E.) (108 Mio, 2007)
-HUNTR/X, EJAE, AUDREY NUNA, REI AMI & KPop Demon Hunters Cast - Golden (105 Mio, 2025)
-sia - Snowman (103 Mio, 2024)
-Taylor Swift - The Fate of Ophelia (103 Mio, 2025)
-Topic & A7S - Breaking Me (102 Mio, 2020)
-Joel Corry - Head & Heart (feat. MNEK) (102 Mio, 2020)
-HUGEL, Topic & Arash - I Adore You (feat. Daecolm) (100 Mio, 2024)
-sombr - back to friends (99 Mio, 2024)
-CYRIL - Stumblin' In (99 Mio, 2023)
+The Weeknd - Blinding Lights (687 Mio, 2019)
+Ed Sheeran - Shape of You (628 Mio, 2017)
+The Neighbourhood - Sweater Weather (613 Mio, 2012)
+The Weeknd - Starboy (feat. Daft Punk) (591 Mio, 2016)
+Harry Styles - As It Was (570 Mio, 2022)
+Lewis Capaldi - Someone You Loved (543 Mio, 2018)
+Ed Sheeran - Perfect (507 Mio, 2017)
+Lady Gaga & Bruno Mars - Die With A Smile (506 Mio, 2024)
+Billie Eilish - BIRDS OF A FEATHER (500 Mio, 2024)
+Coldplay - Yellow (496 Mio, 2000)
+Lord Huron - The Night We Met (491 Mio, 2015)
+Vance Joy - Riptide (487 Mio, 2013)
+Imagine Dragons - Believer (485 Mio, 2017)
+Glass Animals - Heat Waves (484 Mio, 2020)
+The Chainsmokers - Closer (feat. Halsey) (480 Mio, 2016)
+Billie Eilish & Khalid - lovely (476 Mio, 2018)
+The Goo Goo Dolls - Iris (473 Mio, 1998)
+The Chainsmokers & Coldplay - Something Just Like This (465 Mio, 2017)
+Tom Odell - Another Love (457 Mio, 2013)
+OneRepublic - Counting Stars (453 Mio, 2013)
+James Arthur - Say You Won't Let Go (452 Mio, 2016)
+Hozier - Take Me To Church (442 Mio, 2013)
+Bruno Mars - Locked Out of Heaven (439 Mio, 2012)
+Coldplay - Viva La Vida (438 Mio, 2008)
+Ed Sheeran - Photograph (438 Mio, 2014)
+Bruno Mars - Just the Way You Are (433 Mio, 2010)
+Tones And I - Dance Monkey (427 Mio, 2019)
+Taylor Swift - Cruel Summer (427 Mio, 2019)
+The Weeknd - Die For You (426 Mio, 2016)
+Bruno Mars - That's What I Like (422 Mio, 2016)
+Shawn Mendes & Camila Cabello - Señorita (420 Mio, 2019)
+Harry Styles - Watermelon Sugar (415 Mio, 2019)
+Justin Bieber - Love Yourself (415 Mio, 2015)
+Michael Jackson - Billie Jean (412 Mio, 1982)
+Bruno Mars - When I Was Your Man (408 Mio, 2012)
+Dua Lipa - Don't Start Now (406 Mio, 2019)
+DJ Snake - Let Me Love You (feat. Justin Bieber) (401 Mio, 2016)
+Shawn Mendes - Treat You Better (399 Mio, 2016)
+Avicii - Wake Me Up (398 Mio, 2013)
+Ed Sheeran - Thinking Out Loud (396 Mio, 2014)
