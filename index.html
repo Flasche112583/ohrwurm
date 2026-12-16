@@ -72,6 +72,8 @@
   .plsec .tabs{margin-bottom:12px}
   .plsec .plist{margin-top:0}
   .plist{display:flex;flex-wrap:wrap;gap:8px}
+  #dropOv{position:fixed;inset:12px;z-index:50;display:flex;align-items:center;justify-content:center;border:3px dashed var(--ink);border-radius:20px;background:rgba(238,242,247,.92);font-size:26px;font-weight:800;pointer-events:none}
+  #dropOv.hidden{display:none}
   .plhow{margin-top:10px;font-size:14px;line-height:1.45}
   .plhow summary{cursor:pointer;font-weight:600;color:var(--ink-soft)}
   .plhow ol{margin:8px 0 0;padding-left:22px}
@@ -302,8 +304,8 @@
         <summary>Anleitung</summary>
         <ol>
           <li>Exportify öffnen und mit Spotify anmelden.</li>
-          <li>Bei einer Playlist auf „Export“ tippen, für alle auf „Export All“.</li>
-          <li>Hier auf „CSV oder ZIP hochladen“ tippen und die Datei(en) wählen.</li>
+          <li>Auf „Export All“ tippen: Das lädt eine ZIP mit allen Playlists.</li>
+          <li>Die ZIP hier auf die Seite ziehen oder „CSV oder ZIP hochladen“ tippen.</li>
         </ol>
       </details>
         <p class="hint hidden" id="plMsg" aria-live="polite"></p>
@@ -312,6 +314,8 @@
     <button class="start" id="startBtn" disabled>Lade Songs…</button>
     <p class="hint hidden" id="bestLine"></p>
   </section>
+
+  <div id="dropOv" class="hidden" aria-hidden="true">Zum Laden loslassen</div>
 
   <section id="game" class="hidden">
     <div class="gamebar"><span id="roundInfo"></span><button class="quit" id="quitBtn">Beenden</button></div>
@@ -1079,6 +1083,20 @@ async function loadFiles(files) {
   if (!lists.length) return plNote("Datei nicht lesbar.");
   lists.forEach((l, i) => addPlaylist(l.id, l.name, l.tracks, i === lists.length - 1));
   if (lists.length > 1) plNote(`${lists.length} Playlists geladen`);
+}
+// Dateien einfach auf die Startseite ziehen (nur auf dem Startbildschirm)
+{
+  let depth = 0;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
+  const ok = e => hasFiles(e) && !$("setup").classList.contains("hidden");
+  addEventListener("dragenter", e => { if (!ok(e)) return; e.preventDefault(); depth++; $("dropOv").classList.remove("hidden"); });
+  addEventListener("dragover", e => { if (ok(e)) e.preventDefault(); });
+  addEventListener("dragleave", e => { if (!ok(e)) return; if (--depth <= 0) { depth = 0; $("dropOv").classList.add("hidden"); } });
+  addEventListener("drop", e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth = 0; $("dropOv").classList.add("hidden");
+    if (!$("setup").classList.contains("hidden")) loadFiles([...e.dataTransfer.files].filter(f => /\.(csv|zip)$/i.test(f.name)));
+  });
 }
 $("plFile").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) loadFiles(fs); };
 
