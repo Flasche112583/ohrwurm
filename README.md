@@ -13,14 +13,13 @@ Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und t
   Die Bekanntheit kommt aus zwei Quellen: Startwert aus echten Streaming-Zahlen (Deezer-Rang, pro Song als letzte Spalte in `songs.json`, 0 = Mega-Hit, 1 = unbekannt)
   und aus den Spielen selbst: Das Spiel zählt anonym, wie schnell ein Song erkannt wurde (`functions/api/stats.js`, Datenbank Cloudflare D1, Tabelle `plays`).
   Je mehr Spiele ein Song hat, desto mehr zählt die Messung. Ist die Datenbank nicht erreichbar, gilt einfach der Startwert.
-- Eigene Spotify-Playlist: Link einer öffentlichen Playlist einfügen, dann erscheint das Genre „Playlist“. `functions/api/playlist.js` liest Titel und Künstler von der Spotify-Einbett-Seite (kein Login, höchstens 100 Songs). Die Hörprobe wird erst beim Spielen bei iTunes gesucht, nicht gefundene Songs werden übersprungen. Schwierigkeit und Rekorde gelten dort nicht. Alternativ eine CSV-Datei hochladen (Knopf „CSV“, z. B. von Exportify, Spalten „Track Name“ und „Artist Name(s)“): keine Grenze bei der Songzahl. Die offizielle Spotify-API geht nicht, sie liefert seit Februar 2026 im Entwicklungsmodus nur eigene Playlists.
+- Eigene Playlists: Auf dem Startbildschirm unter „Eigene Playlists“ eine oder mehrere CSV-Dateien (oder die ZIP von „Export All“) von [Exportify](https://exportify.net) hochladen (Spalten „Track Name“ und „Artist Name(s)“). Jede Datei wird eine Playlist, gleiche Playlists werden nicht doppelt angelegt, „Alle Playlists“ mischt sie ohne doppelte Songs. Die Hörprobe wird erst beim Spielen bei iTunes gesucht, nicht gefundene Songs werden übersprungen. Schwierigkeit und Rekorde gelten dort nicht. Die Spotify-API selbst geht nicht: Seit Februar 2026 liefert sie im Entwicklungsmodus nur eigene Playlists.
 - Suchfeld mit Vorschlägen über den ganzen Katalog
 - Rekorde pro Modus und Schwierigkeit, Statistik (im Browser gespeichert)
 
 ## Dateien
 - `index.html` – das ganze Spiel (HTML, CSS, JavaScript)
 - `songs.json` – die Songliste: `[Apple-ID, Künstler, Titel, Genre, Hörproben-URL, Apple-Music-Link, Startwert Bekanntheit]` (Genre: hiphop, rap, deutschrap, rock, pop). Gebaut von `scripts/build-songs.mjs` (GitHub-Workflow „Songliste bauen“): sortiert nach Spotify-Gesamt-Streams in Deutschland (kworb.net), nur normale Songs (keine Remixe, Weihnachts- oder Kinderlieder)
-- `functions/api/playlist.js` – liest eine öffentliche Spotify-Playlist
 - `functions/api/stats.js` – speichert und liefert die gemessenen Erkennungsraten (D1)
 - `wrangler.toml` – verbindet die Datenbank `ohrwurm-spiel` mit dem Spiel
 
