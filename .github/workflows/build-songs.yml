@@ -2,7 +2,7 @@ name: Songliste bauen
 on:
   workflow_dispatch:
   push:
-    branches: [claude/songs-more]
+    branches: [claude/songs-night]
     paths: [scripts/build-songs.mjs]
 permissions:
   contents: write
