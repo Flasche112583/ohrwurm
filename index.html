@@ -71,12 +71,12 @@
   .plsec h3{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--ink-soft);letter-spacing:.02em}
   .plsec .tabs{margin-bottom:12px}
   .plsec .plist{margin-top:0}
-  .plist{display:flex;gap:8px}
-  .plist input{flex:1;min-width:0;padding:8px 14px;border:1.5px solid var(--line);background:var(--sheet);font-size:16px;border-radius:12px;min-height:44px}
-  .plist button{min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px}
-  .plist button:disabled{opacity:.55}
+  .plist{display:flex;flex-wrap:wrap;gap:8px}
+  .plhow{margin-top:10px;font-size:14px;line-height:1.45}
+  .plhow summary{cursor:pointer;font-weight:600;color:var(--ink-soft)}
+  .plhow ol{margin:8px 0 0;padding-left:22px}
   .plDel{display:inline-block;width:auto;margin-top:6px;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);font-size:14px;font-weight:600}
-  .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px;cursor:pointer}
+  .filebtn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px;cursor:pointer}
   .hint{font-size:14px;margin:10px 0 0;min-height:21px;line-height:1.4}
   .start{display:block;width:100%;margin-top:26px;min-height:62px;border-radius:14px;background:var(--ink);color:var(--sheet);
     font-size:24px;font-weight:800;font-variation-settings:"wdth" 118;transition:transform .1s}
@@ -294,11 +294,18 @@
     <div class="plsec">
       <h3 id="plHead">Eigene Playlists</h3>
       <div class="tabs" id="plTabs" role="group" aria-labelledby="plHead"></div>
-      <form class="group plist" id="plForm">
-          <input id="plInput" type="url" inputmode="url" placeholder="Spotify-Playlist-Link" aria-label="Link zu einer öffentlichen Spotify-Playlist" autocomplete="off">
-          <button type="submit" id="plBtn">Laden</button>
-          <label class="filebtn">CSV<input type="file" id="plFile" accept=".csv,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
-        </form>
+      <div class="group plist">
+        <label class="filebtn">CSV oder ZIP hochladen<input type="file" id="plFile" accept=".csv,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
+        <a class="filebtn" href="https://exportify.net" target="_blank" rel="noopener">Exportify öffnen</a>
+      </div>
+      <details class="plhow">
+        <summary>Anleitung</summary>
+        <ol>
+          <li>Exportify öffnen und mit Spotify anmelden.</li>
+          <li>Bei einer Playlist auf „Export“ tippen, für alle auf „Export All“.</li>
+          <li>Hier auf „CSV oder ZIP hochladen“ tippen und die Datei(en) wählen.</li>
+        </ol>
+      </details>
         <p class="hint hidden" id="plMsg" aria-live="polite"></p>
         <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
     </div>
@@ -918,7 +925,7 @@ function openStats() {
 }
 
 /* ================= Eigene Spotify-Playlist ================= */
-// Die Songliste (Titel + Künstler) holt unsere Funktion /api/playlist von Spotify. Die Hörprobe suchen wir
+// Die Songliste (Titel + Künstler) kommt aus einer CSV-Datei (Exportify). Die Hörprobe suchen wir
 // erst, wenn der Song dran ist, bei iTunes. Findet iTunes den Song nicht, wird er übersprungen.
 const baseTitle = t => norm(t.split(/ - |\(|\[/)[0]);
 // Apple drosselt die Suche (HTTP 403), wenn viele Anfragen auf einmal kommen. Darum: immer nur eine Suche,
@@ -1004,20 +1011,6 @@ function genreChanged() {
 }
 const plNote = t => { $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); $("plDel").classList.add("hidden"); };
 $("plDel").onclick = removePlaylist;
-async function loadPlaylist(url) {
-  const id = (url.match(/playlist\/([A-Za-z0-9]{22})/) || [])[1];
-  const msg = plNote;
-  if (!id) return msg("Das ist kein Playlist-Link.");
-  $("plBtn").disabled = true; msg("Lade…");
-  try {
-    const r = await fetch("/api/playlist?id=" + id);
-    dbg("Playlist: HTTP " + r.status);
-    const j = await r.json();
-    if (!r.ok || !j.tracks?.length) return msg("Playlist nicht lesbar. Ist sie öffentlich?");
-    addPlaylist(id, j.name, j.tracks); $("plInput").value = "";
-  } catch { msg("Das hat nicht geklappt."); }
-  finally { $("plBtn").disabled = false; }
-}
 // CSV (z. B. von Exportify): Spalten "Track Name" und "Artist Name(s)". Trennzeichen , oder ; werden erkannt.
 function parseCsv(text) {
   text = text.replace(/^\uFEFF/, "");
@@ -1088,7 +1081,6 @@ async function loadFiles(files) {
   if (lists.length > 1) plNote(`${lists.length} Playlists geladen`);
 }
 $("plFile").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) loadFiles(fs); };
-$("plForm").onsubmit = e => { e.preventDefault(); const v = $("plInput").value.trim(); if (v) loadPlaylist(v); };
 
 /* ================= Startbildschirm ================= */
 function renderRecs() {
