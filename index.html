@@ -941,9 +941,21 @@ function syncPlaylists() {
   $("plTabs").classList.toggle("hidden", !PLAYLISTS.length);
 }
 // Neue Playlist speichern (gleicher Name/Link ersetzt die alte) und gleich auswählen
+// Ist das schon dieselbe Playlist? Gleicher Name (ohne Sonderzeichen/Groß-Klein) oder fast dieselben Songs,
+// egal ob per Link oder CSV geladen. Der Link liefert höchstens 100 Songs, dafür zählt auch "alle 100 sind in der anderen drin".
+const trackKey = t => norm(baseTitle(t[0]) + " " + t[1].split(",")[0]);
+function samePlaylist(p, id, name, tracks) {
+  if (p.id === id || norm(p.name) === norm(name)) return true;
+  const a = new Set(p.tracks.map(trackKey)), b = new Set(tracks.map(trackKey));
+  let shared = 0; for (const k of b) if (a.has(k)) shared++;
+  const big = Math.max(a.size, b.size), small = Math.min(a.size, b.size);
+  return shared / big >= 0.9 || (small >= 90 && small <= 100 && shared / small >= 0.9);
+}
 function addPlaylist(id, name, tracks, select = true) {
   name = (name || "Playlist").trim().slice(0, 40);
-  PLAYLISTS = [...PLAYLISTS.filter(p => p.id !== id), { id, name, tracks }];
+  const old = PLAYLISTS.find(p => samePlaylist(p, id, name, tracks));
+  if (old) { id = old.id; name = old.name; if (old.tracks.length > tracks.length) tracks = old.tracks; }   // ersetzen statt doppeln, die längere Liste behalten
+  PLAYLISTS = [...PLAYLISTS.filter(p => p !== old), { id, name, tracks }];
   store.set("playlists", PLAYLISTS);
   if (!select) return;
   opt.genre = "pl:" + id; store.set("opt", opt);
