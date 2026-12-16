@@ -67,6 +67,10 @@
   .tabs button{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);font-weight:600;font-size:15px}
   .tabs button[aria-pressed=true]{background:var(--marker);border-color:var(--ink)}
   .tabs button:disabled{opacity:.35;cursor:not-allowed}
+  .plsec{margin-top:30px;padding-top:16px;border-top:2px dashed var(--line)}
+  .plsec h3{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--ink-soft);letter-spacing:.02em}
+  .plsec .tabs{margin-bottom:12px}
+  .plsec .plist{margin-top:0}
   .plist{display:flex;gap:8px}
   .plist input{flex:1;min-width:0;padding:8px 14px;border:1.5px solid var(--line);background:var(--sheet);font-size:16px;border-radius:12px;min-height:44px}
   .plist button{min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px}
@@ -266,15 +270,19 @@
       </div>
     </div>
     <div class="group"><span class="lbl" id="lblGenre">Genre</span><div class="tabs" id="genres" role="group" aria-labelledby="lblGenre"></div></div>
-    <form class="group plist" id="plForm">
-      <input id="plInput" type="url" inputmode="url" placeholder="Spotify-Playlist-Link" aria-label="Link zu einer öffentlichen Spotify-Playlist" autocomplete="off">
-      <button type="submit" id="plBtn">Laden</button>
-      <label class="filebtn">CSV<input type="file" id="plFile" accept=".csv,text/csv,text/plain" hidden></label>
-    </form>
-    <p class="hint hidden" id="plMsg" aria-live="polite"></p>
-    <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
     <div class="group" id="levelGroup"><span class="lbl" id="lblLevel">Schwierigkeit</span><div class="tabs" id="levels" role="group" aria-labelledby="lblLevel"></div>
       <p class="hint hidden" id="levelHint"></p></div>
+    <div class="plsec">
+      <h3 id="plHead">Eigene Playlists</h3>
+      <div class="tabs" id="plTabs" role="group" aria-labelledby="plHead"></div>
+      <form class="group plist" id="plForm">
+          <input id="plInput" type="url" inputmode="url" placeholder="Spotify-Playlist-Link" aria-label="Link zu einer öffentlichen Spotify-Playlist" autocomplete="off">
+          <button type="submit" id="plBtn">Laden</button>
+          <label class="filebtn">CSV<input type="file" id="plFile" accept=".csv,text/csv,text/plain" hidden></label>
+        </form>
+        <p class="hint hidden" id="plMsg" aria-live="polite"></p>
+        <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
+    </div>
     <button class="start" id="startBtn" disabled>Lade Songs…</button>
     <p class="hint hidden" id="bestLine"></p>
   </section>
@@ -928,17 +936,17 @@ function syncPlaylists() {
   SONGS = SONGS.filter(s => !s.custom);
   for (const k of [...bad]) if (k[0] === "c") { bad.delete(k); cache.delete(k); }
   for (const pl of PLAYLISTS) pl.tracks.forEach(([title, artist], i) => SONGS.push({ path: "c:" + pl.id + ":" + i, artist, title, genre: "pl:" + pl.id, preview: "", link: "", prior: 0.5, fame: 0.5, custom: true, words: norm(title + " " + artist).split(" ") }));
-  GENRES = [...BASE_GENRES, ...PLAYLISTS.map(p => ["pl:" + p.id, p.name])];
-  tabs($("genres"), GENRES, "genre", genreChanged);
+  tabs($("genres"), BASE_GENRES, "genre", genreChanged);
+  tabs($("plTabs"), PLAYLISTS.map(p => ["pl:" + p.id, p.name]), "genre", genreChanged);
+  $("plTabs").classList.toggle("hidden", !PLAYLISTS.length);
 }
 // Neue Playlist speichern (gleicher Name/Link ersetzt die alte) und gleich auswählen
 function addPlaylist(id, name, tracks) {
   name = (name || "Playlist").trim().slice(0, 40);
   PLAYLISTS = [...PLAYLISTS.filter(p => p.id !== id), { id, name, tracks }];
   store.set("playlists", PLAYLISTS);
-  syncPlaylists();
   opt.genre = "pl:" + id; store.set("opt", opt);
-  tabs($("genres"), GENRES, "genre", genreChanged);
+  syncPlaylists();
   genreChanged();
 }
 function removePlaylist() {
@@ -950,6 +958,7 @@ function removePlaylist() {
 }
 function genreChanged() {
   const pl = isPl(opt.genre) && PLAYLISTS.find(p => "pl:" + p.id === opt.genre);
+  for (const el of [$("genres"), $("plTabs")]) [...el.children].forEach(c => c.setAttribute("aria-pressed", c.dataset.id === opt.genre));
   $("levelGroup").classList.toggle("hidden", !!pl);
   $("plMsg").classList.toggle("hidden", !pl);
   $("plDel").classList.toggle("hidden", !pl);
@@ -1029,7 +1038,6 @@ function initTabs() {
   if (old?.tracks?.length && !PLAYLISTS.length) { PLAYLISTS = [{ id: "alt-" + (norm(old.name || "").replace(/ /g, "-").slice(0, 30) || "liste"), name: old.name || "Playlist", tracks: old.tracks }]; store.set("playlists", PLAYLISTS); }
   syncPlaylists();
   if (isPl(opt.genre) && !PLAYLISTS.some(p => "pl:" + p.id === opt.genre)) opt.genre = "alle";
-  tabs($("genres"), GENRES, "genre", genreChanged);
   updateHint(); updateBest(); renderRecs(); genreChanged();
 }
 function updateHint() {
