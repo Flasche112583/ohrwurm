@@ -554,7 +554,7 @@ async function newSong(forced) {
 async function swapIn(forced) {
   stopPlay(); done = false; stage = 0; tries = [];
   show("game");
-  $("guess").value = ""; closeSugg();
+  $("guess").value = ""; closeSugg(); focusGuess();
   $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
   let next = forced ? await prepare(forced) : await (nextReady || prepare());
   // Passt der vorbereitete Song nicht mehr zum gewählten Genre? Dann neu.
@@ -773,7 +773,7 @@ function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "
 
 function submit(song) {
   if (done || !song) return;
-  closeSugg(); $("guess").value = "";
+  closeSugg(); $("guess").value = ""; focusGuess();
   // Richtig, wenn es derselbe Track ist oder Titel + Künstler gleich sind (gleicher Song, anderer Upload)
   const ok = song.path === current.path || (norm(song.title) === norm(current.title) && norm(song.artist) === norm(current.artist));
   tries[stage] = { ok, label: `${song.title} – ${song.artist}` };
@@ -1012,14 +1012,18 @@ function updateHint() {
   $("levelHint").textContent = `${l[1]}: ${l[2]}. Der erste Ausschnitt ist 0,1 Sekunden lang.`;
 }
 
-$("playBtn").onclick = () => play();
+// Eingabefeld im Spiel immer aktiv halten: Buttons nehmen dem Feld nicht den Fokus,
+// und der Fokus wird synchron im Tap gesetzt (nur so lässt iOS die Tastatur offen/öffnen).
+function focusGuess() { if (!$("game").classList.contains("hidden")) $("guess").focus({ preventScroll: true }); }
+["playBtn", "skipBtn"].forEach(id => $(id).addEventListener("pointerdown", e => e.preventDefault()));
+$("playBtn").onclick = () => { focusGuess(); play(); };
 if (DEBUG) {
   const b = document.createElement("button"); b.textContent = "Testton (Piep)"; b.style.cssText = "margin-top:10px;padding:8px 14px";
   b.onclick = () => { unlockIOS(); const c = audio(); c.resume(); const o = c.createOscillator(); o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.4); dbg("Piep: ctx=" + c.state); };
   document.querySelector("main").appendChild(b); dbg("Debug an. Abspielweg: " + (useMedia ? "audio-Element" : "Web Audio") + ". " + navigator.userAgent);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(); });
-$("skipBtn").onclick = skip;
+$("skipBtn").onclick = () => { focusGuess(); skip(); };
 $("nextBtn").onclick = afterReveal;
 $("startBtn").onclick = () => startGame();
 $("againBtn").onclick = () => startGame(game.mode);
