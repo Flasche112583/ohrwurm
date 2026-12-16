@@ -424,6 +424,7 @@ let opt = { mode: "runden", genre: "hiphop", level: "mittel", ...store.get("opt"
 if (!isPl(opt.genre) && !BASE_GENRES.some(g => g[0] === opt.genre)) opt.genre = "alle";
 if (!LEVELS.some(l => l[0] === opt.level)) opt.level = "mittel";
 if (!MODES.some(m => m[0] === opt.mode)) opt.mode = "runden";
+recent = store.get("recent", []);
 let best = store.get("best", {});   // Rekorde pro Modus + Schwierigkeit, z. B. "runden-mittel": 640
 // Die laufende Partie: Modus, Punkte, Leben, wie viele Songs schon, und eine Liste für die Übersicht am Ende
 let game = null;
@@ -466,8 +467,8 @@ function pool() {
   const all = basePool().sort((a, b) => a.fame - b.fame), n = all.length;
   const [lo, hi] = LEVELS.find(l => l[0] === opt.level)[3];
   let a = Math.floor(lo * n), b = Math.ceil(hi * n);
-  // Bei kleinen Auswahlen (z. B. Deutschrap-Klassiker) mindestens 10 Songs nehmen
-  while (b - a < Math.min(10, n)) { if (a > 0) a--; if (b < n) b++; }
+  // Mindestens 30 Songs im Topf, sonst kommen in 10er-Runden schnell dieselben Songs wieder
+  while (b - a < Math.min(30, n)) { if (a > 0) a--; if (b < n) b++; }
   poolCache = { key, list: all.slice(a, b) };
   return poolCache.list;
 }
@@ -611,7 +612,7 @@ async function swapIn(forced) {
   game.n++; updateHud();
   if (current) { cache.delete(current.path); current.buf = null; }   // Speicher freigeben (auch die Audiodaten am Song selbst)
   current = next.song; current.buf = next.buf;
-  recent = [current.path, ...recent].slice(0, 40);
+  recent = [current.path, ...recent].slice(0, 40); store.set("recent", recent);
   $("status").textContent = ""; $("playBtn").disabled = false;
   render();
   prepareNext();   // den nächsten schon im Hintergrund laden
