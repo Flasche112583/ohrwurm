@@ -155,8 +155,8 @@ const rows = Object.values(byGenre).flatMap(l => l.map(s => [
   (s.r.collectionViewUrl || s.r.trackViewUrl).split("?")[0], +(0.5 * s.gp + 0.5 * s.pp).toFixed(3)]));
 // Aufräumen: Fremdschrift raus, "(feat. ...)" aus dem Titel, "featuring" im Künstler zu "&", keine Doppelten
 const CJK = /[\u0400-\u04ff\u0600-\u06ff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/, seenRows = new Set();
-const clean = rows.map(r => { r = [...r]; r[1] = r[1].replace(/\s+(featuring|feat\.?|ft\.?)\s+/gi, " & "); r[2] = r[2].replace(/\s*[(\[]\s*(feat|ft|with|featuring)\.?[^)\]]*[)\]]/gi, "").trim(); return r; })
-  .filter(r => { if (CJK.test(r[1] + r[2])) return false; const k = norm(r[1]) + "|" + norm(r[2]); if (seenRows.has(k)) return false; seenRows.add(k); return true; });
+const clean = rows.map(r => { r = [...r]; r[1] = r[1].replace(/\s+(featuring|feat\.?|ft\.?)\s+/gi, " & "); r[2] = r[2].replace(/\s*\((bonus track|eurovision[^)]*|laxed - siren beat)\)\s*$/gi, "").replace(/\s*[(\[]\s*(feat|ft|with|featuring)\.?[^)\]]*[)\]]/gi, "").trim(); return r; })
+  .filter(r => { if (/bonus beat|\bdemo\b/i.test(r[2])) return false; if (CJK.test(r[1] + r[2])) return false; const k = norm(r[1]) + "|" + norm(r[2]); if (seenRows.has(k)) return false; seenRows.add(k); return true; });
 rows.length = 0; rows.push(...clean);
 fs.writeFileSync("songs.json", JSON.stringify(rows));
 
