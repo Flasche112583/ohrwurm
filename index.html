@@ -350,6 +350,7 @@
 /* ================= Einstellungen ================= */
 const BASE_GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["rap","Rap"],["deutschrap","Deutschrap"],["rock","Rock"],["pop","Pop"]];
 // Eigene Playlists (im Browser gespeichert): jede bekommt ein eigenes Genre "pl:<id>" mit ihrem Namen
+const ALL_PL = "pl:*";   // Auswahl "Alle Playlists" (gemischt)
 const isPl = g => typeof g === "string" && g.startsWith("pl:");
 let PLAYLISTS = [];   // wird beim Start aus dem Browser-Speicher geladen
 let GENRES = BASE_GENRES;
@@ -420,7 +421,10 @@ function tabs(el, list, key, onChange, keepHtml) {
 }
 // Alle Songs im gewählten Genre, egal wie bekannt
 function basePool() {
-  if (isPl(opt.genre)) return SONGS.filter(s => s.genre === opt.genre);   // eigene Playlist: alle Songs
+  if (isPl(opt.genre)) {   // eigene Playlist: alle Songs; "Alle Playlists": alle gemischt, jeder Song nur einmal
+    const mine = SONGS.filter(s => s.custom && (opt.genre === ALL_PL || s.genre === opt.genre)), seen = new Set();
+    return mine.filter(s => { const k = trackKey([s.title, s.artist]); if (seen.has(k)) return false; seen.add(k); return true; });
+  }
   return SONGS.filter(s => (opt.genre === "alle" || s.genre === opt.genre));
 }
 // Davon der Teil, der zur Schwierigkeit passt
@@ -937,7 +941,7 @@ function syncPlaylists() {
   for (const k of [...bad]) if (k[0] === "c") { bad.delete(k); cache.delete(k); }
   for (const pl of PLAYLISTS) pl.tracks.forEach(([title, artist], i) => SONGS.push({ path: "c:" + pl.id + ":" + i, artist, title, genre: "pl:" + pl.id, preview: "", link: "", prior: 0.5, fame: 0.5, custom: true, words: norm(title + " " + artist).split(" ") }));
   tabs($("genres"), BASE_GENRES, "genre", genreChanged);
-  tabs($("plTabs"), PLAYLISTS.map(p => ["pl:" + p.id, p.name]), "genre", genreChanged);
+  tabs($("plTabs"), [...(PLAYLISTS.length > 1 ? [[ALL_PL, "Alle Playlists"]] : []), ...PLAYLISTS.map(p => ["pl:" + p.id, p.name])], "genre", genreChanged);
   $("plTabs").classList.toggle("hidden", !PLAYLISTS.length);
 }
 // Neue Playlist speichern (gleicher Name/Link ersetzt die alte) und gleich auswählen
@@ -970,12 +974,13 @@ function removePlaylist() {
   syncPlaylists(); genreChanged();
 }
 function genreChanged() {
-  const pl = isPl(opt.genre) && PLAYLISTS.find(p => "pl:" + p.id === opt.genre);
+  const pl = isPl(opt.genre) && PLAYLISTS.find(p => "pl:" + p.id === opt.genre), anyPl = isPl(opt.genre);
   for (const el of [$("genres"), $("plTabs")]) [...el.children].forEach(c => c.setAttribute("aria-pressed", c.dataset.id === opt.genre));
-  $("levelGroup").classList.toggle("hidden", !!pl);
-  $("plMsg").classList.toggle("hidden", !pl);
+  $("levelGroup").classList.toggle("hidden", anyPl);
+  $("plMsg").classList.toggle("hidden", !anyPl);
   $("plDel").classList.toggle("hidden", !pl);
   if (pl) $("plMsg").textContent = `${pl.name}: ${pl.tracks.length} Songs`;
+  else if (anyPl) $("plMsg").textContent = `${basePool().length} Songs aus ${PLAYLISTS.length} Playlists`;
   updateHint(); updateBest(); if (SONGS.length) prepareNext();
 }
 const plNote = t => { $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); $("plDel").classList.add("hidden"); };
@@ -1084,7 +1089,7 @@ function initTabs() {
   const old = store.get("playlist", null);
   if (old?.tracks?.length && !PLAYLISTS.length) { PLAYLISTS = [{ id: "alt-" + (norm(old.name || "").replace(/ /g, "-").slice(0, 30) || "liste"), name: old.name || "Playlist", tracks: old.tracks }]; store.set("playlists", PLAYLISTS); }
   syncPlaylists();
-  if (isPl(opt.genre) && !PLAYLISTS.some(p => "pl:" + p.id === opt.genre)) opt.genre = "alle";
+  if (isPl(opt.genre) && !(opt.genre === ALL_PL ? PLAYLISTS.length > 1 : PLAYLISTS.some(p => "pl:" + p.id === opt.genre))) opt.genre = "alle";
   updateHint(); updateBest(); renderRecs(); genreChanged();
 }
 function updateHint() {
