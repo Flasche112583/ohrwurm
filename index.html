@@ -71,6 +71,7 @@
   .plist input{flex:1;min-width:0;padding:8px 14px;border:1.5px solid var(--line);background:var(--sheet);font-size:16px;border-radius:12px;min-height:44px}
   .plist button{min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px}
   .plist button:disabled{opacity:.55}
+  .plDel{display:inline-block;width:auto;margin-top:6px;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);font-size:14px;font-weight:600}
   .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px;cursor:pointer}
   .hint{font-size:14px;margin:10px 0 0;min-height:21px;line-height:1.4}
   .start{display:block;width:100%;margin-top:26px;min-height:62px;border-radius:14px;background:var(--ink);color:var(--sheet);
@@ -271,6 +272,7 @@
       <label class="filebtn">CSV<input type="file" id="plFile" accept=".csv,text/csv,text/plain" hidden></label>
     </form>
     <p class="hint hidden" id="plMsg" aria-live="polite"></p>
+    <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
     <div class="group" id="levelGroup"><span class="lbl" id="lblLevel">Schwierigkeit</span><div class="tabs" id="levels" role="group" aria-labelledby="lblLevel"></div>
       <p class="hint hidden" id="levelHint"></p></div>
     <button class="start" id="startBtn" disabled>Lade Songs…</button>
@@ -339,7 +341,10 @@
 {
 /* ================= Einstellungen ================= */
 const BASE_GENRES = [["alle","Alle"],["hiphop","Hip-Hop"],["rap","Rap"],["deutschrap","Deutschrap"],["rock","Rock"],["pop","Pop"]];
-let GENRES = BASE_GENRES;   // mit geladener Playlist kommt "Playlist" dazu
+// Eigene Playlists (im Browser gespeichert): jede bekommt ein eigenes Genre "pl:<id>" mit ihrem Namen
+const isPl = g => typeof g === "string" && g.startsWith("pl:");
+let PLAYLISTS = [];   // wird beim Start aus dem Browser-Speicher geladen
+let GENRES = BASE_GENRES;
 // Die Sekunden sind immer gleich (wie früher bei "Unmöglich"): so viele Sekunden hörst du
 // nach 0, 1, 2, 3, 4 Fehlversuchen. Der Ausschnitt startet kurz nach dem Anfang der Hörprobe
 // (Apple blendet die ersten Momente ein).
@@ -377,7 +382,7 @@ const store = {
   set(k, v) { try { localStorage.setItem("ohrwurm-" + k, JSON.stringify(v)) } catch {} },
 };
 let opt = { mode: "runden", genre: "hiphop", level: "mittel", ...store.get("opt", {}) };
-if (opt.genre !== "custom" && !BASE_GENRES.some(g => g[0] === opt.genre)) opt.genre = "alle";
+if (!isPl(opt.genre) && !BASE_GENRES.some(g => g[0] === opt.genre)) opt.genre = "alle";
 if (!LEVELS.some(l => l[0] === opt.level)) opt.level = "mittel";
 if (!MODES.some(m => m[0] === opt.mode)) opt.mode = "runden";
 let best = store.get("best", {});   // Rekorde pro Modus + Schwierigkeit, z. B. "runden-mittel": 640
@@ -407,13 +412,13 @@ function tabs(el, list, key, onChange, keepHtml) {
 }
 // Alle Songs im gewählten Genre, egal wie bekannt
 function basePool() {
-  if (opt.genre === "custom") return SONGS.filter(s => s.custom);   // eigene Playlist: alle Songs
+  if (isPl(opt.genre)) return SONGS.filter(s => s.genre === opt.genre);   // eigene Playlist: alle Songs
   return SONGS.filter(s => (opt.genre === "alle" || s.genre === opt.genre));
 }
 // Davon der Teil, der zur Schwierigkeit passt
 let poolCache = { key: "", list: [] };
 function pool() {
-  if (opt.genre === "custom") return basePool();   // eigene Playlist: Schwierigkeit gilt nicht
+  if (isPl(opt.genre)) return basePool();   // eigene Playlist: Schwierigkeit gilt nicht
   const key = opt.genre + opt.level;
   if (poolCache.key === key) return poolCache.list;
   const all = basePool().sort((a, b) => a.fame - b.fame), n = all.length;
@@ -849,7 +854,7 @@ const scoreOf = g => g.mode === "runden" ? g.score : g.hits;
 function gameOver() {
   stopPlay();
   if (game.mode === "single") { show("setup"); game = null; return; }
-  const val = scoreOf(game), old = best[bestKey()] ?? 0, isNew = val > old && val > 0 && opt.genre !== "custom";
+  const val = scoreOf(game), old = best[bestKey()] ?? 0, isNew = val > old && val > 0 && !isPl(opt.genre);
   if (isNew) { best[bestKey()] = val; store.set("best", best); }
   $("overTitle").textContent = isNew ? "Neuer Rekord!" : game.mode === "runden" ? "Runde vorbei" : "Keine Leben mehr";
   $("overScore").innerHTML = `${val}<small>${game.mode === "runden" ? "Punkte" : "erkannt"}</small>`;
@@ -919,25 +924,43 @@ async function resolveCustom(song) {
     return true;
   } catch (e) { dbg("iTunes-Suche Fehler: " + song.title + " " + e); song.transient = true; return null; }
 }
-function setPlaylist(list, name) {
+function syncPlaylists() {
   SONGS = SONGS.filter(s => !s.custom);
   for (const k of [...bad]) if (k[0] === "c") { bad.delete(k); cache.delete(k); }
-  list.forEach(([title, artist], i) => SONGS.push({ path: "c" + i, artist, title, genre: "custom", preview: "", link: "", prior: 0.5, fame: 0.5, custom: true, words: norm(title + " " + artist).split(" ") }));
-  GENRES = [...BASE_GENRES, ["custom", "Playlist"]];
-  opt.genre = "custom"; store.set("opt", opt);
+  for (const pl of PLAYLISTS) pl.tracks.forEach(([title, artist], i) => SONGS.push({ path: "c:" + pl.id + ":" + i, artist, title, genre: "pl:" + pl.id, preview: "", link: "", prior: 0.5, fame: 0.5, custom: true, words: norm(title + " " + artist).split(" ") }));
+  GENRES = [...BASE_GENRES, ...PLAYLISTS.map(p => ["pl:" + p.id, p.name])];
+  tabs($("genres"), GENRES, "genre", genreChanged);
+}
+// Neue Playlist speichern (gleicher Name/Link ersetzt die alte) und gleich auswählen
+function addPlaylist(id, name, tracks) {
+  name = (name || "Playlist").trim().slice(0, 40);
+  PLAYLISTS = [...PLAYLISTS.filter(p => p.id !== id), { id, name, tracks }];
+  store.set("playlists", PLAYLISTS);
+  syncPlaylists();
+  opt.genre = "pl:" + id; store.set("opt", opt);
   tabs($("genres"), GENRES, "genre", genreChanged);
   genreChanged();
-  $("plMsg").textContent = `${name ? name + ": " : ""}${list.length} Songs`;
-  $("plMsg").classList.remove("hidden");
+}
+function removePlaylist() {
+  const id = opt.genre.slice(3);
+  PLAYLISTS = PLAYLISTS.filter(p => p.id !== id);
+  store.set("playlists", PLAYLISTS);
+  opt.genre = "alle"; store.set("opt", opt);
+  syncPlaylists(); genreChanged();
 }
 function genreChanged() {
-  const c = opt.genre === "custom";
-  $("levelGroup").classList.toggle("hidden", c);
+  const pl = isPl(opt.genre) && PLAYLISTS.find(p => "pl:" + p.id === opt.genre);
+  $("levelGroup").classList.toggle("hidden", !!pl);
+  $("plMsg").classList.toggle("hidden", !pl);
+  $("plDel").classList.toggle("hidden", !pl);
+  if (pl) $("plMsg").textContent = `${pl.name}: ${pl.tracks.length} Songs`;
   updateHint(); updateBest(); if (SONGS.length) prepareNext();
 }
+const plNote = t => { $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); $("plDel").classList.add("hidden"); };
+$("plDel").onclick = removePlaylist;
 async function loadPlaylist(url) {
   const id = (url.match(/playlist\/([A-Za-z0-9]{22})/) || [])[1];
-  const msg = t => { $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); };
+  const msg = plNote;
   if (!id) return msg("Das ist kein Playlist-Link.");
   $("plBtn").disabled = true; msg("Lade…");
   try {
@@ -945,8 +968,7 @@ async function loadPlaylist(url) {
     dbg("Playlist: HTTP " + r.status);
     const j = await r.json();
     if (!r.ok || !j.tracks?.length) return msg("Playlist nicht lesbar. Ist sie öffentlich?");
-    store.set("playlist", { name: j.name, tracks: j.tracks });
-    setPlaylist(j.tracks, j.name); $("plInput").value = "";
+    addPlaylist(id, j.name, j.tracks); $("plInput").value = "";
   } catch { msg("Das hat nicht geklappt."); }
   finally { $("plBtn").disabled = false; }
 }
@@ -967,7 +989,7 @@ function parseCsv(text) {
   return rows;
 }
 async function loadCsv(file) {
-  const msg = t => { $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); };
+  const msg = plNote;
   try {
     const rows = parseCsv(await file.text());
     const head = (rows.shift() || []).map(h => norm(h));
@@ -982,8 +1004,7 @@ async function loadCsv(file) {
     }
     if (!tracks.length) return msg("Datei nicht lesbar.");
     const name = file.name.replace(/\.csv$/i, "").replace(/_/g, " ");
-    store.set("playlist", { name, tracks });
-    setPlaylist(tracks, name);
+    addPlaylist("csv-" + (norm(name).replace(/ /g, "-").slice(0, 40) || "liste"), name, tracks);
   } catch { msg("Datei nicht lesbar."); }
 }
 $("plFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadCsv(f); };
@@ -1002,9 +1023,13 @@ function initTabs() {
   tabs($("modes"), MODES, "mode", changed, true);
   tabs($("genres"), GENRES, "genre", () => { genreChanged(); });
   tabs($("levels"), LEVELS, "level", changed);
-  const saved = store.get("playlist", null);
-  if (saved?.tracks?.length) { const g = opt.genre; setPlaylist(saved.tracks, saved.name); opt.genre = g; store.set("opt", opt); tabs($("genres"), GENRES, "genre", genreChanged); }
-  else if (opt.genre === "custom") opt.genre = "alle";
+  PLAYLISTS = store.get("playlists", []);
+  // Alte Version: nur eine Playlist gespeichert
+  const old = store.get("playlist", null);
+  if (old?.tracks?.length && !PLAYLISTS.length) { PLAYLISTS = [{ id: "alt-" + (norm(old.name || "").replace(/ /g, "-").slice(0, 30) || "liste"), name: old.name || "Playlist", tracks: old.tracks }]; store.set("playlists", PLAYLISTS); }
+  syncPlaylists();
+  if (isPl(opt.genre) && !PLAYLISTS.some(p => "pl:" + p.id === opt.genre)) opt.genre = "alle";
+  tabs($("genres"), GENRES, "genre", genreChanged);
   updateHint(); updateBest(); renderRecs(); genreChanged();
 }
 function updateHint() {
