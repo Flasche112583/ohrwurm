@@ -278,7 +278,7 @@
       <form class="group plist" id="plForm">
           <input id="plInput" type="url" inputmode="url" placeholder="Spotify-Playlist-Link" aria-label="Link zu einer öffentlichen Spotify-Playlist" autocomplete="off">
           <button type="submit" id="plBtn">Laden</button>
-          <label class="filebtn">CSV<input type="file" id="plFile" accept=".csv,text/csv,text/plain" hidden></label>
+          <label class="filebtn">CSV<input type="file" id="plFile" accept=".csv,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
         </form>
         <p class="hint hidden" id="plMsg" aria-live="polite"></p>
         <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
@@ -941,10 +941,11 @@ function syncPlaylists() {
   $("plTabs").classList.toggle("hidden", !PLAYLISTS.length);
 }
 // Neue Playlist speichern (gleicher Name/Link ersetzt die alte) und gleich auswählen
-function addPlaylist(id, name, tracks) {
+function addPlaylist(id, name, tracks, select = true) {
   name = (name || "Playlist").trim().slice(0, 40);
   PLAYLISTS = [...PLAYLISTS.filter(p => p.id !== id), { id, name, tracks }];
   store.set("playlists", PLAYLISTS);
+  if (!select) return;
   opt.genre = "pl:" + id; store.set("opt", opt);
   syncPlaylists();
   genreChanged();
@@ -997,26 +998,60 @@ function parseCsv(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
-async function loadCsv(file) {
-  const msg = plNote;
-  try {
-    const rows = parseCsv(await file.text());
-    const head = (rows.shift() || []).map(h => norm(h));
-    const ti = head.findIndex(h => h === "track name" || h === "track" || h === "title" || h === "song" || h === "name");
-    const ai = head.findIndex(h => h.startsWith("artist"));
-    if (ti < 0 || ai < 0) return msg("Datei nicht lesbar.");
-    const seen = new Set(), tracks = [];
-    for (const r of rows) {
-      const t = (r[ti] || "").trim(), a = (r[ai] || "").trim().replace(/\s*;\s*/g, ", ");
-      const k = norm(t + " " + a);
-      if (t && a && !seen.has(k)) { seen.add(k); tracks.push([t, a]); }
-    }
-    if (!tracks.length) return msg("Datei nicht lesbar.");
-    const name = file.name.replace(/\.csv$/i, "").replace(/_/g, " ");
-    addPlaylist("csv-" + (norm(name).replace(/ /g, "-").slice(0, 40) || "liste"), name, tracks);
-  } catch { msg("Datei nicht lesbar."); }
+// Eine CSV-Datei in { id, name, tracks } umwandeln (null, wenn nicht lesbar)
+function csvToPlaylist(text, fileName) {
+  const rows = parseCsv(text);
+  const head = (rows.shift() || []).map(h => norm(h));
+  const ti = head.findIndex(h => h === "track name" || h === "track" || h === "title" || h === "song" || h === "name");
+  const ai = head.findIndex(h => h.startsWith("artist"));
+  if (ti < 0 || ai < 0) return null;
+  const seen = new Set(), tracks = [];
+  for (const r of rows) {
+    const t = (r[ti] || "").trim(), a = (r[ai] || "").trim().replace(/\s*;\s*/g, ", ");
+    const k = norm(t + " " + a);
+    if (t && a && !seen.has(k)) { seen.add(k); tracks.push([t, a]); }
+  }
+  if (!tracks.length) return null;
+  const name = fileName.replace(/^.*\//, "").replace(/\.csv$/i, "").replace(/_/g, " ");
+  return { id: "csv-" + (norm(name).replace(/ /g, "-").slice(0, 40) || "liste"), name, tracks };
 }
-$("plFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadCsv(f); };
+// ZIP (z. B. "Alle exportieren" bei Exportify) entpacken: gibt die CSV-Dateien als [Name, Text] zurück
+async function csvsFromZip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let e = u8.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("kein ZIP");
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + xlen + clen;
+    if (!/\.csv$/i.test(name) || name.includes("__MACOSX")) continue;
+    const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+    let data = u8.subarray(start, start + csize);
+    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    else if (method !== 0) continue;
+    out.push([name, dec.decode(data)]);
+  }
+  return out;
+}
+// Mehrere Dateien auf einmal: jede CSV wird eine eigene Playlist, ZIPs werden entpackt
+async function loadFiles(files) {
+  const lists = [];
+  try {
+    for (const f of files) {
+      if (/\.zip$/i.test(f.name)) for (const [n, t] of await csvsFromZip(await f.arrayBuffer())) { const l = csvToPlaylist(t, n); if (l) lists.push(l); }
+      else { const l = csvToPlaylist(await f.text(), f.name); if (l) lists.push(l); }
+    }
+  } catch { return plNote("Datei nicht lesbar."); }
+  if (!lists.length) return plNote("Datei nicht lesbar.");
+  lists.forEach((l, i) => addPlaylist(l.id, l.name, l.tracks, i === lists.length - 1));
+  if (lists.length > 1) plNote(`${lists.length} Playlists geladen`);
+}
+$("plFile").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) loadFiles(fs); };
 $("plForm").onsubmit = e => { e.preventDefault(); const v = $("plInput").value.trim(); if (v) loadPlaylist(v); };
 
 /* ================= Startbildschirm ================= */
