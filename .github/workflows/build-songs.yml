@@ -2,14 +2,14 @@ name: Songliste bauen
 on:
   workflow_dispatch:
   push:
-    branches: [claude/songs-build]
+    branches: [claude/songs-more]
     paths: [scripts/build-songs.mjs]
 permissions:
   contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
