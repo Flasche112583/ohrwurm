@@ -47,6 +47,14 @@
   .hdr-right{display:flex;gap:12px;align-items:center}
   .icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}
   .icon svg{width:20px;height:20px;fill:var(--ink)}
+  #addBtn{display:none;margin-right:8px}
+  body.on-setup #addBtn,body.on-services #addBtn{display:grid}
+  #addBtn svg{transition:transform .2s}
+  body.on-services #addBtn svg{transform:rotate(45deg)}
+  #services:not(.hidden){flex:1;display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;align-content:center;padding:20px 0}
+  .svc{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:15px}
+  .svc svg{width:min(26vw,110px);height:auto;border-radius:22%;box-shadow:0 2px 0 var(--line)}
+  @media (min-width:700px){#services:not(.hidden){grid-template-columns:repeat(3,1fr)}}
   .hud{text-align:right;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
   .hud small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
   .lives{display:inline-flex;gap:5px;vertical-align:middle}
@@ -74,11 +82,7 @@
   .plist{display:flex;flex-wrap:wrap;gap:8px}
   #dropOv{position:fixed;inset:12px;z-index:50;display:flex;align-items:center;justify-content:center;border:3px dashed var(--ink);border-radius:20px;background:rgba(238,242,247,.92);font-size:26px;font-weight:800;pointer-events:none}
   #dropOv.hidden{display:none}
-  .plhow{margin-top:10px;font-size:14px;line-height:1.45}
-  .plhow summary{cursor:pointer;font-weight:600;color:var(--ink-soft)}
-  .plhow ol{margin:8px 0 0;padding-left:22px}
   .plDel{display:inline-block;width:auto;margin-top:6px;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);font-size:14px;font-weight:600}
-  .filebtn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px;cursor:pointer}
   .hint{font-size:14px;margin:10px 0 0;min-height:21px;line-height:1.4}
   .start{display:block;width:100%;margin-top:26px;min-height:62px;border-radius:14px;background:var(--ink);color:var(--sheet);
     font-size:24px;font-weight:800;font-variation-settings:"wdth" 118;transition:transform .1s}
@@ -275,6 +279,7 @@
     <h1>Ohrwurm</h1>
     <div class="hdr-right">
       <div class="hud hidden" id="hud"></div>
+      <button class="icon" id="addBtn" aria-label="Playlist hinzufügen"><svg viewBox="0 0 24 24"><path d="M10.75 4h2.5v6.75H20v2.5h-6.75V20h-2.5v-6.75H4v-2.5h6.75z"/></svg></button>
       <button class="icon" id="statsBtn" aria-label="Deine Statistik"><svg viewBox="0 0 24 24"><path d="M4 20V11h3.5v9zm6.25 0V4h3.5v16zM16.5 20v-6H20v6z"/></svg></button>
     </div>
   </header>
@@ -293,26 +298,24 @@
     <div class="group"><span class="lbl" id="lblGenre">Genre</span><div class="tabs" id="genres" role="group" aria-labelledby="lblGenre"></div></div>
     <div class="group" id="levelGroup"><span class="lbl" id="lblLevel">Schwierigkeit</span><div class="tabs" id="levels" role="group" aria-labelledby="lblLevel"></div>
       <p class="hint hidden" id="levelHint"></p></div>
-    <div class="plsec">
+    <div class="plsec hidden" id="plSec">
       <h3 id="plHead">Eigene Playlists</h3>
       <div class="tabs" id="plTabs" role="group" aria-labelledby="plHead"></div>
-      <div class="group plist">
-        <label class="filebtn">CSV oder ZIP hochladen<input type="file" id="plFile" accept=".csv,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
-        <a class="filebtn" href="https://exportify.net" target="_blank" rel="noopener">Exportify öffnen</a>
-      </div>
-      <details class="plhow">
-        <summary>Anleitung</summary>
-        <ol>
-          <li>Exportify öffnen und mit Spotify anmelden.</li>
-          <li>Auf „Export All“ tippen: Das lädt eine ZIP mit allen Playlists.</li>
-          <li>Die ZIP hier auf die Seite ziehen oder „CSV oder ZIP hochladen“ tippen.</li>
-        </ol>
-      </details>
         <p class="hint hidden" id="plMsg" aria-live="polite"></p>
         <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
     </div>
     <button class="start" id="startBtn" disabled>Lade Songs…</button>
     <p class="hint hidden" id="bestLine"></p>
+  </section>
+
+  <!-- ===== Dienste: nur die Logos ===== -->
+  <section id="services" class="hidden" aria-label="Musikdienste">
+    <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Spotify"><rect width="100" height="100" fill="#121212"/><circle cx="50" cy="50" r="34" fill="#1ed760"/><g fill="none" stroke="#121212" stroke-linecap="round"><path d="M30 41q21-6 41 4" stroke-width="6"/><path d="M33 52q18-5 34 3" stroke-width="5"/><path d="M36 62q14-4 27 2" stroke-width="4"/></g></svg>Spotify</div>
+    <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Apple Music"><defs><linearGradient id="gam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fa5c70"/><stop offset="1" stop-color="#fa233b"/></linearGradient></defs><rect width="100" height="100" fill="url(#gam)"/><path d="M40 68V33l30-7v34" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cx="34" cy="69" rx="9" ry="7" fill="#fff"/><ellipse cx="64" cy="62" rx="9" ry="7" fill="#fff"/></svg>Apple Music</div>
+    <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="YouTube Music"><rect width="100" height="100" fill="#212121"/><circle cx="50" cy="50" r="31" fill="#ff0033"/><circle cx="50" cy="50" r="25" fill="none" stroke="#fff" stroke-width="3"/><path d="M43 38l19 12-19 12z" fill="#fff"/></svg>YouTube Music</div>
+    <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Amazon Music"><rect width="100" height="100" fill="#25d1da"/><path d="M30 44q20-20 40 0" fill="none" stroke="#0b1d2a" stroke-width="6" stroke-linecap="round"/><path d="M28 62q22 12 44 0" fill="none" stroke="#0b1d2a" stroke-width="6" stroke-linecap="round"/><path d="M66 58l7 3-3 7" fill="none" stroke="#0b1d2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Amazon Music</div>
+    <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Deezer"><rect width="100" height="100" fill="#121216"/><g><rect x="14" y="62" width="12" height="9" fill="#40ab5d"/><rect x="29" y="62" width="12" height="9" fill="#3c8cbe"/><rect x="44" y="62" width="12" height="9" fill="#a0449e"/><rect x="59" y="62" width="12" height="9" fill="#d9306f"/><rect x="74" y="62" width="12" height="9" fill="#ee6e1c"/><rect x="74" y="49" width="12" height="9" fill="#ee6e1c"/><rect x="74" y="36" width="12" height="9" fill="#f5a623"/><rect x="59" y="49" width="12" height="9" fill="#d9306f"/><rect x="44" y="49" width="12" height="9" fill="#a0449e"/><rect x="29" y="49" width="12" height="9" fill="#3c8cbe"/><rect x="59" y="36" width="12" height="9" fill="#ee6e1c"/></g></svg>Deezer</div>
+    <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Tidal"><rect width="100" height="100" fill="#000"/><g fill="#fff"><path d="M50 24l13 13-13 13-13-13z"/><path d="M24 37l13 13-13 13-13-13z" transform="translate(5 0)"/><path d="M76 37l13 13-13 13-13-13z" transform="translate(-5 0)"/><path d="M50 50l13 13-13 13-13-13z"/></g></svg>Tidal</div>
   </section>
 
   <div id="dropOv" class="hidden" aria-hidden="true">Zum Laden loslassen</div>
@@ -868,11 +871,12 @@ function finish(won) {
 // Welcher Bildschirm ist sichtbar? setup = Start, game = raten, reveal = Auflösung, over = Endergebnis
 function show(id) {
   if (id === "setup") $("status").textContent = "";
-  ["setup", "game", "reveal", "over"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  ["setup", "services", "game", "reveal", "over"].forEach(x => $(x).classList.toggle("hidden", x !== id));
   window.scrollTo(0, 0);
   document.body.classList.toggle("on-setup", id === "setup");
+  document.body.classList.toggle("on-services", id === "services");
   if (id === "setup") renderRecs();
-  $("hud").classList.toggle("hidden", id === "setup");
+  $("hud").classList.toggle("hidden", id === "setup" || id === "services");
 }
 function isOver() {
   if (game.mode === "runden") return game.n >= ROUNDS;
@@ -974,6 +978,7 @@ function syncPlaylists() {
   tabs($("genres"), BASE_GENRES, "genre", genreChanged);
   tabs($("plTabs"), [...(PLAYLISTS.length > 1 ? [[ALL_PL, "Alle Playlists"]] : []), ...PLAYLISTS.map(p => ["pl:" + p.id, p.name])], "genre", genreChanged);
   $("plTabs").classList.toggle("hidden", !PLAYLISTS.length);
+  $("plSec").classList.toggle("hidden", !PLAYLISTS.length);
 }
 // Neue Playlist speichern (gleicher Name/Link ersetzt die alte) und gleich auswählen
 // Ist das schon dieselbe Playlist? Gleicher Name (ohne Sonderzeichen/Groß-Klein) oder fast dieselben Songs,
@@ -1099,7 +1104,7 @@ async function loadFiles(files) {
     if (!$("setup").classList.contains("hidden")) loadFiles([...e.dataTransfer.files].filter(f => /\.(csv|zip)$/i.test(f.name)));
   });
 }
-$("plFile").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) loadFiles(fs); };
+$("addBtn").onclick = () => show($("services").classList.contains("hidden") ? "services" : "setup");
 
 /* ================= Startbildschirm ================= */
 function renderRecs() {
