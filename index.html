@@ -1243,6 +1243,17 @@ $("dzLink").onkeydown = e => { if (e.key === "Enter") addDeezer(); };
 $("plFile").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) { loadFiles(fs); show("setup"); } };
 $("addBtn").onclick = () => { svcOpen(null); show($("services").classList.contains("hidden") ? "services" : "setup"); };
 
+/* Kein Zoom durch Doppeltippen oder Zwicken (iPhone/iPad): CSS allein reicht in Safari nicht immer */
+{
+  let last = 0;
+  addEventListener("touchend", e => {
+    const now = Date.now();
+    if (now - last < 350 && e.cancelable && !e.target.closest("button,a,input,label,summary,select,textarea")) e.preventDefault();
+    last = now;
+  }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(t => addEventListener(t, e => e.preventDefault()));
+}
+
 /* ================= Startbildschirm ================= */
 function renderRecs() {
   $("recs").innerHTML = [[rec.runden, "Punkte in Runden"], [rec.leben, "Serie in 3 Leben"]]
