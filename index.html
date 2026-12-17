@@ -1187,10 +1187,15 @@ function deezerJsonp(path) {
 async function addDeezer() {
   const msg = t => { $("dzMsg").textContent = t; $("dzMsg").classList.remove("hidden"); };
   const link = $("dzLink").value.trim();
-  const id = (link.match(/playlist\/(\d+)/) || [])[1];
-  if (!id) return msg(/deezer\.page\.link|link\.deezer\.com/.test(link) ? "Kurzer Link geht nicht. Öffne ihn im Browser und kopiere den langen Link." : "Das ist kein Deezer-Playlist-Link.");
+  let id = (link.match(/playlist\/(\d+)/) || [])[1];
+  if (!id && !/^https:\/\/(link\.deezer\.com|deezer\.page\.link)\//.test(link)) return msg("Das ist kein Deezer-Playlist-Link.");
   $("dzAdd").disabled = true; msg("Lade …");
   try {
+    if (!id) {   // Kurzer Teilen-Link: unser Server liest nur die Weiterleitung
+      const r = await fetch("/api/dz?u=" + encodeURIComponent(link)).then(x => x.json()).catch(() => ({}));
+      if (!r.id) return msg("Mit diesem Link geht es nicht. Nimm den Link aus der Adresszeile oder einen anderen Link.");
+      id = r.id;
+    }
     const info = await deezerJsonp("playlist/" + id);
     if (info.error) return msg("Playlist nicht gefunden oder nicht öffentlich.");
     const seen = new Set(), tracks = [];
