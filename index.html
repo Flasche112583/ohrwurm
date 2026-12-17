@@ -65,6 +65,8 @@
   .sp .step svg{display:block;width:100%;max-width:440px;height:auto;border:1.5px solid var(--line);border-radius:12px;background:var(--sheet)}
   .sp .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
   .filebtn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px;cursor:pointer}
+  .dzlead{margin:0 0 6px;font-weight:600;font-size:17px}
+  #dzLink{flex:1 1 240px;min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-size:16px;color:inherit}
   .spback{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;margin-bottom:12px}
   .hud{text-align:right;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
   .hud small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
@@ -326,7 +328,7 @@
     <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Apple Music"><defs><linearGradient id="gam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fa5c70"/><stop offset="1" stop-color="#fa233b"/></linearGradient></defs><rect width="100" height="100" fill="url(#gam)"/><path d="M40 68V33l30-7v34" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cx="34" cy="69" rx="9" ry="7" fill="#fff"/><ellipse cx="64" cy="62" rx="9" ry="7" fill="#fff"/></svg>Apple Music</div>
     <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="YouTube Music"><rect width="100" height="100" fill="#212121"/><circle cx="50" cy="50" r="31" fill="#ff0033"/><circle cx="50" cy="50" r="25" fill="none" stroke="#fff" stroke-width="3"/><path d="M43 38l19 12-19 12z" fill="#fff"/></svg>YouTube Music</div>
     <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Amazon Music"><rect width="100" height="100" fill="#25d1da"/><path d="M30 44q20-20 40 0" fill="none" stroke="#0b1d2a" stroke-width="6" stroke-linecap="round"/><path d="M28 62q22 12 44 0" fill="none" stroke="#0b1d2a" stroke-width="6" stroke-linecap="round"/><path d="M66 58l7 3-3 7" fill="none" stroke="#0b1d2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Amazon Music</div>
-    <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Deezer"><rect width="100" height="100" fill="#121216"/><g><rect x="14" y="62" width="12" height="9" fill="#40ab5d"/><rect x="29" y="62" width="12" height="9" fill="#3c8cbe"/><rect x="44" y="62" width="12" height="9" fill="#a0449e"/><rect x="59" y="62" width="12" height="9" fill="#d9306f"/><rect x="74" y="62" width="12" height="9" fill="#ee6e1c"/><rect x="74" y="49" width="12" height="9" fill="#ee6e1c"/><rect x="74" y="36" width="12" height="9" fill="#f5a623"/><rect x="59" y="49" width="12" height="9" fill="#d9306f"/><rect x="44" y="49" width="12" height="9" fill="#a0449e"/><rect x="29" y="49" width="12" height="9" fill="#3c8cbe"/><rect x="59" y="36" width="12" height="9" fill="#ee6e1c"/></g></svg>Deezer</div>
+    <button type="button" class="svc" id="dzBtn"><svg viewBox="0 0 100 100" role="img" aria-label="Deezer"><rect width="100" height="100" fill="#121216"/><g><rect x="14" y="62" width="12" height="9" fill="#40ab5d"/><rect x="29" y="62" width="12" height="9" fill="#3c8cbe"/><rect x="44" y="62" width="12" height="9" fill="#a0449e"/><rect x="59" y="62" width="12" height="9" fill="#d9306f"/><rect x="74" y="62" width="12" height="9" fill="#ee6e1c"/><rect x="74" y="49" width="12" height="9" fill="#ee6e1c"/><rect x="74" y="36" width="12" height="9" fill="#f5a623"/><rect x="59" y="49" width="12" height="9" fill="#d9306f"/><rect x="44" y="49" width="12" height="9" fill="#a0449e"/><rect x="29" y="49" width="12" height="9" fill="#3c8cbe"/><rect x="59" y="36" width="12" height="9" fill="#ee6e1c"/></g></svg>Deezer</button>
     <div class="svc"><svg viewBox="0 0 100 100" role="img" aria-label="Tidal"><rect width="100" height="100" fill="#000"/><g fill="#fff"><path d="M50 24l13 13-13 13-13-13z"/><path d="M24 37l13 13-13 13-13-13z" transform="translate(5 0)"/><path d="M76 37l13 13-13 13-13-13z" transform="translate(-5 0)"/><path d="M50 50l13 13-13 13-13-13z"/></g></svg>Tidal</div>
     </div>
     <div class="sp hidden" id="spPanel">
@@ -367,6 +369,16 @@
         <a class="filebtn" href="https://exportify.net" target="_blank" rel="noopener">Exportify öffnen</a>
         <label class="filebtn">CSV oder ZIP hochladen<input type="file" id="plFile" accept=".csv,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
       </div>
+    </div>
+    <div class="sp hidden" id="dzPanel">
+      <button type="button" class="spback" id="dzBack">← Zurück</button>
+      <h2>Deezer</h2>
+      <p class="dzlead">Playlist-Link einfügen. Die Playlist muss öffentlich sein.</p>
+      <div class="acts">
+        <input id="dzLink" type="url" inputmode="url" placeholder="https://www.deezer.com/…/playlist/…" aria-label="Deezer-Playlist-Link" autocomplete="off">
+        <button type="button" class="filebtn" id="dzAdd">Hinzufügen</button>
+      </div>
+      <p class="hint hidden" id="dzMsg" aria-live="polite"></p>
     </div>
   </section>
 
@@ -1156,11 +1168,53 @@ async function loadFiles(files) {
     if (!$("setup").classList.contains("hidden")) loadFiles([...e.dataTransfer.files].filter(f => /\.(csv|zip)$/i.test(f.name)));
   });
 }
-const spOpen = on => { $("svcGrid").classList.toggle("hidden", on); $("spPanel").classList.toggle("hidden", !on); window.scrollTo(0, 0); };
-$("spBtn").onclick = () => spOpen(true);
-$("spBack").onclick = () => spOpen(false);
+const svcOpen = id => { $("svcGrid").classList.toggle("hidden", !!id); ["spPanel", "dzPanel"].forEach(x => $(x).classList.toggle("hidden", x !== id)); window.scrollTo(0, 0); };
+$("spBtn").onclick = () => svcOpen("spPanel");
+$("dzBtn").onclick = () => svcOpen("dzPanel");
+$("spBack").onclick = $("dzBack").onclick = () => svcOpen(null);
+/* Deezer: öffentliche Playlist per Link. Deezer erlaubt JSONP, darum geht es ohne Server direkt im Browser. */
+function deezerJsonp(path) {
+  return new Promise((resolve, reject) => {
+    const cb = "dz" + Math.random().toString(36).slice(2), sc = document.createElement("script");
+    const done = () => { clearTimeout(t); delete window[cb]; sc.remove(); };
+    const t = setTimeout(() => { done(); reject(new Error("timeout")); }, 12000);
+    window[cb] = d => { done(); resolve(d); };
+    sc.onerror = () => { done(); reject(new Error("net")); };
+    sc.src = "https://api.deezer.com/" + path + (path.includes("?") ? "&" : "?") + "output=jsonp&callback=" + cb;
+    document.head.append(sc);
+  });
+}
+async function addDeezer() {
+  const msg = t => { $("dzMsg").textContent = t; $("dzMsg").classList.remove("hidden"); };
+  const link = $("dzLink").value.trim();
+  const id = (link.match(/playlist\/(\d+)/) || [])[1];
+  if (!id) return msg(/deezer\.page\.link|link\.deezer\.com/.test(link) ? "Kurzer Link geht nicht. Öffne ihn im Browser und kopiere den langen Link." : "Das ist kein Deezer-Playlist-Link.");
+  $("dzAdd").disabled = true; msg("Lade …");
+  try {
+    const info = await deezerJsonp("playlist/" + id);
+    if (info.error) return msg("Playlist nicht gefunden oder nicht öffentlich.");
+    const seen = new Set(), tracks = [];
+    for (let i = 0; i < 20000; i += 100) {
+      const page = await deezerJsonp(`playlist/${id}/tracks?limit=100&index=${i}`);
+      if (page.error) return msg("Playlist nicht gefunden oder nicht öffentlich.");
+      for (const t of page.data || []) {
+        const title = (t.title_short || t.title || "").trim(), artist = (t.artist?.name || "").trim(), k = norm(title + " " + artist);
+        if (title && artist && !seen.has(k)) { seen.add(k); tracks.push([title, artist]); }
+      }
+      msg(`Lade … ${tracks.length} Songs`);
+      if (!page.next || !(page.data || []).length) break;
+    }
+    if (!tracks.length) return msg("Die Playlist ist leer.");
+    addPlaylist("dz-" + id, info.title, tracks);
+    $("dzLink").value = ""; $("dzMsg").classList.add("hidden");
+    show("setup");
+  } catch { msg("Laden hat nicht geklappt. Internet prüfen und noch mal versuchen."); }
+  finally { $("dzAdd").disabled = false; }
+}
+$("dzAdd").onclick = addDeezer;
+$("dzLink").onkeydown = e => { if (e.key === "Enter") addDeezer(); };
 $("plFile").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) { loadFiles(fs); show("setup"); } };
-$("addBtn").onclick = () => { spOpen(false); show($("services").classList.contains("hidden") ? "services" : "setup"); };
+$("addBtn").onclick = () => { svcOpen(null); show($("services").classList.contains("hidden") ? "services" : "setup"); };
 
 /* ================= Startbildschirm ================= */
 function renderRecs() {
