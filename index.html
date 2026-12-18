@@ -400,7 +400,7 @@
       </div>
       </div>
       <div id="amOther" class="hidden">
-      <p class="dzlead">Bis 500 Songs, kostenlos.</p>
+      <p class="dzlead">Kostenlos bis etwa 500 Songs.</p>
       <div class="step"><b>1</b><div><p>tunemymusic.com öffnen und bei „Quelle auswählen“ <i>Apple Music</i> tippen. Dann bei Apple Music anmelden und die Playlist auswählen.</p>
         <svg viewBox="0 0 400 230" role="img" aria-label="TuneMyMusic Quelle auswählen"><rect width="400" height="230" fill="#1c1f45"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">tunemymusic.com</text>
           <text x="200" y="56" font-size="8" text-anchor="middle" fill="#ccd" font-family="Helvetica,Arial,sans-serif">SCHRITT 1/4</text><text x="200" y="76" font-size="14" font-weight="700" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">Quelle auswählen</text>
@@ -413,7 +413,7 @@
           <g fill="#2f3358"><rect x="40" y="96" width="96" height="56" rx="10"/><rect x="152" y="96" width="96" height="56" rx="10"/><rect x="264" y="96" width="96" height="56" rx="10"/></g>
           <g font-size="10" font-weight="700" fill="#fff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif"><text x="88" y="128">Spotify</text><text x="200" y="128">In Datei</text><text x="312" y="128">Tidal</text></g>
           <rect x="144" y="90" width="112" height="68" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>3</b><div><p>Die CSV-Datei hier hochladen.</p><svg viewBox="0 0 400 130" role="img" aria-label="Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="18" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV oder ZIP hochladen</text></svg></div></div>
+      <div class="step"><b>3</b><div><p>Die CSV-Datei hier hochladen. Oder auf die Seite ziehen.</p><svg viewBox="0 0 400 130" role="img" aria-label="Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="18" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV oder ZIP hochladen</text></svg></div></div>
       <div class="acts">
         <label class="filebtn">Datei hochladen<input type="file" id="plFile3" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
         <a class="filebtn" href="https://www.tunemymusic.com/de/transfer" target="_blank" rel="noopener">TuneMyMusic öffnen</a>
@@ -1276,7 +1276,7 @@ async function addDeezer() {
   try {
     if (!id) {   // Kurzer Teilen-Link: unser Server liest nur die Weiterleitung
       const r = await fetch("/api/dz?u=" + encodeURIComponent(link)).then(x => x.json()).catch(() => ({}));
-      if (!r.id) return msg("Mit diesem Link geht es nicht. Ist die Playlist öffentlich?");
+      if (!r.id) return msg("Playlist nicht gefunden oder nicht öffentlich.");
       id = r.id;
     }
     const info = await deezerJsonp("playlist/" + id);
@@ -1309,7 +1309,7 @@ $("plFile").onchange = $("plFile2").onchange = $("plFile3").onchange = e => { co
   const panel = (id, name, tile, how) => `<div class="sp hidden" id="${id}Panel">
       <button type="button" class="spback" data-back>← Zurück</button>
       <h2>${name}</h2>
-      <p class="dzlead">Bis 500 Songs, kostenlos, auf jedem Gerät.</p>
+      <p class="dzlead">Kostenlos bis etwa 500 Songs, auf jedem Gerät.</p>
       <div class="step"><b>1</b><div><p>tunemymusic.com öffnen und bei „Quelle auswählen“ <i>${name}</i> tippen. Dann anmelden und die Playlist auswählen.</p>
         <svg viewBox="0 0 400 230" role="img" aria-label="TuneMyMusic Quelle auswählen"><rect width="400" height="230" fill="#1c1f45"/>${bar}
           <text x="200" y="56" font-size="8" text-anchor="middle" fill="#ccd" ${F}>SCHRITT 1/4</text><text x="200" y="76" font-size="14" font-weight="700" text-anchor="middle" fill="#fff" ${F}>Quelle auswählen</text>
