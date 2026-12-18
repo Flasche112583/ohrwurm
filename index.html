@@ -68,6 +68,11 @@
   .sp .sub{margin:22px 0 12px;font-size:18px;color:var(--ink-soft)}
   .sp .sub:first-of-type{margin-top:0}
   #amTabs{margin:0 0 14px}
+  .dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:130px;padding:18px;box-sizing:border-box;border:2.5px dashed var(--ink);border-radius:16px;background:var(--sheet);text-align:center;cursor:pointer;transition:background .15s}
+  .dropzone svg{width:34px;height:34px;color:var(--ink)}
+  .dropzone b{font-size:18px}
+  .dropzone span{font-size:14px;color:var(--ink-soft)}
+  .dropzone:hover,.dropzone.over{background:var(--marker)}
   .dzlead{margin:0 0 6px;font-weight:600;font-size:17px}
   #dzLink{flex:1 1 240px;min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-size:16px;color:inherit}
   .spback{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;margin-bottom:12px}
@@ -370,7 +375,7 @@
         <svg viewBox="0 0 400 130" role="img" aria-label="ZIP-Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="20" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">ZIP</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV oder ZIP hochladen</text></svg></div></div>
       <div class="acts">
         <a class="filebtn" href="https://exportify.net" target="_blank" rel="noopener">Exportify öffnen</a>
-        <label class="filebtn">CSV oder ZIP hochladen<input type="file" id="plFile" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
+        <label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
       </div>
     </div>
     <div class="sp hidden" id="amPanel">
@@ -396,7 +401,7 @@
           <rect x="112" y="62" width="156" height="34" rx="12" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
       <div class="step"><b>3</b><div><p>Die Textdatei hier hochladen. Oder auf die Seite ziehen.</p><svg viewBox="0 0 400 130" role="img" aria-label="Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="18" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">TXT</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV oder ZIP hochladen</text></svg></div></div>
       <div class="acts">
-        <label class="filebtn">Datei hochladen<input type="file" id="plFile2" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
+        <label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile2" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
       </div>
       </div>
       <div id="amOther" class="hidden">
@@ -415,7 +420,7 @@
           <rect x="144" y="90" width="112" height="68" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
       <div class="step"><b>3</b><div><p>Die CSV-Datei hier hochladen. Oder auf die Seite ziehen.</p><svg viewBox="0 0 400 130" role="img" aria-label="Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="18" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV oder ZIP hochladen</text></svg></div></div>
       <div class="acts">
-        <label class="filebtn">Datei hochladen<input type="file" id="plFile3" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
+        <label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile3" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
         <a class="filebtn" href="https://www.tunemymusic.com/de/transfer" target="_blank" rel="noopener">TuneMyMusic öffnen</a>
       </div>
       </div>
@@ -1155,7 +1160,7 @@ function genreChanged() {
   else if (anyPl) $("plMsg").textContent = `${basePool().length} Songs aus ${PLAYLISTS.length} Playlists`;
   updateHint(); updateBest(); if (SONGS.length) prepareNext();
 }
-const plNote = t => { $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); $("plDel").classList.add("hidden"); };
+const plNote = t => { $("plSec").classList.remove("hidden"); $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); $("plDel").classList.add("hidden"); };
 $("plDel").onclick = removePlaylist;
 // CSV (z. B. von Exportify): Spalten "Track Name" und "Artist Name(s)". Trennzeichen , oder ; werden erkannt.
 function parseCsv(text) {
@@ -1238,14 +1243,16 @@ async function loadFiles(files) {
 {
   let depth = 0;
   const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
-  const ok = e => hasFiles(e) && !$("setup").classList.contains("hidden");
+  const ok = e => hasFiles(e) && (!$("setup").classList.contains("hidden") || !$("services").classList.contains("hidden"));
   addEventListener("dragenter", e => { if (!ok(e)) return; e.preventDefault(); depth++; $("dropOv").classList.remove("hidden"); });
   addEventListener("dragover", e => { if (ok(e)) e.preventDefault(); });
   addEventListener("dragleave", e => { if (!ok(e)) return; if (--depth <= 0) { depth = 0; $("dropOv").classList.add("hidden"); } });
   addEventListener("drop", e => {
     if (!hasFiles(e)) return;
     e.preventDefault(); depth = 0; $("dropOv").classList.add("hidden");
-    if (!$("setup").classList.contains("hidden")) loadFiles([...e.dataTransfer.files].filter(f => /\.(csv|txt|zip)$/i.test(f.name)));
+    const fs = [...e.dataTransfer.files].filter(f => /\.(csv|txt|zip)$/i.test(f.name));
+    if (!fs.length) return plNote("Bitte eine CSV-, TXT- oder ZIP-Datei nehmen.");
+    loadFiles(fs); show("setup");
   });
 }
 const svcOpen = id => { $("svcGrid").classList.toggle("hidden", !!id); document.querySelectorAll("#services .sp").forEach(x => x.classList.toggle("hidden", x.id !== id)); window.scrollTo(0, 0); };
@@ -1325,7 +1332,7 @@ $("plFile").onchange = $("plFile2").onchange = $("plFile3").onchange = e => { co
       <div class="step"><b>3</b><div><p>Die CSV-Datei hier hochladen. Oder auf die Seite ziehen.</p>
         <svg viewBox="0 0 400 130" role="img" aria-label="Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="18" font-weight="800" text-anchor="middle" fill="#1b2a8f" ${F}>CSV</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" ${F}>Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" ${F}>CSV oder ZIP hochladen</text></svg></div></div>
       <div class="acts">
-        <label class="filebtn">Datei hochladen<input type="file" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
+        <label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
         <a class="filebtn" href="https://www.tunemymusic.com/de/transfer" target="_blank" rel="noopener">TuneMyMusic öffnen</a>
       </div>
     </div>`;
@@ -1341,6 +1348,10 @@ $("plFile").onchange = $("plFile2").onchange = $("plFile3").onchange = e => { co
   $("azBtn").onclick = () => svcOpen("azPanel");
   $("tdBtn").onclick = () => svcOpen("tdPanel");
 }
+document.querySelectorAll(".dropzone").forEach(z => {
+  ["dragenter", "dragover"].forEach(t => z.addEventListener(t, () => z.classList.add("over")));
+  ["dragleave", "drop"].forEach(t => z.addEventListener(t, () => z.classList.remove("over")));
+});
 $("addBtn").onclick = () => { svcOpen(null); show($("services").classList.contains("hidden") ? "services" : "setup"); };
 
 /* Kein Zoom durch Doppeltippen oder Zwicken (iPhone/iPad): CSS allein reicht in Safari nicht immer */
