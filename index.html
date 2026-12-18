@@ -31,6 +31,8 @@
     animation:stretch 1.1s cubic-bezier(.2,.8,.2,1) .15s both}
   .big-title span{display:block;color:var(--hit)}
   body.on-setup header h1{visibility:hidden}
+  body.on-services header h1{font-size:22px;line-height:1.15;font-variation-settings:"wdth" 110;animation:none}
+  @media (min-width:700px){body.on-services header h1{font-size:30px}}
   .recs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   .recs div{padding:2px 2px 0}
   .recs b{display:block;font-size:44px;line-height:1;font-weight:800;font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums}
@@ -1016,6 +1018,7 @@ function show(id) {
   window.scrollTo(0, 0);
   document.body.classList.toggle("on-setup", id === "setup");
   document.body.classList.toggle("on-services", id === "services");
+  document.querySelector("header h1").textContent = id === "services" ? "Eigene Playlist hinzufügen" : "Ohrwurm";
   if (id === "setup") renderRecs();
   $("hud").classList.toggle("hidden", id === "setup" || id === "services");
 }
