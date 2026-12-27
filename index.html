@@ -1182,6 +1182,8 @@ function parseCsv(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
+// "(feat. X)", "[feat. X]", "(with X)" am Titel weglassen: Spieler tippen nur den Songnamen
+const cleanTitle = t => t.replace(/\s*[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]/gi, "").replace(/\s+/g, " ").trim() || t;
 // Eine CSV-Datei in { id, name, tracks } umwandeln (null, wenn nicht lesbar)
 function csvToPlaylist(text, fileName) {
   const rows = parseCsv(text);
@@ -1191,7 +1193,7 @@ function csvToPlaylist(text, fileName) {
   if (ti < 0 || ai < 0) return null;
   const seen = new Set(), tracks = [];
   for (const r of rows) {
-    const t = (r[ti] || "").trim(), a = (r[ai] || "").trim().replace(/\s*;\s*/g, ", ");
+    const t = cleanTitle((r[ti] || "").trim()), a = (r[ai] || "").trim().replace(/\s*;\s*/g, ", ");
     const k = norm(t + " " + a);
     if (t && a && !seen.has(k)) { seen.add(k); tracks.push([t, a]); }
   }
@@ -1296,7 +1298,7 @@ async function addDeezer() {
       const page = await deezerJsonp(`playlist/${id}/tracks?limit=100&index=${i}`);
       if (page.error) return msg("Playlist nicht gefunden oder nicht öffentlich.");
       for (const t of page.data || []) {
-        const title = (t.title_short || t.title || "").trim(), artist = (t.artist?.name || "").trim(), k = norm(title + " " + artist);
+        const title = cleanTitle((t.title_short || t.title || "").trim()), artist = (t.artist?.name || "").trim(), k = norm(title + " " + artist);
         if (title && artist && !seen.has(k)) { seen.add(k); tracks.push([title, artist]); }
       }
       msg(`Lade … ${tracks.length} Songs`);
