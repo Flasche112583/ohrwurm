@@ -193,11 +193,17 @@
   .lsec:disabled{opacity:.5}
   .ljoin{display:flex;gap:10px;margin-top:10px}
   .ljoin input{flex:1;width:0;min-height:56px;border:2px solid var(--ink);border-radius:12px;background:var(--sheet);padding:0 14px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
-  .ljoin .lsec{width:150px;flex:none}
+  .ljoin .lsec{width:130px;flex:none}
+  .ljoin .lscanbtn{width:56px;display:grid;place-items:center;padding:0}
+  .lscanbtn svg{width:28px;height:28px}
+  .lvideo{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000}
   .chip{min-height:40px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:15px}
   .lleave{display:block;margin:18px auto 0;border-color:var(--line)}
   .lcode{text-align:center;background:var(--sheet);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px 16px;margin-top:6px}
-  .lcode b{display:block;font-size:min(22vw,92px);line-height:1.1;font-weight:800;font-variation-settings:"wdth" 125;letter-spacing:.04em}
+  .lcode{display:flex;align-items:center;justify-content:center;gap:16px}
+  .lqr{flex:none;width:clamp(120px,36vw,176px);aspect-ratio:1;background:#fff;border-radius:10px}
+  .lqr svg{display:block;width:100%;height:100%}
+  .lcode b{display:block;font-size:min(12vw,68px);line-height:1.1;font-weight:800;font-variation-settings:"wdth" 125;letter-spacing:.04em}
   .lhead{display:block;font-size:14px;font-weight:700;color:var(--ink-soft);margin:18px 0 8px}
   .lplayers{list-style:none;margin:0;padding:2px 16px;background:var(--sheet);border:1.5px solid var(--line);border-radius:16px}
   .lplayers li{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1.5px dashed var(--line);font-weight:600;font-size:18px}
@@ -379,6 +385,7 @@
       <button class="lsec" id="lCreate" disabled>Lobby erstellen</button>
       <form class="ljoin" id="lJoinForm">
         <input id="lCodeIn" maxlength="4" placeholder="Code" aria-label="Lobby-Code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="button" class="lsec lscanbtn hidden" id="lScanBtn" aria-label="QR-Code scannen" title="QR-Code scannen" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="lsec" id="lJoin" disabled>Beitreten</button>
       </form>
       <p class="hint hidden" id="lMsg" aria-live="polite"></p>
@@ -577,7 +584,7 @@
 
   <!-- ===== Lobby: mehrere Spieler, gleiche Songs (lobby.js) ===== -->
   <section id="lroom" class="hidden">
-    <div class="lcode"><b id="lCode"></b><button class="chip" id="lCopy">Link kopieren</button></div>
+    <div class="lcode"><div><b id="lCode"></b><button class="chip" id="lCopy">Link kopieren</button></div><div id="lQr" class="lqr" role="img" aria-label="QR-Code zum Beitreten"></div></div>
     <h3 class="lhead">Spieler <span id="lCount"></span></h3>
     <ul class="lplayers" id="lPlayers"></ul>
     <div class="lset"><b id="lSummary"></b><button class="chip" id="lSetBtn">Einstellungen</button></div>
@@ -622,6 +629,12 @@
   <form method="dialog" class="lname"><input id="lNameIn" maxlength="12" aria-label="Dein Name" autocomplete="nickname"><div class="actions"><button class="main">Weiter</button></div></form>
 </dialog>
 
+<dialog id="lScan" tabindex="-1">
+  <h2>QR-Code scannen</h2>
+  <video class="lvideo" id="lVideo" muted playsinline></video>
+  <p class="hint" id="lScanMsg" aria-live="polite"></p>
+  <form method="dialog" class="actions"><button class="main">Abbrechen</button></form>
+</dialog>
 <dialog id="lSet" tabindex="-1">
   <h2>Einstellungen</h2>
   <div class="lrow" id="lLevelRow"><span class="lhead">Schwierigkeit</span><div class="tabs" id="lLevels"></div></div>
@@ -1646,6 +1659,7 @@ window.OW = {
 })();
 }
 </script>
+<script src="vendor/qrcode.js"></script>
 <script src="lobby.js"></script>
 </body>
 </html>
