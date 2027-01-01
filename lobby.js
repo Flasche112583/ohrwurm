@@ -7,7 +7,7 @@ const OFF = location.hostname === "ohrwurm-spiel.pages.dev";
 
 // Adresse des Lobby-Servers (Cloudflare Worker "ohrwurm-lobby"). Beim Testen auf dem eigenen Rechner: wrangler dev.
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
-const SERVER = LOCAL ? "ws://127.0.0.1:8787" : "wss://ohrwurm-lobby.johann-ziemann.workers.dev";
+const SERVER = LOCAL ? "ws://127.0.0.1:8787" : "";   // Adresse steht vorerst nur in der Testversion
 const CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // ohne die verwechselbaren 0/O und 1/I/L
 const SONGS_PER_GAME = 10, SPARE = 2;
 
