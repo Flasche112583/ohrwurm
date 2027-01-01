@@ -28,11 +28,17 @@ const find = (s, token) => s.players.find(p => p.token === token);
 const isHost = (s, token) => s.hostToken === token;
 const err = error => ({ error });
 
+// Playlists liegen nur im Browser des Hosts: Mit einem neuen Host gilt eine gewählte Playlist nicht mehr
+function makeHost(s, token) {
+  s.hostToken = token;
+  if (s.settings.pl) s.settings = { genre: "alle", label: "Alle", level: s.settings.level, pl: false };
+}
+
 // Wenn der Host weg ist, wird der am längsten anwesende Spieler Host
 export function fixHost(s, online) {
   if (s.hostToken && online.has(s.hostToken)) return;
   const next = s.players.find(p => online.has(p.token) && !p.left);
-  if (next) s.hostToken = next.token;
+  if (next) makeHost(s, next.token);
 }
 
 export function join(s, { token, name }, online) {
@@ -55,6 +61,15 @@ export function setSettings(s, token, v) {
   const genre = String(v?.genre || "").slice(0, 60), label = String(v?.label || "").slice(0, 40);
   if (!genre || !label) return err("bad");
   s.settings = { genre, label, level: LEVELS.includes(v.level) ? v.level : s.settings.level, pl: !!v.pl };
+  return {};
+}
+
+// Der Host gibt sein Amt im Warteraum an einen anderen Spieler ab
+export function passHost(s, token, id, online) {
+  if (!isHost(s, token) || s.phase !== "lobby") return err("no");
+  const p = s.players.find(p => p.id === id);
+  if (!p || p.token === token || p.left || !online.has(p.token)) return err("bad");
+  makeHost(s, p.token);
   return {};
 }
 
