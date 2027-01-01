@@ -134,3 +134,20 @@ test("Verbindung aller weg: Löschen erst nach 2 Minuten, Wiederkommen rettet di
   G.advance(s, 5000, new Set());
   assert.equal(G.shouldDestroy(s, 5000 + G.T.emptyMs, new Set()), true);
 });
+
+test("Host weitergeben: nur der Host, nur im Warteraum, Playlist-Wahl fällt weg", () => {
+  const { s, online } = lobby(3);
+  const [a, b, c] = s.players;
+  G.setSettings(s, a.token, { genre: "pl:x", label: "Mein Mix", level: "leicht", pl: true });
+  assert.equal(G.passHost(s, b.token, c.id, online).error, "no");
+  assert.equal(G.passHost(s, a.token, a.id, online).error, "bad");
+  assert.equal(G.passHost(s, a.token, "p99", online).error, "bad");
+  assert.deepEqual(G.passHost(s, a.token, b.id, online), {});
+  assert.equal(s.hostToken, b.token);
+  assert.deepEqual(s.settings, { genre: "alle", label: "Alle", level: "leicht", pl: false });
+  assert.equal(G.passHost(s, a.token, c.id, online).error, "no");
+  online.delete(c.token);
+  assert.equal(G.passHost(s, b.token, c.id, online).error, "bad");
+  s.phase = "guess";
+  assert.equal(G.passHost(s, b.token, a.id, online).error, "no");
+});

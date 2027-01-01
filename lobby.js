@@ -75,7 +75,8 @@ function leave(message) {
 }
 
 function enter(newCode, create) {
-  code = newCode; st = null; retry = 0; sentSettings = false; note("");
+  code = newCode; st = null; retry = 0; note("");
+  sentSettings = !create;   // nur wer die Lobby erstellt, bringt die Auswahl vom Startbildschirm mit
   clearInterval(pingT); pingT = setInterval(() => {
     if (ws?.readyState !== 1) return;
     if (Date.now() - lastPong > 45000) ws.close(); else ws.send("ping");
@@ -143,7 +144,7 @@ function room() {
   drawQr(st.code);
   $("lCount").textContent = `· ${st.players.length} von 8`;
   $("lPlayers").innerHTML = st.players.map(p =>
-    `<li><span class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></span>${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : ""}</li>`).join("");
+    `<li><span class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></span>${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : isHost() && p.online ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}</li>`).join("");
   const s = st.settings;
   $("lSummary").textContent = s.pl ? s.label : `${s.label} · ${OW.LEVELS.find(l => l[0] === s.level)[1]}`;
   $("lSetBtn").classList.toggle("hidden", !isHost());
@@ -263,6 +264,10 @@ $("lJoinForm").onsubmit = e => {
 };
 $("lSetBtn").onclick = () => { draft = { genre: st.settings.genre, level: st.settings.level }; drawSettings(); $("lSet").showModal(); $("lSet").focus(); };
 $("lSetOk").onclick = () => $("lSet").close();
+$("lPlayers").onclick = e => {
+  const b = e.target.closest("[data-host]");
+  if (b && !starting) send({ type: "host", id: b.dataset.host });
+};
 $("lCopy").onclick = async () => {
   const url = joinUrl(st.code);
   try { await navigator.clipboard.writeText(url); $("lCopy").textContent = "Kopiert"; }

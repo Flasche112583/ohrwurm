@@ -91,6 +91,7 @@ export class Lobby extends DurableObject {
       const online = this.online();
       switch (m.type) {
         case "settings": r = G.setSettings(s, token, m.settings); break;
+        case "host":     r = G.passHost(s, token, m.id, online); break;
         case "start":    r = G.start(s, token, m.songs, now, online); break;
         case "ready":    r = G.ready(s, token, m.idx, now, online); break;
         case "cantload": r = G.cantLoad(s, token, m.idx, now); break;
