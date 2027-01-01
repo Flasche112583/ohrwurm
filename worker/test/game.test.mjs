@@ -114,7 +114,23 @@ test("Fremde Antworten bleiben beim Raten geheim", () => {
   assert.ok(!JSON.stringify(v).includes("token-"));
 });
 
-test("Leere Lobby wird gelöscht", () => {
-  const s = G.newLobby("ABCD", 0);
-  assert.equal(G.shouldDestroy(s, G.T.idleMs, new Set()), true);
+test("Alle haben verlassen: Lobby ist sofort weg", () => {
+  const { s, online } = lobby(2);
+  G.leave(s, tok(1), online); online.delete(tok(1));
+  assert.equal(G.abandoned(s, online), false);
+  G.leave(s, tok(2), online); online.delete(tok(2));
+  assert.equal(G.abandoned(s, online), true);
+});
+
+test("Verbindung aller weg: Löschen erst nach 2 Minuten, Wiederkommen rettet die Lobby", () => {
+  const { s, online } = lobby(1);
+  G.advance(s, 1000, online);
+  assert.equal(s.emptyAt, 0);
+  G.advance(s, 2000, new Set());
+  assert.equal(G.nextAlarm(s), 2000 + G.T.emptyMs);
+  assert.equal(G.shouldDestroy(s, 3000, new Set()), false);
+  G.advance(s, 4000, online);
+  assert.equal(s.emptyAt, 0);
+  G.advance(s, 5000, new Set());
+  assert.equal(G.shouldDestroy(s, 5000 + G.T.emptyMs, new Set()), true);
 });

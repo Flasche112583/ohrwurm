@@ -2,6 +2,8 @@
 // hier wird er nur angezeigt. Ton und Raten sind dieselben wie im Einzelspiel (Schnittstelle window.OW).
 {
 const OW = window.OW, { $, esc, store, show, STAGES } = OW;
+// Die Lobby gibt es vorerst nur in der Testversion, nicht auf der Hauptseite
+const OFF = location.hostname === "ohrwurm-spiel.pages.dev";
 
 // Adresse des Lobby-Servers (Cloudflare Worker "ohrwurm-lobby"). Beim Testen auf dem eigenen Rechner: wrangler dev.
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -288,5 +290,8 @@ function ready() {
   if (last) enter(last, false);                       // Seite neu geladen: zurück in die Lobby
   else if (link && /^[A-HJKMNP-Z2-9]{4}$/.test(link)) { $("lCodeIn").value = link; withName(() => enter(link, false)); }
 }
-if ($("startBtn").disabled) OW.ready = ready; else ready();
+if (!OFF) {
+  document.querySelector(".lbox").classList.remove("hidden");
+  if ($("startBtn").disabled) OW.ready = ready; else ready();
+}
 }

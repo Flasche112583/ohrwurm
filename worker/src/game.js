@@ -11,7 +11,8 @@ export const T = {
   guessMs: 60000,       // Zeit pro Song
   afterFirstMs: 20000,  // sobald einer fertig ist, haben die anderen höchstens noch so lange
   revealMs: 10000,      // Auflösung, danach geht es von selbst weiter
-  idleMs: 3600000,      // leere Lobby wird nach 1 Stunde gelöscht
+  idleMs: 3600000,      // wartende Lobby: ab und zu nachsehen
+  emptyMs: 120000,      // niemand verbunden: nach 2 Minuten löschen (so lange darf man neu laden oder kurz die App wechseln)
 };
 const LEVELS = ["leicht", "mittel", "schwer", "profi", "unmoeglich"];
 
@@ -19,7 +20,7 @@ export function newLobby(code, now) {
   return {
     code, created: now, phase: "lobby", hostToken: null, players: [], nextId: 1,
     settings: { genre: "hiphop", level: "mittel", label: "Hip-Hop", pl: false },
-    songs: [], spare: 0, total: 0, idx: 0, deadline: now + T.idleMs, firstDone: false, round: [], seq: 0,
+    songs: [], spare: 0, total: 0, idx: 0, deadline: now + T.idleMs, emptyAt: now + T.emptyMs, firstDone: false, round: [], seq: 0,
   };
 }
 
@@ -160,6 +161,7 @@ function toNextSong(s, now) {
 // Prüft nach jeder Änderung und bei jedem Alarm, ob es in die nächste Phase weitergeht
 export function advance(s, now, online) {
   fixHost(s, online);
+  s.emptyAt = online.size ? 0 : s.emptyAt || now + T.emptyMs;
   for (let guard = 0; guard < 6; guard++) {
     const act = onlinePlayers(s, online);
     if (s.phase === "loading") {
@@ -177,13 +179,13 @@ export function advance(s, now, online) {
   s.seq++;
 }
 
-// Wann soll der Server das nächste Mal von selbst aufwachen? Lobby und Ende: nur zum Aufräumen
-export const nextAlarm = s => s.deadline;
+// Wann soll der Server das nächste Mal von selbst aufwachen?
+export const nextAlarm = s => s.emptyAt ? Math.min(s.deadline, s.emptyAt) : s.deadline;
 
-// Aufräumen: leere Lobby nach 1 Stunde löschen
-export function shouldDestroy(s, now, online) {
-  return (s.phase === "lobby" || s.phase === "end") && now >= s.deadline && online.size === 0;
-}
+// Haben alle auf "Verlassen" getippt? Dann gibt es die Lobby sofort nicht mehr
+export const abandoned = (s, online) => online.size === 0 && s.players.every(p => p.left);
+// Sonst (Verbindung weg) erst nach der Wartezeit
+export const shouldDestroy = (s, now, online) => online.size === 0 && !!s.emptyAt && now >= s.emptyAt;
 
 // Was ein Spieler sieht. Fremde Antworten bleiben bis zur Auflösung geheim.
 export function view(s, token, now, online) {

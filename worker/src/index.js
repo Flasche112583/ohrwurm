@@ -103,6 +103,7 @@ export class Lobby extends DurableObject {
     }
     if (r?.error) { try { ws.send(JSON.stringify({ type: "error", error: r.error, soft: true })); } catch {} return; }
     const online = this.online();
+    if (m.type === "leave" && G.abandoned(s, online)) return this.destroy();
     G.advance(s, now, online);
     await this.save(s);
     this.broadcast(s, online);
@@ -122,11 +123,16 @@ export class Lobby extends DurableObject {
     this.broadcast(s, online);
   }
 
+  async destroy() {
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+
   async alarm() {
     const s = await this.ctx.storage.get("s");
     if (!s) return;
     const now = Date.now(), online = this.online();
-    if (G.shouldDestroy(s, now, online)) { await this.ctx.storage.deleteAll(); return; }
+    if (G.shouldDestroy(s, now, online)) return this.destroy();
     // Lobby/Ende mit Spielern: in einer Stunde nochmal nachsehen
     if ((s.phase === "lobby" || s.phase === "end") && now >= s.deadline) { s.deadline = now + G.T.idleMs; await this.save(s); return; }
     G.advance(s, now, online);
