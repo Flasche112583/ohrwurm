@@ -81,7 +81,7 @@ export function start(s, token, songs, now, online) {
 export function ready(s, token, idx, now, online) {
   const p = find(s, token);
   if (!p || !Number.isInteger(idx) || idx < 0 || idx >= s.total) return err("bad");
-  if (idx === p.readyIdx + 1) p.readyIdx = idx;   // nur der Reihe nach
+  p.readyIdx = Math.max(p.readyIdx, idx);   // wer einen Song verpasst hat, kann beim nächsten wieder einsteigen
   return {};
 }
 
