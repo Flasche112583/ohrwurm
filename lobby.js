@@ -23,7 +23,7 @@ let ws = null, code = null, st = null, deadline = 0, retry = 0, retryT, pingT, l
 let loads = new Map();      // "idx:songId" -> { buf } (geladene oder ladende Hörproben)
 let playing = null;         // Schlüssel des Songs, der gerade geraten wird
 let pending = null;         // abgegebenes Ergebnis, das der Server noch nicht bestätigt hat
-let starting = false, sentSettings = false, creating = false;
+let starting = false, sentSettings = false, creating = false, aborted = false;
 
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const me = () => st?.players.find(p => p.id === st.me);
@@ -46,6 +46,8 @@ function connect(create) {
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.type === "state") {
       retry = 0; creating = false; $("status").textContent = ""; session.set("lcode", code);
+      // Aus einer laufenden Partie direkt zurück in den Warteraum = abgebrochen
+      aborted = m.phase === "lobby" && (aborted || (!!st && st.phase !== "lobby" && st.phase !== "end"));
       st = m; deadline = Date.now() + m.msLeft; update();
     } else if (m.type === "error" && !m.soft) {
       if (m.error === "taken") { drop(); code = randomCode(); connect(true); }
@@ -69,6 +71,7 @@ function leave(message) {
   st = null; code = null; retry = 0; playing = null; pending = null; starting = false; loads = new Map();
   session.set("lcode", null);
   clearInterval(ticker); clearInterval(pingT); ticker = pingT = null;
+  $("lAbortDlg").close(); $("lAbort").classList.add("hidden"); aborted = false;
   $("lSet").close(); $("quitBtn").textContent = "Beenden"; $("lStrip").classList.add("hidden"); $("lBarBox").classList.add("hidden");
   OW.exit();
   note(message || "");
@@ -97,6 +100,10 @@ function withName(then) {
 function update() {
   $("lSet").open && (st.phase !== "lobby" || !isHost()) && $("lSet").close();
   document.body.classList.add("inlobby");
+  // Abbrechen kann nur der Host, und nur solange eine Partie läuft
+  const running = st.phase !== "lobby" && st.phase !== "end";
+  $("lAbort").classList.toggle("hidden", !(running && isHost()));
+  if (!(running && isHost())) $("lAbortDlg").close();
   $("quitBtn").textContent = "Verlassen";
   const inRound = st.phase === "guess";
   $("lStrip").classList.toggle("hidden", !inRound); $("lBarBox").classList.toggle("hidden", !inRound);
@@ -152,8 +159,9 @@ function room() {
   const ready = st.players.filter(p => p.online).length >= 2;
   $("lStart").disabled = !ready || starting;
   if (!starting) $("lStart").textContent = "Start";
-  $("lRoomMsg").textContent = isHost() ? "" : "Warten auf Start";
-  $("lRoomMsg").classList.toggle("hidden", isHost());
+  const msg = [aborted ? "Runde abgebrochen." : "", isHost() ? "" : "Warten auf Start"].filter(Boolean).join(" ");
+  $("lRoomMsg").textContent = msg;
+  $("lRoomMsg").classList.toggle("hidden", !msg);
 }
 
 const joinUrl = c => location.origin + location.pathname + "?lobby=" + c;
@@ -286,6 +294,8 @@ $("lStart").onclick = async () => {
   send({ type: "start", songs });
   room();
 };
+$("lAbort").onclick = () => { $("lAbortDlg").showModal(); $("lAbortDlg").focus(); };
+$("lAbortYes").onclick = () => { send({ type: "abort" }); $("lAbortDlg").close(); };
 $("lNext").onclick = () => send({ type: "next" });
 $("lAgain").onclick = () => send({ type: "again" });
 document.querySelectorAll("[data-leave]").forEach(b => { b.onclick = () => leave(); });

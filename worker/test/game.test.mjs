@@ -151,3 +151,20 @@ test("Host weitergeben: nur der Host, nur im Warteraum, Playlist-Wahl fällt weg
   s.phase = "guess";
   assert.equal(G.passHost(s, b.token, a.id, online).error, "no");
 });
+
+test("Runde abbrechen: nur der Host, alle landen im Warteraum, Punkte auf 0", () => {
+  const { s, online } = lobby(3);
+  assert.equal(G.abort(s, tok(1), 0, online).error, "no");
+  G.start(s, tok(1), songs(5), 0, online);
+  toGuess(s, online);
+  G.done(s, tok(2), 0, 0, 4000);
+  assert.equal(G.abort(s, tok(2), 4500, online).error, "no");
+  online.delete(tok(3));
+  assert.deepEqual(G.abort(s, tok(1), 5000, online), {});
+  G.advance(s, 5000, online);
+  assert.equal(s.phase, "lobby");
+  assert.equal(s.players.length, 2);
+  assert.deepEqual(s.players.map(p => p.score), [0, 0]);
+  assert.deepEqual(s.songs, []);
+  assert.deepEqual(G.start(s, tok(1), songs(5), 6000, online), {});
+});

@@ -97,6 +97,7 @@ export class Lobby extends DurableObject {
         case "cantload": r = G.cantLoad(s, token, m.idx, now); break;
         case "done":     r = G.done(s, token, m.idx, m.stage, now); break;
         case "next":     r = G.next(s, token, now); break;
+        case "abort":    r = G.abort(s, token, now, online); break;
         case "again":    r = G.again(s, token, now, online); break;
         case "leave":    r = G.leave(s, token, online); ws.serializeAttachment(null); ws.close(1000, "left"); break;
         default: return;

@@ -623,6 +623,7 @@
 
   <div id="status" aria-live="polite"></div>
 
+  <button type="button" class="chip lleave hidden" id="lAbort">Runde abbrechen</button>
 </main>
 
 <dialog id="lName" tabindex="-1">
@@ -635,6 +636,10 @@
   <video class="lvideo" id="lVideo" muted playsinline></video>
   <p class="hint" id="lScanMsg" aria-live="polite"></p>
   <form method="dialog" class="actions"><button class="main">Abbrechen</button></form>
+</dialog>
+<dialog id="lAbortDlg" tabindex="-1">
+  <h2>Runde für alle beenden?</h2>
+  <form method="dialog" class="actions"><button class="main">Weiterspielen</button><button type="button" id="lAbortYes">Ja, abbrechen</button></form>
 </dialog>
 <dialog id="lSet" tabindex="-1">
   <h2>Einstellungen</h2>

@@ -137,6 +137,14 @@ function backToLobby(s) {
   s.phase = "lobby"; s.songs = []; s.total = 0; s.idx = 0; s.round = [];
   for (const p of s.players) { p.score = 0; p.hits = 0; p.readyIdx = -1; p.res = []; }
 }
+// Der Host bricht die laufende Partie ab: alle zurück in den Warteraum
+export function abort(s, token, now, online) {
+  if (!isHost(s, token) || s.phase === "lobby" || s.phase === "end") return err("no");
+  s.players = s.players.filter(p => !p.left && online.has(p.token));
+  backToLobby(s); s.deadline = now + T.idleMs;
+  return {};
+}
+
 export function again(s, token, now, online) {
   if (!isHost(s, token) || s.phase !== "end") return err("no");
   s.players = s.players.filter(p => !p.left && online.has(p.token));
