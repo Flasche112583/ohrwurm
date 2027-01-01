@@ -160,6 +160,52 @@
   #status{margin-top:14px;font-weight:600;min-height:22px}
   footer{margin-top:40px;font-size:12px;line-height:1.5;color:var(--ink-soft);max-width:60ch}
 
+  /* Lobby */
+  .lbox{margin-top:22px;padding-top:18px;border-top:2px dashed var(--line)}
+  .lsec{min-height:56px;width:100%;border-radius:14px;border:2px solid var(--ink);background:var(--sheet);font-size:19px;font-weight:800;font-variation-settings:"wdth" 115}
+  .lsec:disabled{opacity:.5}
+  .ljoin{display:flex;gap:10px;margin-top:10px}
+  .ljoin input{flex:1;width:0;min-height:56px;border:2px solid var(--ink);border-radius:12px;background:var(--sheet);padding:0 14px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+  .ljoin .lsec{width:150px;flex:none}
+  .chip{min-height:40px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:15px}
+  .lleave{display:block;margin:18px auto 0;border-color:var(--line)}
+  .lcode{text-align:center;background:var(--sheet);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px 16px;margin-top:6px}
+  .lcode b{display:block;font-size:min(22vw,92px);line-height:1.1;font-weight:800;font-variation-settings:"wdth" 125;letter-spacing:.04em}
+  .lhead{display:block;font-size:14px;font-weight:700;color:var(--ink-soft);margin:18px 0 8px}
+  .lplayers{list-style:none;margin:0;padding:2px 16px;background:var(--sheet);border:1.5px solid var(--line);border-radius:16px}
+  .lplayers li{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1.5px dashed var(--line);font-weight:600;font-size:18px}
+  .lplayers li:last-child{border-bottom:0}
+  .ldot{width:12px;height:12px;border-radius:50%;background:var(--ink);flex:none;display:inline-block}
+  .ldot.off{background:transparent;border:2px solid var(--grid)}
+  .ltag{margin-left:auto;border:2.5px solid var(--hit);border-radius:999px;padding:0 10px;font-size:13px;font-weight:700}
+  .lset{display:flex;align-items:center;gap:12px;margin-top:18px;min-height:64px;padding:10px 14px;background:var(--sheet);border:1.5px solid var(--line);border-radius:16px}
+  .lset b{flex:1;font-size:19px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  .lbig{text-align:center;font-size:150px;line-height:1;font-weight:800;font-variation-settings:"wdth" 125;color:var(--hit);margin:60px 0 10px}
+  .lbig.small{font-size:32px;color:var(--ink)}
+  .ldots{list-style:none;padding:0;display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:18px 0}
+  .ldots li{display:flex;align-items:center;gap:6px;font-weight:600}
+  .lstrip{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+  .lstrip span{flex:none;min-height:34px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+  .lstrip span.me{border:2px solid var(--ink)}
+  .lstrip span.done{background:var(--marker);border-color:var(--ink)}
+  .lstrip span.away{opacity:.45}
+  .lbar{height:8px;border-radius:4px;background:var(--grid);margin-top:10px;overflow:hidden}
+  .lbar i{display:block;height:100%;width:0;background:var(--ink)}
+  .ltable{width:100%;border-collapse:collapse;margin-top:14px;font-weight:600}
+  .ltable th{font-size:13px;color:var(--ink-soft);text-align:left;font-weight:700}
+  .ltable td{padding:8px 0;border-bottom:1.5px dashed var(--line)}
+  .ltable th:nth-child(n+3),.ltable td:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+  .ltable tr.me td{font-weight:800}
+  .lwin{font-size:48px;line-height:1.05;margin:16px 0 0;font-weight:800;font-variation-settings:"wdth" 120;overflow-wrap:anywhere}
+  .lrank{list-style:none;padding:2px 16px;margin:18px 0 8px;background:var(--sheet);border:1.5px solid var(--line);border-radius:16px}
+  .lrank li{display:flex;gap:14px;align-items:center;min-height:52px;border-bottom:1.5px dashed var(--line);font-weight:700;font-size:20px}
+  .lrank li:last-child{border-bottom:0}
+  .lrank li b{margin-left:auto;font-variant-numeric:tabular-nums}
+  .lrow{margin-bottom:6px}
+  .lname input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:var(--sheet)}
+  body.lwait #guessRow,body.lwait .player{display:none}
+  body.inlobby #statsBtn{display:none}
+
   /* Statistik */
   dialog{border:0;border-radius:18px;padding:22px 20px 20px;max-width:420px;width:calc(100% - 28px);background:var(--sheet);color:var(--ink)}
   dialog:focus,dialog button:focus,dialog button:focus-visible{outline:none}
@@ -313,12 +359,22 @@
     </div>
     <button class="start" id="startBtn" disabled>Lade Songs…</button>
     <p class="hint hidden" id="bestLine"></p>
+    <div class="lbox hidden">
+      <button class="lsec" id="lCreate" disabled>Lobby erstellen</button>
+      <form class="ljoin" id="lJoinForm">
+        <input id="lCodeIn" maxlength="4" placeholder="Code" aria-label="Lobby-Code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="lsec" id="lJoin" disabled>Beitreten</button>
+      </form>
+      <p class="hint hidden" id="lMsg" aria-live="polite"></p>
+    </div>
   </section>
 
   <div id="dropOv" class="hidden" aria-hidden="true">Zum Laden loslassen</div>
 
   <section id="game" class="hidden">
     <div class="gamebar"><span id="roundInfo"></span><button class="quit" id="quitBtn">Beenden</button></div>
+    <div class="lstrip hidden" id="lStrip"></div>
+    <div class="lbar hidden" id="lBarBox" aria-label="Zeit"><i id="lBar"></i></div>
     <div class="chart" id="chart"><canvas id="wave" aria-hidden="true"></canvas></div>
     <div class="marks" id="marks"></div>
 
@@ -365,9 +421,60 @@
     </div>
   </section>
 
+  <!-- ===== Lobby: mehrere Spieler, gleiche Songs (lobby.js) ===== -->
+  <section id="lroom" class="hidden">
+    <div class="lcode"><b id="lCode"></b><button class="chip" id="lCopy">Link kopieren</button></div>
+    <h3 class="lhead">Spieler <span id="lCount"></span></h3>
+    <ul class="lplayers" id="lPlayers"></ul>
+    <div class="lset"><b id="lSummary"></b><button class="chip" id="lSetBtn">Einstellungen</button></div>
+    <button class="start" id="lStart">Start</button>
+    <p class="hint hidden" id="lRoomMsg" aria-live="polite"></p>
+    <button class="chip lleave" data-leave>Verlassen</button>
+  </section>
+
+  <section id="lcount" class="hidden">
+    <div class="lbig" id="lNum" aria-live="assertive"></div>
+    <ul class="ldots" id="lDots" aria-label="Bereit"></ul>
+    <button class="chip lleave" data-leave>Verlassen</button>
+  </section>
+
+  <section id="lreveal" class="hidden">
+    <div class="result">
+      <h2 id="lResTitle"></h2>
+      <p class="song" id="lResSong"></p>
+      <p class="artist" id="lResArtist"></p>
+      <div class="credit" id="lResCredit"></div>
+    </div>
+    <table class="ltable"><thead><tr><th>Name</th><th>gehört</th><th>Punkte</th><th>Gesamt</th></tr></thead><tbody id="lRows"></tbody></table>
+    <div class="lbar"><i id="lRevBar"></i></div>
+    <button class="start hidden" id="lNext">Nächster Song</button>
+    <button class="chip lleave" data-leave>Verlassen</button>
+  </section>
+
+  <section id="lend" class="hidden">
+    <h2 class="lwin" id="lWin"></h2>
+    <ol class="lrank" id="lRank"></ol>
+    <div class="credit">Hörproben bereitgestellt von iTunes</div>
+    <button class="start hidden" id="lAgain">Nochmal</button>
+    <button class="chip lleave" data-leave>Verlassen</button>
+  </section>
+
   <div id="status" aria-live="polite"></div>
 
 </main>
+
+<dialog id="lName" tabindex="-1">
+  <h2>Dein Name</h2>
+  <form method="dialog" class="lname"><input id="lNameIn" maxlength="12" aria-label="Dein Name" autocomplete="nickname"><div class="actions"><button class="main">Weiter</button></div></form>
+</dialog>
+
+<dialog id="lSet" tabindex="-1">
+  <h2>Einstellungen</h2>
+  <div class="lrow" id="lLevelRow"><span class="lhead">Schwierigkeit</span><div class="tabs" id="lLevels"></div></div>
+  <div class="lrow"><span class="lhead">Genre</span><div class="tabs" id="lGenres"></div></div>
+  <div class="lrow hidden" id="lPlRow"><span class="lhead">Deine Playlists</span><div class="tabs" id="lPls"></div></div>
+  <div class="actions"><button class="main" id="lSetOk">Fertig</button></div>
+</dialog>
 
 <dialog id="stats" tabindex="-1">
   <h2>Deine Statistik</h2>
@@ -849,6 +956,8 @@ function next() {
 
 function finish(won) {
   done = true; stopPlay();
+  // Lobby: Auflösung erst, wenn alle fertig sind. Nur das Ergebnis melden (persönliche Rekorde bleiben unberührt).
+  if (game.mode === "lobby") { reportPlay(current, won ? stage : -1); render(); window.OW.onFinish?.(won ? stage : -1); return; }
   stats.played++;
   if (won) { stats.won++; stats.streak++; stats.dist[stage]++; stats.best = Math.max(stats.best, stats.streak); }
   else stats.streak = 0;
@@ -881,7 +990,7 @@ function finish(won) {
 // Welcher Bildschirm ist sichtbar? setup = Start, game = raten, reveal = Auflösung, over = Endergebnis
 function show(id) {
   if (id === "setup") $("status").textContent = "";
-  ["setup", "game", "reveal", "over"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  ["setup", "game", "reveal", "over", "lroom", "lcount", "lreveal", "lend"].forEach(x => $(x).classList.toggle("hidden", x !== id));
   window.scrollTo(0, 0);
   document.body.classList.toggle("on-setup", id === "setup");
   if (id === "setup") renderRecs();
@@ -900,6 +1009,7 @@ function afterReveal() { if (isOver()) gameOver(); else newSong(); }
 function updateHud() {
   if (!game) return;
   const { mode, n, score, lives, hits } = game;
+  if (mode === "lobby") return;
   $("roundInfo").textContent = mode === "runden" ? `Song ${n} von ${ROUNDS}` : mode === "leben" ? `Song ${n}` : "Herausforderung";
   $("hud").innerHTML =
     mode === "runden" ? `${score} Punkte` :
@@ -923,6 +1033,7 @@ function gameOver() {
   $("againBtn").focus();
 }
 function quit() {
+  if (game?.mode === "lobby") { window.OW.onQuit?.(); return; }
   if (game && game.recap.length && game.mode !== "single") { gameOver(); return; }
   stopPlay(); game = null; show("setup");
 }
@@ -1180,6 +1291,62 @@ document.addEventListener("keydown", e => {
   else if (!$("over").classList.contains("hidden")) { e.preventDefault(); startGame(game.mode); }
 });
 
+/* ================= Schnittstelle für die Lobby (lobby.js) ================= */
+window.OW = {
+  query: location.search,
+  $, esc, store, show, LEVELS, BASE_GENRES, ALL_PL, STAGES, POINTS,
+  opt: () => opt, playlists: () => PLAYLISTS, startS,
+  // Songs für eine Lobby-Partie würfeln (so wie im Einzelspiel: Genre + Schwierigkeit bzw. Playlist)
+  async pickSongs(genre, level, count, progress) {
+    const old = [opt.genre, opt.level];
+    opt.genre = genre; opt.level = level;
+    const list = [...pool()].filter(s => !bad.has(s.path));
+    [opt.genre, opt.level] = old;
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    list.sort((a, b) => recent.includes(a.path) - recent.includes(b.path));
+    const out = [];
+    for (const s of list) {
+      if (out.length >= count) break;
+      // Playlist-Songs: nur der Host sucht die Hörprobe bei Apple und schickt die Adresse mit
+      if (s.custom && !s.preview && !(await resolveCustom(s))) { if (Date.now() < itBlockedUntil) break; continue; }
+      out.push({ id: s.path, title: s.title, artist: s.artist, preview: s.preview, link: s.link });
+      progress?.(out.length);
+    }
+    return out;
+  },
+  // Aus den Angaben der Lobby wieder einen Song wie im Spiel machen
+  song(x) {
+    const mine = SONGS.find(s => s.path === x.id && !s.custom);
+    if (mine) return mine;
+    return { path: x.id, artist: x.artist, title: x.title, preview: x.preview, link: x.link, custom: true, words: norm(x.title + " " + x.artist).split(" ") };
+  },
+  // Titel für die Suchvorschläge ergänzen (Playlist-Songs kennen die Mitspieler sonst nicht)
+  suggest(list) {
+    for (const x of list) if (!EXTRA.some(e => e.title === x.title && e.artist === x.artist) && !SONGS.some(e => e.title === x.title && e.artist === x.artist))
+      EXTRA.push({ path: "x", artist: x.artist, title: x.title, words: norm(x.title + " " + x.artist).split(" ") });
+  },
+  async load(song) {
+    const buf = await load(song);
+    if (!buf) cache.delete(song.path);
+    return buf;
+  },
+  drop(id) { if (id !== current?.path) cache.delete(id); },
+  // Einen Song zum Raten starten; finished = schon abgegeben (z. B. nach Neuladen der Seite)
+  play(song, buf, info, finished) {
+    stopPlay(); done = !!finished; stage = 0; tries = [];
+    game = { mode: "lobby", recap: [] };
+    current = song; current.buf = buf;
+    recent = [song.path, ...recent].slice(0, 40); store.set("recent", recent);
+    show("game");
+    $("roundInfo").textContent = info; $("guess").value = ""; closeSugg(); $("status").textContent = ""; $("playBtn").disabled = false;
+    render(); focusGuess();
+  },
+  waiting(on) { document.body.classList.toggle("lwait", !!on); },
+  hud(points) { const el = $("hud"); el.classList.remove("hidden"); el.textContent = points + " Punkte"; },
+  stop() { stopPlay(); },
+  exit() { stopPlay(); game = null; current = null; document.body.classList.remove("lwait", "inlobby"); show("setup"); prepareNext(); },
+};
+
 (async () => {
   try {
     const rows = await (await fetch("songs.json")).json();
@@ -1194,6 +1361,7 @@ document.addEventListener("keydown", e => {
   const forced = h.get("s") && SONGS.find(x => x.path === h.get("s"));
   history.replaceState(null, "", location.pathname);
   $("startBtn").disabled = false; $("startBtn").textContent = "Los geht's";
+  window.OW.ready?.();
   // Link von einem Freund: direkt diesen einen Song spielen
   if (forced) { startGame("single", forced); return; }
   // Ersten Song schon laden, während du noch auswählst
@@ -1201,5 +1369,6 @@ document.addEventListener("keydown", e => {
 })();
 }
 </script>
+<script src="lobby.js"></script>
 </body>
 </html>
