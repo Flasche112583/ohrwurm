@@ -388,6 +388,19 @@ let GENRES = BASE_GENRES;
 // nach 0, 1, 2, 3, 4 Fehlversuchen. Der Ausschnitt startet kurz nach dem Anfang der Hörprobe
 // (Apple blendet die ersten Momente ein).
 const START_MS = 1500;
+// Manche Hörproben beginnen mit Stille oder ganz leisem Ton. Dann startet der Ausschnitt erst am
+// ersten hörbaren Ton (mindestens bei START_MS), sonst wären 0,1 / 0,3 / 1 s einfach leer.
+// Es bleibt immer Platz für die längste Stufe (12 s).
+function startS(buf) {
+  if (buf._start != null) return buf._start;
+  const sr = buf.sampleRate, chs = [...Array(Math.min(2, buf.numberOfChannels))].map((_, i) => buf.getChannelData(i));
+  const from = Math.floor(START_MS / 1000 * sr); let first = -1;
+  for (let i = from; i < buf.length && first < 0; i++) for (const d of chs) if (Math.abs(d[i]) > 0.01) { first = i; break; }
+  let t = START_MS / 1000;
+  if (first < 0) t = START_MS / 1000; else t = Math.max(t, first / sr - 0.02);
+  t = Math.min(t, Math.max(START_MS / 1000, buf.duration - 12.5));
+  return (buf._start = t);
+}
 const STAGES = [0.1, 0.3, 1, 4, 12];
 // Punkte im Runden-Modus: erkannt nach 0, 1, 2, 3, 4 Fehlversuchen
 const POINTS = [100, 80, 60, 40, 20];
@@ -644,10 +657,10 @@ function clipUrl(buf, from, len) {
 let clipSrc = null;
 function playMedia() {
   if (!player) { player = new Audio(); player.setAttribute("playsinline", ""); player.preload = "auto"; }
-  const len = done ? Math.max(0, current.buf.duration - START_MS / 1000) : stages()[stage];
+  const len = done ? Math.max(0, current.buf.duration - startS(current.buf)) : stages()[stage];
   stopAt = len * 1000;
   if (clipSrc) URL.revokeObjectURL(clipSrc);
-  clipSrc = clipUrl(current.buf, START_MS / 1000, len);
+  clipSrc = clipUrl(current.buf, startS(current.buf), len);
   player.src = clipSrc;
   const mine = clipSrc;
   player.onended = () => { if (playing && clipSrc === mine) stopPlay(true); };
@@ -681,7 +694,7 @@ function play() {
     }
   }, 600);
   $("status").textContent = "";
-  const len = done ? Math.max(0, current.buf.duration - START_MS / 1000) : stages()[stage];
+  const len = done ? Math.max(0, current.buf.duration - startS(current.buf)) : stages()[stage];
   stopAt = len * 1000;
   src = c.createBufferSource(); src.buffer = current.buf;
   // Ganz kurze Ein-/Ausblendung (3 ms), damit es beim Abschneiden nicht knackt
@@ -689,7 +702,7 @@ function play() {
   const t = c.currentTime + 0.03, end = t + len;
   gainNode.gain.setValueAtTime(0, t); gainNode.gain.linearRampToValueAtTime(1, t + 0.003);
   gainNode.gain.setValueAtTime(1, Math.max(t + 0.003, end - 0.003)); gainNode.gain.linearRampToValueAtTime(0, end);
-  src.start(t, START_MS / 1000, len);
+  src.start(t, startS(current.buf), len);
   setTimeout(() => dbg(`nach 0,3 s: ctx=${c.state} zeit=${c.currentTime.toFixed(2)}`), 300);   // startet bei t, ab Sekunde 1,5 der Probe, spielt genau len Sekunden
   const mine = src;
   src.onended = () => { if (playing && src === mine) stopPlay(true); };
@@ -740,7 +753,7 @@ const BAR = 3;   // ein Balken alle 3 Pixel
 function getPeaks(cols) {
   const key = current.path + "|" + cols;
   if (peaksKey === key) return peaks;
-  const buf = current.buf, d = buf.getChannelData(0), sr = buf.sampleRate, off = START_MS / 1000;
+  const buf = current.buf, d = buf.getChannelData(0), sr = buf.sampleRate, off = startS(buf);
   peaks = new Float32Array(cols); let top = 0;
   for (let c = 0; c < cols; c++) {
     let a = Math.floor((off + xToTime(c / cols)) * sr), b = Math.max(a + 1, Math.floor((off + xToTime((c + 1) / cols)) * sr));
