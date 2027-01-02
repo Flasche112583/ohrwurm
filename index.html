@@ -243,6 +243,24 @@
   .lrow{margin-bottom:6px}
   .lname input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:var(--sheet)}
   body.lwait #guessRow,body.lwait .player{display:none}
+  /* Live mitfiebern: was die anderen gerade tun */
+  body:not(.lwait) .llive{display:none}
+  .llive{list-style:none;margin:14px 0 6px;padding:0}
+  .llive li{display:grid;grid-template-columns:minmax(0,1fr) auto 5.5em;align-items:center;gap:10px;min-height:46px;border-bottom:1.5px dashed var(--grid);font-weight:700}
+  .llive .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .llive .c{display:flex;gap:5px}
+  .llive i{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--grid);background:var(--sheet);display:grid;place-items:center}
+  .llive i.s::after{content:"";width:10px;height:2.5px;background:currentColor;opacity:.4}
+  .llive i svg{width:18px;height:18px;fill:none;stroke-width:2.6;stroke-linecap:round}
+  .llive i.x svg{stroke:var(--ink)}
+  .llive i.o{border-color:var(--hit)}
+  .llive i.o svg{stroke:var(--hit)}
+  .llive i.now{border:2.5px solid var(--ink);animation:llive 1s ease-in-out infinite alternate}
+  .llive .r{text-align:right;font-size:14px;opacity:.75}
+  .llive li.got .r{color:var(--hit);opacity:1}
+  @media (max-width:380px){.llive i{width:22px;height:22px}.llive .c{gap:3px}}
+  @keyframes llive{to{opacity:.3}}
+  @media (prefers-reduced-motion:reduce){.llive i.now{animation:none}}
   body.inlobby #statsBtn{display:none}
 
   /* Statistik */
@@ -548,6 +566,7 @@
     <div class="lbar hidden" id="lBarBox" aria-label="Zeit"><i id="lBar"></i></div>
     <div class="chart" id="chart"><canvas id="wave" aria-hidden="true"></canvas></div>
     <div class="marks" id="marks"></div>
+    <ul class="llive hidden" id="lLive" aria-label="So raten die anderen"></ul>
 
     <div class="player">
       <button class="play" id="playBtn" aria-label="Abspielen" disabled><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button>
@@ -1133,15 +1152,18 @@ function submit(song) {
   next();
 }
 function skip() { if (done) return; tries[stage] = { skip: true }; next(); }
+// Lobby: Zwischenstand ohne Titel, s = übersprungen, x = falsch
+const marks = () => tries.map(t => t.skip ? "s" : t.ok ? "o" : "x").join("");
 function next() {
   if (stage >= stages().length - 1) return finish(false);
+  if (game.mode === "lobby") window.OW.onStep?.(marks());
   stopPlay(); stage++; render(); play();   // erst stoppen, sonst würde play() nur pausieren
 }
 
 function finish(won) {
   done = true; stopPlay();
   // Lobby: Auflösung erst, wenn alle fertig sind. Nur das Ergebnis melden (persönliche Rekorde bleiben unberührt).
-  if (game.mode === "lobby") { reportPlay(current, won ? stage : -1); render(); window.OW.onFinish?.(won ? stage : -1); return; }
+  if (game.mode === "lobby") { reportPlay(current, won ? stage : -1); render(); if (!won) window.OW.onStep?.(marks()); window.OW.onFinish?.(won ? stage : -1); return; }
   stats.played++;
   if (won) { stats.won++; stats.streak++; stats.dist[stage]++; stats.best = Math.max(stats.best, stats.streak); }
   else stats.streak = 0;
@@ -1649,6 +1671,7 @@ window.OW = {
     render(); focusGuess();
   },
   waiting(on) { document.body.classList.toggle("lwait", !!on); },
+  MARK_O, MARK_X,
   hud(points) { const el = $("hud"); el.classList.remove("hidden"); el.textContent = points + " Punkte"; },
   stop() { stopPlay(); },
   exit() { stopPlay(); game = null; current = null; document.body.classList.remove("lwait", "inlobby"); show("setup"); prepareNext(); },

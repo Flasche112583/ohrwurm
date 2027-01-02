@@ -219,7 +219,23 @@ function guess() {
     const mine = p.id === st.me, done = p.done || (mine && pending?.key === k);
     return `<span class="${mine ? "me " : ""}${done ? "done " : ""}${p.online ? "" : "away"}">${mine ? "Du" : esc(p.name)}${done ? " ✓" : ""}</span>`;
   }).join("");
+  live();
   tick();
+}
+
+// Wenn ich fertig bin: zusehen, auf welcher Stufe die anderen sind (der Server schickt das erst dann)
+let liveHtml = "";
+function live() {
+  const others = st.myRes == null ? [] : st.players.filter(p => !p.left && p.id !== st.me && p.marks !== undefined);
+  $("lLive").classList.toggle("hidden", !others.length);
+  const html = others.map(p => {
+    const m = p.marks, got = m.endsWith("o");
+    const cells = STAGES.map((_, i) => m[i] === "x" ? `<i class="x">${OW.MARK_X}</i>` : m[i] === "o" ? `<i class="o">${OW.MARK_O}</i>`
+      : m[i] === "s" ? `<i class="s" aria-label="übersprungen"></i>` : `<i class="${i === m.length && !p.done && p.online ? "now" : ""}"></i>`).join("");
+    const res = got ? String(STAGES[m.length - 1]).replace(".", ",") + " s" : p.done ? "raus" : p.online ? "rät…" : "weg";
+    return `<li class="${got ? "got" : ""}"><span class="n">${esc(p.name)}</span><span class="c">${cells}</span><span class="r">${res}</span></li>`;
+  }).join("");
+  if (html !== liveHtml) $("lLive").innerHTML = liveHtml = html;   // sonst springt das Blinken neu an
 }
 
 function reveal() {
@@ -329,6 +345,7 @@ $("lNext").onclick = () => send({ type: "next" });
 $("lAgain").onclick = () => send({ type: "again" });
 document.querySelectorAll("[data-leave]").forEach(b => { b.onclick = () => leave(); });
 OW.onQuit = () => leave();
+OW.onStep = marks => { if (st?.phase === "guess") send({ type: "step", idx: st.idx, marks }); };
 OW.onFinish = stage => {
   if (!st || st.phase !== "guess") return;
   pending = { key: key(st.idx), stage };

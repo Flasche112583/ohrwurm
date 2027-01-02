@@ -95,6 +95,7 @@ export class Lobby extends DurableObject {
         case "start":    r = G.start(s, token, m.songs, now, online); break;
         case "ready":    r = G.ready(s, token, m.idx, now, online); break;
         case "cantload": r = G.cantLoad(s, token, m.idx, now); break;
+        case "step":     r = G.step(s, token, m.idx, m.marks); break;
         case "done":     r = G.done(s, token, m.idx, m.stage, now); break;
         case "next":     r = G.next(s, token, now); break;
         case "abort":    r = G.abort(s, token, now, online); break;
