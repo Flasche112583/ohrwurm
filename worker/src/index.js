@@ -118,6 +118,7 @@ export class Lobby extends DurableObject {
         case "away":     r = {}; break;
         case "settings": r = G.setSettings(s, token, m.settings); break;
         case "host":     r = G.passHost(s, token, m.id, online); break;
+        case "kick":     r = G.kick(s, token, m.id); break;
         case "start":    r = G.start(s, token, m.songs, now, online); break;
         case "ready":    r = G.ready(s, token, m.idx, now, online); break;
         case "cantload": r = G.cantLoad(s, token, m.idx, now); break;
@@ -131,6 +132,8 @@ export class Lobby extends DurableObject {
       }
     }
     if (r?.error) { try { ws.send(JSON.stringify({ type: "error", error: r.error, soft: true })); } catch {} return; }
+    if (r?.kicked) for (const old of this.ctx.getWebSockets())
+      if (old.deserializeAttachment()?.token === r.kicked) { old.serializeAttachment(null); old.send(JSON.stringify({ type: "error", error: "kicked" })); old.close(4002, "kicked"); }
     const online = this.online();
     if (m.type === "leave" && G.abandoned(s, online)) return this.destroy();
     G.advance(s, now, online);

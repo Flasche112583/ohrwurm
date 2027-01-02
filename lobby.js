@@ -38,7 +38,7 @@ const shake = () => {
 const randomCode = () => [...crypto.getRandomValues(new Uint32Array(4))].map(n => CHARS[n % CHARS.length]).join("");
 
 /* ---------- Verbinden ---------- */
-const ERRORS = { notfound: "Code nicht gefunden.", full: "Die Lobby ist voll.", running: "Das Spiel läuft schon." };
+const ERRORS = { notfound: "Code nicht gefunden.", full: "Die Lobby ist voll.", kicked: "Der Host hat dich entfernt.", running: "Das Spiel läuft schon." };
 
 function connect(create) {
   if (!SERVER) return note("Der Lobby-Server ist noch nicht eingerichtet.");
@@ -207,7 +207,7 @@ function room() {
   drawQr(st.code);
   $("lCount").textContent = `· ${st.players.length} von 8`;
   $("lPlayers").innerHTML = st.players.map(p =>
-    `<li>${dot(p)}${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : isHost() && p.online ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}</li>`).join("");
+    `<li>${dot(p)}${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : isHost() ? `<span class="lacts">${p.online ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}${p.id === st.me ? "" : `<button type="button" class="chip lhost lkick" data-kick="${p.id}">Kicken</button>`}</span>` : ""}</li>`).join("");
   const s = st.settings;
   if (isHost() && (s.pl || starting)) findSongs(); else search = null;
   $("lSummary").textContent = s.pl ? s.label : `${s.label} · ${OW.LEVELS.find(l => l[0] === s.level)[1]}`;
@@ -353,6 +353,8 @@ $("lSetOk").onclick = () => $("lSet").close();
 $("lPlayers").onclick = e => {
   const b = e.target.closest("[data-host]");
   if (b && !starting) send({ type: "host", id: b.dataset.host });
+  const k = e.target.closest("[data-kick]");
+  if (k && !starting) send({ type: "kick", id: k.dataset.kick });
 };
 $("lCopy").onclick = async () => {
   const url = joinUrl(st.code);
