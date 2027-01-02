@@ -250,6 +250,14 @@ function roundInfo() {
 const inviteBtns = p => `${p.online && p.id !== st.me ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}${p.id === st.me ? "" : `<button type="button" class="chip lhost lkick" data-kick="${p.id}">Kicken</button>`}`;
 // Im Team sind die Spalten schmal: die Host-Knöpfe stecken hinter "⋯" und klappen unter dem Namen auf
 let menu = null;   // wessen Menü offen ist
+const PEN = '<button type="button" class="lpen" data-rename aria-label="Namen ändern">✎</button>';
+// Den eigenen Namen ändern
+function rename() {
+  const d = $("lName"), old = me()?.name || "";
+  $("lNameIn").value = old;
+  d.onclose = () => { const n = $("lNameIn").value.trim().slice(0, 12); if (n && n !== old) { store.set("name", n); send({ type: "name", name: n }); } };
+  d.showModal(); $("lNameIn").select();
+}
 const ARROWS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 function teamRow(p) {
   const mine = p.id === st.me, open = menu === p.id;
@@ -258,7 +266,7 @@ function teamRow(p) {
   const more = isHost() && !mine
     ? `<button type="button" class="lopt" data-menu="${p.id}" aria-expanded="${open}" aria-label="Aktionen für ${esc(p.name)}">⋯</button>` : "";
   const acts = more && open ? `<span class="lmenu">${inviteBtns(p)}</span>` : "";
-  return `<li>${dot(p)}<span class="wer">${esc(p.name)}${p.id === st.host ? "<small>Host</small>" : ""}</span>${move}${more}${acts}</li>`;
+  return `<li>${dot(p)}<span class="wer">${esc(p.name)}${mine ? PEN : ""}${p.id === st.host ? "<small>Host</small>" : ""}</span>${move}${more}${acts}</li>`;
 }
 function teams() {
   for (const t of [0, 1]) {
@@ -272,7 +280,7 @@ function row(p) {
   const host = isHost();
   const tag = p.id === st.host ? '<span class="ltag">Host</span>' : "";
   const acts = host && p.id !== st.me ? inviteBtns(p) : "";
-  return `<li>${dot(p)}<span class="wer">${esc(p.name)}</span>${tag}${acts ? `<span class="lacts">${acts}</span>` : ""}</li>`;
+  return `<li>${dot(p)}<span class="wer">${esc(p.name)}${p.id === st.me ? PEN : ""}</span>${tag}${acts ? `<span class="lacts">${acts}</span>` : ""}</li>`;
 }
 
 // Warum "Start" gerade nicht geht ("" = es geht)
@@ -342,7 +350,7 @@ function countdown() {
 
 function guess() {
   if (me()?.out) return spectate();
-  document.body.classList.remove("lout"); $("lWatch").classList.add("hidden");
+  document.body.classList.remove("lout");
   const k = key(st.idx), entry = loads.get(k);
   if (!entry?.buf) { open_("lcount"); $("lStrip").classList.add("hidden"); $("lBarBox").classList.add("hidden"); $("lNum").className = "lbig small"; $("lNum").textContent = "Lädt…"; $("lDots").innerHTML = ""; return; }
   if (playing !== k) {
@@ -352,16 +360,27 @@ function guess() {
   head();
   if (st.myRes == null && pending?.key === k) send({ type: "done", idx: st.idx, stage: pending.stage, tries: pending.tries });
   OW.waiting(st.myRes != null || pending?.key === k);
+  feedback(k);
   strip();
   live();
   tick();
+}
+// Rückmeldung in der Runde: mein Ergebnis, und wer den Song als Erstes erkannt hat
+let told = "";
+function feedback(k) {
+  const res = st.myRes ?? (pending?.key === k ? pending.stage : null), el = $("lWatch");
+  el.classList.toggle("hidden", res == null);
+  el.classList.toggle("hit", res >= 0 && res != null);
+  if (res != null) el.textContent = res >= 0 ? "Richtig!" : "Nicht erkannt";
+  const first = st.first && st.first !== st.me && st.players.find(p => p.id === st.first);
+  if (first && told !== k) { told = k; toast(`${first.name} hat’s!`); }
 }
 // Ausgeschieden: zusehen, wie die anderen raten
 function spectate() {
   const k = "zu:" + st.idx;
   if (playing !== k) { playing = k; OW.watch(roundInfo(), { mode: st.settings.mode, max: st.settings.max }); }
   else if ($("game").classList.contains("hidden")) show("game");
-  document.body.classList.add("lout"); $("lWatch").classList.remove("hidden");
+  document.body.classList.add("lout"); $("lWatch").classList.remove("hidden", "hit"); $("lWatch").textContent = "Du schaust zu";
   OW.waiting(true);
   head(); strip(); live(); tick();
 }
@@ -560,6 +579,7 @@ $("lJoinForm").onsubmit = e => {
 $("lSetBtn").onclick = () => { draft = { ...st.settings }; drawSettings(); $("lSet").querySelector("details").open = false; $("lSet").showModal(); $("lSet").focus(); };
 $("lSetOk").onclick = () => $("lSet").close();
 const onRow = e => {
+  if (e.target.closest("[data-rename]")) return rename();
   const m = e.target.closest("[data-menu]");
   if (m) { menu = menu === m.dataset.menu ? null : m.dataset.menu; return teams(); }
   const h = e.target.closest("[data-host]"), k = e.target.closest("[data-kick]"), t = e.target.closest("[data-team]");

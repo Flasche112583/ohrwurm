@@ -243,6 +243,8 @@
   .ljoin input:focus-visible{outline-color:var(--ink)}
   /* Die Meldung darunter braucht keinen Platz im Layout, sonst rutscht beim Erscheinen die Seite hoch */
   .lbox{position:relative}
+  .lwatch.hit{color:var(--hit)}
+  .lpen{width:32px;height:32px;margin:-6px 0 -6px 2px;padding:0;border:0;background:none;color:var(--ink-soft);font-size:17px;vertical-align:middle}
   #lMsg{position:absolute;top:100%;left:0;right:0;color:var(--hit)}
   .ljoin input{flex:1;width:0;min-height:56px;border:2px solid var(--ink);border-radius:12px;background:var(--sheet);padding:0 14px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
   .ljoin .lsec{width:130px;flex:none}
@@ -512,7 +514,7 @@
     #lreveal,#lend,#lcount{width:100%;max-width:820px;margin:0 auto}
     .lbox .lsec{min-height:54px}
     body.inlobby #game:not(.hidden){grid-template-areas:"bar bar" "strip strip" "time time" "chart guess" "chart tries" "marks tries" "player tries";align-content:start}
-    body.inlobby.lwait #game:not(.hidden){grid-template-areas:"bar bar" "strip strip" "time time" "chart live" "marks live" ". live"}
+    body.inlobby.lwait #game:not(.hidden){grid-template-areas:"bar bar" "strip strip" "time time" "watch watch" "chart live" "marks live" ". live"}
     body.inlobby.lout #game:not(.hidden){grid-template-areas:"bar bar" "strip strip" "time time" "watch watch" "live live"}
     #game>.lwatch{grid-area:watch}
     #game>.lstrip{grid-area:strip}
@@ -739,7 +741,7 @@
     <div class="gamebar"><span id="roundInfo"></span><button class="quit" id="quitBtn">Beenden</button></div>
     <div class="lstrip hidden" id="lStrip"></div>
     <div class="lbar hidden" id="lBarBox" aria-label="Zeit"><i id="lBar"></i></div>
-    <p class="lwatch hidden" id="lWatch">Du schaust zu</p>
+    <p class="lwatch hidden" id="lWatch" aria-live="polite">Du schaust zu</p>
     <div class="chart" id="chart"><canvas id="wave" aria-hidden="true"></canvas></div>
     <div class="marks" id="marks"></div>
     <ul class="llive hidden" id="lLive" aria-label="So raten die anderen"></ul>
