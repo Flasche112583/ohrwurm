@@ -49,7 +49,7 @@ export function join(s, { token, name }, online) {
   if (s.players.filter(x => !x.left).length >= MAX_PLAYERS) return err("full");
   let base = String(name || "").replace(/\s+/g, " ").trim().slice(0, 12) || "Spieler", n = base, i = 2;
   while (s.players.some(x => x.name.toLowerCase() === n.toLowerCase())) n = base.slice(0, 11) + i++;
-  p = { token, id: "p" + s.nextId++, name: n, score: 0, hits: 0, readyIdx: -1, res: [], left: false };
+  p = { token, id: "p" + s.nextId++, name: n, score: 0, hits: 0, readyIdx: -1, res: [], marks: [], left: false };
   s.players.push(p);
   if (!s.hostToken) s.hostToken = token;
   fixHost(s, online);
@@ -87,7 +87,7 @@ export function start(s, token, songs, now, online) {
   const list = (Array.isArray(songs) ? songs : []).slice(0, N_SONGS + 4).map(cleanSong).filter(Boolean);
   if (list.length < 3) return err("bad");
   s.songs = list; s.total = Math.min(N_SONGS, list.length); s.spare = s.total; s.idx = 0;
-  for (const p of s.players) { p.score = 0; p.hits = 0; p.readyIdx = -1; p.res = []; }
+  for (const p of s.players) { p.score = 0; p.hits = 0; p.readyIdx = -1; p.res = []; p.marks = []; }
   s.players = s.players.filter(p => !p.left && online.has(p.token));   // wer nicht da ist, spielt nicht mit
   s.round = []; s.firstDone = false;
   s.phase = "loading"; s.deadline = now + T.loadMs;
@@ -118,11 +118,26 @@ export function cantLoad(s, token, idx, now) {
   return {};
 }
 
+// Zwischenstand für die anderen: ein Zeichen pro Versuch, s = übersprungen, x = falsch, o = erkannt.
+// Titel werden nie mitgeschickt, sonst wüssten die Ratenden die Antwort.
+export function step(s, token, idx, marks) {
+  const p = find(s, token);
+  if (!p || s.phase !== "guess" || idx !== s.idx || p.res[idx] !== undefined) return err("no");
+  if (typeof marks !== "string" || !/^[sx]{1,5}$/.test(marks)) return err("bad");
+  p.marks ||= [];
+  if (marks.length > (p.marks[idx]?.length || 0)) p.marks[idx] = marks;
+  return {};
+}
+
 export function done(s, token, idx, stage, now) {
   const p = find(s, token);
   if (!p || s.phase !== "guess" || idx !== s.idx || p.res[idx] !== undefined) return err("no");
   if (!Number.isInteger(stage) || stage < -1 || stage > 4) return err("bad");
   p.res[idx] = stage;
+  // Der Zwischenstand passt am Ende immer zum Ergebnis
+  p.marks ||= [];
+  const seen = p.marks[idx] || "";
+  p.marks[idx] = stage >= 0 ? seen.slice(0, stage).padEnd(stage, "s") + "o" : seen.padEnd(5, "s");
   // Nur wer den Song erkannt hat, macht den anderen Zeitdruck. Aufgeben (-1) lässt die Uhr laufen.
   if (stage >= 0 && !s.firstDone) { s.firstDone = true; s.deadline = Math.min(s.deadline, now + T.afterFirstMs); }
   return {};
@@ -136,7 +151,7 @@ export function next(s, token, now) {
 
 function backToLobby(s) {
   s.phase = "lobby"; s.songs = []; s.total = 0; s.idx = 0; s.round = [];
-  for (const p of s.players) { p.score = 0; p.hits = 0; p.readyIdx = -1; p.res = []; }
+  for (const p of s.players) { p.score = 0; p.hits = 0; p.readyIdx = -1; p.res = []; p.marks = []; }
 }
 // Der Host bricht die laufende Partie ab: alle zurück in den Warteraum
 export function abort(s, token, now, online) {
@@ -215,6 +230,8 @@ export const shouldDestroy = (s, now, online) => online.size === 0 && !!s.emptyA
 export function view(s, token, now, online) {
   const me = find(s, token);
   const inGame = s.phase !== "lobby";
+  // Wer selbst noch rät, sieht von den anderen nichts
+  const watching = !!me && s.phase === "guess" && me.res[s.idx] !== undefined;
   return {
     type: "state", seq: s.seq, code: s.code, phase: s.phase, me: me?.id || null,
     host: s.players.find(p => p.token === s.hostToken)?.id || null,
@@ -222,6 +239,7 @@ export function view(s, token, now, online) {
     players: s.players.filter(p => !p.left || inGame).map(p => ({
       id: p.id, name: p.name, score: p.score, hits: p.hits, online: online.has(p.token) && !p.left, left: p.left,
       done: p.res[s.idx] !== undefined && s.phase === "guess", ready: p.readyIdx >= s.idx,
+      ...(watching ? { marks: p.marks?.[s.idx] || "" } : {}),
     })),
     round: s.phase === "reveal" ? s.round : [],
     songs: inGame ? s.songs : [],

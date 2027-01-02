@@ -44,6 +44,21 @@ test("Aufgeben verkürzt die Uhr nicht, erst die erste richtige Antwort", () => 
   assert.equal(s.deadline, 9000 + G.T.afterFirstMs);
 });
 
+test("Zwischenstand: nur wer fertig ist, sieht die Versuche der anderen", () => {
+  const { s, online } = lobby(3);
+  G.start(s, tok(1), songs(12), 0, online);
+  toGuess(s, online, 0);
+  assert.deepEqual(G.step(s, tok(2), 0, "sx"), {});
+  assert.equal(G.step(s, tok(2), 0, "so").error, "bad");
+  assert.equal(G.view(s, tok(1), 0, online).players[1].marks, undefined);
+  G.done(s, tok(1), 0, -1, 100);
+  const marks = () => G.view(s, tok(1), 0, online).players.map(p => p.marks);
+  assert.deepEqual(marks(), ["sssss", "sx", ""]);
+  G.done(s, tok(2), 0, 2, 200);
+  assert.deepEqual(marks(), ["sssss", "sxo", ""]);
+  assert.equal(G.step(s, tok(2), 0, "ssss").error, "no");
+});
+
 test("Ganze Partie: Punkte, Uhr nach dem ersten, Ende", () => {
   const { s, online } = lobby(2);
   G.start(s, tok(1), songs(12), 0, online);
