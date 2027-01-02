@@ -275,10 +275,6 @@
   .lplayers li{flex-wrap:wrap}
   .lacts{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:4px 0}
   .lplayers .wer{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-  /* Team-Spalten sind schmal: die Host-Knöpfe bekommen eine eigene Zeile unter dem Namen */
-  .lteams .lacts{flex-basis:100%;justify-content:flex-start;margin:0;padding:4px 0 2px 24px}
-  .lteams .lswap{margin-left:auto}
-  .lteams li{padding:6px 0;row-gap:2px}
   .lhost{min-height:36px;padding:2px 12px;font-size:14px;flex:none}
   .lkick{color:var(--hit);border-color:var(--hit)}
   @media (max-width:380px){.lplayers li{gap:8px}.lhost{padding:2px 8px;font-size:13px}}
@@ -331,14 +327,26 @@
   /* Teams: zwei Kulis, Blau und Grün */
   .t0{--team:var(--ink)}
   .t1{--team:var(--green)}
-  .tdot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--team);flex:none}
-  .lteams{display:grid;gap:12px}
-  .lteams h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px;font-weight:800;color:var(--team)}
-  .lteams .lplayers{border-top:4px solid var(--team);min-height:52px}
-  .lteams>.chip{justify-self:center}
-  .lswap{border-color:var(--team);color:var(--team)}
+  /* Zwei Bögen nebeneinander, auch am Handy. Der Kopf in Kuli-Farbe sagt, welches Team wo ist. */
+  .lteams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .lteam{display:flex;flex-direction:column;background:var(--sheet);box-shadow:var(--blatt);border-radius:4px;overflow:hidden}
+  .lteams h4{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 8px;margin:0;padding:10px 12px;background:var(--team);color:var(--sheet);font-size:clamp(17px,4.6vw,22px);font-weight:800;line-height:1.2;font-variation-settings:"wdth" 115}
+  .lteams h4 b{font-variant-numeric:tabular-nums}
+  .lteams .lplayers{padding:0 8px 0 12px;box-shadow:none;background:none}
+  .lteams li{gap:8px;padding:4px 0;row-gap:0;font-size:17px}
+  .lteams li:last-child{border-bottom:1.5px dashed var(--line)}
+  .lteams .wer{flex:1 1 0;padding:4px 0;line-height:1.25}
+  .lteams .wer small{display:block;font-size:13px;font-weight:700;color:var(--hit)}
+  .lopt{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink-soft);font-size:22px;font-weight:800;line-height:1}
+  .lopt[aria-expanded="true"]{background:var(--team);color:var(--sheet)}
+  .lmenu{flex-basis:100%;display:grid;gap:6px;padding:4px 4px 6px 0}
+  .lmenu .chip{width:100%;padding:4px 8px;line-height:1.2}
+  .ljoin{display:flex;align-items:center;justify-content:center;text-align:center;margin:auto 8px 8px;min-height:48px;padding:6px 8px;border:2px dashed var(--team);border-radius:10px;background:none;color:var(--team);font-weight:800;font-size:15px;line-height:1.2}
+  .lteam .lplayers+.ljoin{margin-top:8px}
+  .lteams>#lShuffle{grid-column:1 / -1;justify-self:center}
+  @media (max-width:360px){.lteams{gap:8px}.lteams h4{padding:8px;font-size:15px;font-variation-settings:"wdth" 100}.lteams .lplayers{padding:0 2px 0 8px}.lteams li{gap:6px;font-size:14px}.lopt{width:28px}}
   .t0 .ldot:not(.off),.t1 .ldot:not(.off){background:var(--team)}
-  @media (min-width:700px){.lteams{grid-template-columns:1fr 1fr}.lteams>.chip{grid-column:1 / -1}}
+  @media (min-width:700px){.lteams{gap:14px}}
 
   /* Lebenspunkte als Messstreifen: ein Strich alle 50, der Verlust rot schraffiert wie mit dem Rotstift */
   .meter{position:relative;height:14px;border-radius:3px;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
@@ -785,8 +793,8 @@
     <h3 class="lhead">Spieler <span id="lCount"></span></h3>
     <ul class="lplayers" id="lPlayers"></ul>
     <div class="lteams hidden" id="lTeams">
-      <div class="lteam t0"><h4><i class="tdot"></i>Team Blau</h4><ul class="lplayers" id="lTeam0"></ul></div>
-      <div class="lteam t1"><h4><i class="tdot"></i>Team Grün</h4><ul class="lplayers" id="lTeam1"></ul></div>
+      <div class="lteam t0"><h4>Team Blau <b id="lN0"></b></h4><ul class="lplayers" id="lTeam0"></ul><button type="button" class="ljoin" id="lJoin0">Hierher wechseln</button></div>
+      <div class="lteam t1"><h4>Team Grün <b id="lN1"></b></h4><ul class="lplayers" id="lTeam1"></ul><button type="button" class="ljoin" id="lJoin1">Hierher wechseln</button></div>
       <button type="button" class="chip" id="lShuffle">Mischen</button>
     </div>
     <div class="lset"><div><b id="lSummary"></b><span id="lSub"></span></div><button class="chip" id="lSetBtn">Einstellungen</button></div>
