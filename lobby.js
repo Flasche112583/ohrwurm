@@ -170,6 +170,13 @@ function supply() {
 }
 
 /* ---------- Anzeige ---------- */
+// "Runde abbrechen" steht immer dort, wo man es ohne Scrollen sieht
+function placeAbort() {
+  const b = $("lAbort");
+  if (st.phase === "guess") { if (b.nextElementSibling !== $("quitBtn")) $("quitBtn").before(b); }
+  else if (st.phase === "reveal") $("lreveal").querySelector(".links").append(b);
+  else if (b.parentElement.tagName !== "MAIN") document.querySelector("main").append(b);
+}
 function update() {
   $("lSet").open && (st.phase !== "lobby" || !isHost()) && $("lSet").close();
   document.body.classList.add("inlobby");
@@ -177,6 +184,7 @@ function update() {
   const running = st.phase !== "lobby" && st.phase !== "end";
   $("lAbort").classList.toggle("hidden", !(running && isHost()));
   if (!(running && isHost())) $("lAbortDlg").close();
+  placeAbort();
   $("quitBtn").textContent = "Verlassen";
   const inRound = st.phase === "guess";
   $("lStrip").classList.toggle("hidden", !inRound); $("lBarBox").classList.toggle("hidden", !inRound);
@@ -464,7 +472,7 @@ function fit() {
     ul.style.setProperty("--cols", best.cols);   // Breite in Prozent, damit ein Scrollbalken nichts umbricht
     ul.style.setProperty("--h", Math.max(104, Math.floor(best.h)) + "px");   // lieber scrollen als unlesbar
   };
-  const below = parseFloat(getComputedStyle(document.body).paddingBottom) + (abort.classList.contains("hidden") ? 0 : abort.offsetHeight + 18);
+  const below = parseFloat(getComputedStyle(document.body).paddingBottom) + (abort.classList.contains("hidden") || abort.parentElement.tagName !== "MAIN" ? 0 : abort.offsetHeight + 18);
   const H = innerHeight - (ul.getBoundingClientRect().top + scrollY) - below;
   layout(H);
   const over = document.documentElement.scrollHeight - innerHeight;   // Abstände, die oben nicht mitgerechnet sind
