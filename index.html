@@ -337,14 +337,15 @@
   .lteams li:last-child{border-bottom:1.5px dashed var(--line)}
   .lteams .wer{flex:1 1 0;padding:4px 0;line-height:1.25}
   .lteams .wer small{display:block;font-size:13px;font-weight:700;color:var(--hit)}
-  .lopt{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink-soft);font-size:22px;font-weight:800;line-height:1}
+  .lopt,.lmove{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink-soft);font-size:22px;font-weight:800;line-height:1}
+  .lmove{display:grid;place-items:center;color:var(--team)}
+  .lmove svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .lmove+.lopt{margin-left:-8px}
   .lopt[aria-expanded="true"]{background:var(--team);color:var(--sheet)}
   .lmenu{flex-basis:100%;display:grid;gap:6px;padding:4px 4px 6px 0}
   .lmenu .chip{width:100%;padding:4px 8px;line-height:1.2}
-  .ljoin{display:flex;align-items:center;justify-content:center;text-align:center;margin:auto 8px 8px;min-height:48px;padding:6px 8px;border:2px dashed var(--team);border-radius:10px;background:none;color:var(--team);font-weight:800;font-size:15px;line-height:1.2}
-  .lteam .lplayers+.ljoin{margin-top:8px}
   .lteams>#lShuffle{grid-column:1 / -1;justify-self:center}
-  @media (max-width:360px){.lteams{gap:8px}.lteams h4{padding:8px;font-size:15px;font-variation-settings:"wdth" 100}.lteams .lplayers{padding:0 2px 0 8px}.lteams li{gap:6px;font-size:14px}.lopt{width:28px}}
+  @media (max-width:360px){.lteams{gap:8px}.lteams h4{padding:8px;font-size:15px;font-variation-settings:"wdth" 100}.lteams .lplayers{padding:0 2px 0 8px}.lteams li{gap:6px;font-size:14px}.lopt,.lmove{width:26px}}
   .t0 .ldot:not(.off),.t1 .ldot:not(.off){background:var(--team)}
   @media (min-width:700px){.lteams{gap:14px}}
 
@@ -793,8 +794,8 @@
     <h3 class="lhead">Spieler <span id="lCount"></span></h3>
     <ul class="lplayers" id="lPlayers"></ul>
     <div class="lteams hidden" id="lTeams">
-      <div class="lteam t0"><h4>Team Blau <b id="lN0"></b></h4><ul class="lplayers" id="lTeam0"></ul><button type="button" class="ljoin" id="lJoin0">Hierher wechseln</button></div>
-      <div class="lteam t1"><h4>Team Grün <b id="lN1"></b></h4><ul class="lplayers" id="lTeam1"></ul><button type="button" class="ljoin" id="lJoin1">Hierher wechseln</button></div>
+      <div class="lteam t0"><h4>Team Blau <b id="lN0"></b></h4><ul class="lplayers" id="lTeam0"></ul></div>
+      <div class="lteam t1"><h4>Team Grün <b id="lN1"></b></h4><ul class="lplayers" id="lTeam1"></ul></div>
       <button type="button" class="chip" id="lShuffle">Mischen</button>
     </div>
     <div class="lset"><div><b id="lSummary"></b><span id="lSub"></span></div><button class="chip" id="lSetBtn">Einstellungen</button></div>

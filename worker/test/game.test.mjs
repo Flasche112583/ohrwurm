@@ -310,7 +310,8 @@ test("Team: ab 4, jedes Team braucht jemanden, nur das beste Ergebnis zählt", (
   assert.deepEqual(s.players.map(p => p.team), [0, 1, 0, 1]);
   const [p1, p2, p3, p4] = s.players;
   assert.equal(G.setTeam(s, tok(2), p1.id, 1).error, "no");
-  assert.deepEqual(G.setTeam(s, tok(2), p2.id, 0), {});
+  assert.equal(G.setTeam(s, tok(2), p2.id, 0).error, "no");    // auch sich selbst nicht
+  assert.deepEqual(G.setTeam(s, tok(1), p2.id, 0), {});
   assert.deepEqual(G.setTeam(s, tok(1), p4.id, 0), {});       // der Host darf andere verschieben
   assert.equal(G.start(s, tok(1), songs(12), 0, online).error, "teams");
   assert.deepEqual(G.shuffle(s, tok(1), () => 0.3), {});

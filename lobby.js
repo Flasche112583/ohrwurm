@@ -250,23 +250,22 @@ function roundInfo() {
 const inviteBtns = p => `${p.online && p.id !== st.me ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}${p.id === st.me ? "" : `<button type="button" class="chip lhost lkick" data-kick="${p.id}">Kicken</button>`}`;
 // Im Team sind die Spalten schmal: die Host-Knöpfe stecken hinter "⋯" und klappen unter dem Namen auf
 let menu = null;   // wessen Menü offen ist
+const ARROWS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 function teamRow(p) {
   const mine = p.id === st.me, open = menu === p.id;
+  const move = isHost()
+    ? `<button type="button" class="lmove" data-team="${p.id}" aria-label="${esc(p.name)} zu Team ${p.team ? "Blau" : "Grün"}">${ARROWS}</button>` : "";
   const more = isHost() && !mine
     ? `<button type="button" class="lopt" data-menu="${p.id}" aria-expanded="${open}" aria-label="Aktionen für ${esc(p.name)}">⋯</button>` : "";
-  const acts = more && open
-    ? `<span class="lmenu"><button type="button" class="chip lhost lswap t${1 - p.team}" data-team="${p.id}">${p.team ? "Zu Blau" : "Zu Grün"}</button>${inviteBtns(p)}</span>` : "";
-  return `<li>${dot(p)}<span class="wer">${esc(p.name)}${p.id === st.host ? "<small>Host</small>" : ""}</span>${more}${acts}</li>`;
+  const acts = more && open ? `<span class="lmenu">${inviteBtns(p)}</span>` : "";
+  return `<li>${dot(p)}<span class="wer">${esc(p.name)}${p.id === st.host ? "<small>Host</small>" : ""}</span>${move}${more}${acts}</li>`;
 }
 function teams() {
-  const own = me()?.team;
   for (const t of [0, 1]) {
     const list = st.players.filter(p => p.team === t), had = document.activeElement?.dataset.menu;
     $("lTeam" + t).innerHTML = list.map(teamRow).join("");
     if (had) $("lTeam" + t).querySelector(`[data-menu="${had}"]`)?.focus();
     $("lN" + t).textContent = list.length;
-    $("lJoin" + t).classList.toggle("hidden", own === t);
-    $("lJoin" + t).dataset.team = st.me;
   }
 }
 function row(p) {
