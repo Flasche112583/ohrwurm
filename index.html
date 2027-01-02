@@ -333,9 +333,11 @@
   .melt{position:absolute;right:100%;top:50%;translate:0 -50%;margin-right:6px;font-style:normal;font-size:max(15px,.55em);font-weight:800;font-variation-settings:"wdth" 100;color:var(--hit);white-space:nowrap;opacity:0;pointer-events:none;--weg:100%}
   .melt.plus{color:var(--ink)}
   .lduel>div:first-child .melt{right:auto;left:100%;margin:0 0 0 6px;--weg:-100%}
+  /* In der Tabelle kommt die Änderung von oben, so braucht sie neben der Zahl keinen Platz */
+  .ltable .melt{right:0;top:auto;bottom:calc(100% - .35em);translate:0;margin:0;--weg:0px;--unten:90%}
   .lzahl{display:inline-block}
   #lreveal.lauf .melt{animation:schmelzen 1.3s .4s ease-in-out both}
-  @keyframes schmelzen{0%{opacity:0;scale:.7;transform:none}20%,65%{opacity:1;scale:1;transform:none}100%{opacity:0;scale:.3 .8;transform:translateX(var(--weg))}}
+  @keyframes schmelzen{0%{opacity:0;scale:.7;transform:none}20%,65%{opacity:1;scale:1;transform:none}100%{opacity:0;scale:.3 .8;transform:translate(var(--weg),var(--unten,0px))}}
   #lreveal.lauf .lzahl{animation:schluck .6s 1.45s var(--smooth)}
   @keyframes schluck{40%{scale:1.2}}
   .ltable{width:100%;border-collapse:collapse;margin-top:14px;font-weight:600}
@@ -345,7 +347,6 @@
   .ltable td:first-child{width:100%;padding-right:10px;overflow-wrap:anywhere}
   .ltable td:nth-child(n+2){white-space:nowrap;padding-left:12px}
   .ltable tr td:nth-child(3){font-size:22px;font-weight:800}
-  .ltable tr td:has(.lstand){padding-left:62px}   /* Platz für "−120" neben dem Stand */
   .ltable .meter{height:8px;margin-top:5px}
   .ltable tr.out td{opacity:.5}
   .ltable tr.me td{font-weight:800}
@@ -355,6 +356,30 @@
   .lrank li:last-child{border-bottom:0}
   .lrank li b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
   .lrank li b em{font-style:normal;font-size:.7em;font-weight:600;color:var(--ink-soft);margin-left:.3em}
+  /* Auflösung und Endstand: so breit wie das Gerät, die Schrift wächst mit (begrenzt durch Breite UND Höhe) */
+  body.inlobby:has(#lreveal:not(.hidden),#lend:not(.hidden)) main{max-width:none}
+  body.inlobby #lreveal,body.inlobby #lend{max-width:none}
+  body.inlobby #lreveal>.start,body.inlobby #lend>.start{max-width:560px;margin-left:auto;margin-right:auto}
+  body.inlobby .ltable{font-size:clamp(20px,min(6vw,4vh),52px);font-weight:800}
+  body.inlobby .ltable td{padding-top:.3em;padding-bottom:.3em}
+  body.inlobby .ltable td:first-child{max-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}   /* Namen bleiben in einer Zeile */
+  body.inlobby .ltable td:nth-child(2){color:var(--ink);font-weight:700}
+  body.inlobby .ltable tr td:nth-child(3){font-size:1.5em;font-weight:900;padding-left:.7em}
+  body.inlobby .ltable tr.me td{font-weight:900}
+  body.inlobby .ltable .ldot{width:.6em;height:.6em;margin-right:.4em}
+  body.inlobby .ltable .meter{height:.4em;margin-top:.25em}
+  body.inlobby .ltable .lives{gap:.2em}
+  body.inlobby .ltable .lives i{width:.62em;height:.62em;border-width:max(2.5px,.1em)}
+  body.inlobby .ltable .lives i.gone::after{top:calc(50% - 1.5px);height:3px}
+  @media (max-width:430px){body.inlobby .ltable .lives{gap:.12em}body.inlobby .ltable .lives i{width:.5em;height:.5em}}
+  body.inlobby .lduel{gap:4vw}
+  body.inlobby .lduel>div>span{font-size:clamp(16px,min(4vw,3vh),34px);font-weight:900}
+  body.inlobby .lduel b{font-size:clamp(44px,min(12vw,9vh),112px);font-weight:900}
+  body.inlobby .lduel .meter{height:clamp(14px,2.2vh,28px)}
+  body.inlobby .lrank li{font-size:clamp(22px,min(6.2vw,4.4vh),52px);font-weight:800;min-height:2.6em}
+  body.inlobby .lrank li b{font-size:1.25em;font-weight:900}
+  body.inlobby .lrank .ldot{width:.6em;height:.6em}
+  body.inlobby .lrank small{display:block;font-size:.55em;font-weight:700}
   .lrow{margin-bottom:6px}
   .lname input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:var(--sheet)}
   body.lwait #guessRow,body.lwait .player{display:none}
