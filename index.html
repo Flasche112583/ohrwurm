@@ -185,7 +185,6 @@
   .guessrow input{flex:1;padding:10px 14px;border:2px solid var(--ink);background:var(--sheet);font-size:17px;border-radius:12px;min-height:52px}
   .guessrow input::placeholder{color:var(--ink-soft);opacity:.8}
   .guessrow input:focus-visible{outline:none}
-  .skip{padding:0 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;font-size:15px}
   .sugg{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:var(--sheet);border:2px solid var(--ink);border-radius:12px;
     max-height:280px;overflow-y:auto;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;z-index:5;margin:0;padding:4px 0;list-style:none;box-shadow:0 10px 30px rgba(28,43,143,.18)}
   .sugg:not(.hidden){animation:suggauf .16s cubic-bezier(.2,.8,.2,1)}
@@ -571,7 +570,6 @@
     .play{width:132px;height:132px}.play svg{width:52px;height:52px}
     .len{font-size:92px}
     .guessrow input{min-height:64px;font-size:21px;padding:10px 18px}
-    .skip{font-size:18px;padding:0 24px}
     .sugg li{padding:12px 18px;font-size:19px}
     .tries li{min-height:54px;font-size:18px;grid-template-columns:36px 1fr auto}
     .tries li .m svg{width:22px;height:22px}
@@ -916,12 +914,11 @@
     <div class="player">
       <button class="play" id="playBtn" aria-label="Abspielen" disabled><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button>
       <div class="len" id="len" aria-live="polite">–</div>
-      <button class="more" id="moreBtn" disabled><b>Mehr hören</b><small id="moreNext">0,3 s</small></button>
+      <button class="more" id="moreBtn" disabled><b id="moreText">Mehr hören</b><small id="moreNext">0,3 s</small></button>
     </div>
 
     <div class="guessrow" id="guessRow">
       <input id="guess" placeholder="Song oder Künstler" aria-label="Song oder Künstler eingeben" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg">
-      <button class="skip" id="skipBtn">Aufgeben</button>
       <ul class="sugg hidden" id="sugg" role="listbox"></ul>
     </div>
     <ol class="tries" id="tries" aria-label="Deine Versuche"></ol>
@@ -1360,7 +1357,7 @@ async function swapIn(forced) {
   stopPlay(); done = false; stage = 0; tries = [];
   show("game");
   $("guess").value = ""; closeSugg(); focusGuess();
-  $("playBtn").disabled = $("moreBtn").disabled = $("skipBtn").disabled = true;
+  $("playBtn").disabled = $("moreBtn").disabled = true;
   $("status").textContent = "Lade Song…";
   let next = forced ? await prepare(forced) : await (nextReady || prepare());
   // Passt der vorbereitete Song nicht mehr (anderes Genre, schon gespielt)? Dann neu.
@@ -1376,7 +1373,7 @@ async function swapIn(forced) {
   if (current) { cache.delete(current.path); current.buf = null; }   // Speicher freigeben (auch die Audiodaten am Song selbst)
   current = next.song; current.buf = next.buf;
   recent = [current.path, ...recent].slice(0, 40); store.set("recent", recent);
-  $("status").textContent = ""; $("playBtn").disabled = $("skipBtn").disabled = false;
+  $("status").textContent = ""; $("playBtn").disabled = false;
   render(); focusGuess();
   prepareNext();   // den nächsten schon im Hintergrund laden
 }
@@ -1533,9 +1530,12 @@ function render() {
   $("len").style.setProperty("--w", 62 + stage / (st.length - 1) * 63);
   $("len").innerHTML = done ? "" : String(st[stage]).replace(".", ",") + "<small>s</small>";
   const more = !done && stage < max;
-  $("moreBtn").disabled = !more || !current?.buf;
+  // Auf der höchsten Stufe gibt es nichts mehr zu hören: derselbe Knopf heißt dann "Aufgeben"
+  $("moreBtn").disabled = done || !current?.buf;
   $("moreBtn").classList.toggle("hidden", done);
-  $("moreNext").textContent = more ? fmt(st[stage + 1]) : fmt(st[stage]);
+  $("moreText").textContent = more || done ? "Mehr hören" : "Aufgeben";
+  $("moreNext").classList.toggle("hidden", !more);
+  if (more) $("moreNext").textContent = fmt(st[stage + 1]);
   // Drei Zeilen für drei Rateversuche, rechts der Bonus
   const points = playMode() !== "marathon";
   $("tries").innerHTML = [...Array(TRIES)].map((_, i) => {
@@ -1634,8 +1634,9 @@ function submit(song) {
 // "Mehr hören": eine Stufe länger, kostet keinen Versuch
 function hearMore() {
   if (done || loading || stage >= maxStage()) return;
-  stopPlay(); stage++; report(); render(); play();   // erst stoppen, sonst würde play() nur pausieren
+  stopPlay(); stage++; lastMore = Date.now(); report(); render(); play();   // erst stoppen, sonst würde play() nur pausieren
 }
+let lastMore = 0;
 function giveUp() { if (!done && !loading) finish(false); }
 // Lobby: Zwischenstand ohne Titel (x = falsch geraten) und wie weit ich schon gehört habe
 function report() { if (game.mode === "lobby") window.OW.onStep?.(tries.map(t => t.ok ? "o" : "x").join(""), stage); }
@@ -2106,7 +2107,7 @@ function updateHint() {
 // Nur am Computer: auf iPad/Handy (Touch) würde die Tastatur sonst ständig aufspringen.
 const TOUCH = IOS || matchMedia("(pointer: coarse)").matches;
 function focusGuess() { if (!TOUCH && !$("game").classList.contains("hidden")) $("guess").focus({ preventScroll: true }); }
-["playBtn", "skipBtn", "moreBtn"].forEach(id => $(id).addEventListener("pointerdown", e => { if (!TOUCH) e.preventDefault(); }));
+["playBtn", "moreBtn"].forEach(id => $(id).addEventListener("pointerdown", e => { if (!TOUCH) e.preventDefault(); }));
 $("playBtn").onclick = () => { focusGuess(); play(); };
 if (DEBUG) {
   const b = document.createElement("button"); b.textContent = "Testton (Piep)"; b.style.cssText = "margin-top:10px;padding:8px 14px";
@@ -2114,8 +2115,11 @@ if (DEBUG) {
   document.querySelector("main").appendChild(b); dbg("Debug an. Abspielweg: " + (useMedia ? "audio-Element" : "Web Audio") + ". " + navigator.userAgent);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(); });
-$("skipBtn").onclick = () => { focusGuess(); giveUp(); };
-$("moreBtn").onclick = () => { focusGuess(); hearMore(); };
+$("moreBtn").onclick = () => {
+  focusGuess();
+  if (stage < maxStage()) hearMore();
+  else if (Date.now() - lastMore > 600) giveUp();   // ein schneller Doppeltipp auf "Mehr hören" gibt nicht gleich auf
+};
 $("nextBtn").onclick = afterReveal;
 $("startBtn").onclick = () => startGame();
 $("againBtn").onclick = () => startGame(game.mode);
@@ -2212,7 +2216,7 @@ window.OW = {
     recent = [song.path, ...recent].slice(0, 40); store.set("recent", recent);
     show("game");
     $("roundInfo").textContent = info; $("guess").value = ""; closeSugg(); $("status").textContent = "";
-    $("playBtn").disabled = $("skipBtn").disabled = false;
+    $("playBtn").disabled = false;
     render(); focusGuess();
   },
   // Wer ausgeschieden ist, sieht den Spielbildschirm ohne Song und ohne Ton
