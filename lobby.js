@@ -63,6 +63,7 @@ function connect(create) {
     } else if (m.type === "error" && !m.soft) {
       if (m.error === "taken") { drop(); code = randomCode(); connect(true); }
       else { leave(ERRORS[m.error] || "Das hat nicht geklappt."); if (m.error === "notfound") shake(); }
+      if (m.error === "kicked") toast("Der Host hat dich entfernt");
     } else if (m.error === "alone") $("lRoomMsg").textContent = "Mindestens 2 Spieler.";
   };
   sock.onclose = () => { if (sock === ws) lost(); };   // sonst absichtlich geschlossen
