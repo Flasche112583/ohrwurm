@@ -66,6 +66,7 @@ function connect(create) {
 function drop() { const s = ws; ws = null; clearTimeout(retryT); try { s?.close(); } catch {} }
 
 function leave(message) {
+  const joined = !!st;   // bei falschem Code waren wir nie drin
   if (st) send({ type: "leave" });
   drop();
   st = null; code = null; retry = 0; playing = null; pending = null; starting = false; loads = new Map();
@@ -73,7 +74,7 @@ function leave(message) {
   clearInterval(ticker); clearInterval(pingT); ticker = pingT = null;
   $("lAbortDlg").close(); $("lAbort").classList.add("hidden"); aborted = false;
   $("lSet").close(); $("quitBtn").textContent = "Beenden"; $("lStrip").classList.add("hidden"); $("lBarBox").classList.add("hidden");
-  OW.exit();
+  if (joined) OW.exit();   // zurück zum Startbildschirm; sonst sind wir noch dort und bleiben an der Stelle
   note(message || "");
 }
 
