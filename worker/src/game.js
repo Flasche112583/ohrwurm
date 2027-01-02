@@ -99,12 +99,12 @@ export function setSettings(s, token, v) {
   return {};
 }
 
-// Team wählen: jeder sich selbst, der Host auch andere
+// Teams verteilt nur der Host
 export function setTeam(s, token, id, team) {
   if (s.phase !== "lobby") return err("no");
   const p = s.players.find(p => p.id === id);
   if (!p || (team !== 0 && team !== 1)) return err("bad");
-  if (p.token !== token && !isHost(s, token)) return err("no");
+  if (!isHost(s, token)) return err("no");
   p.team = team;
   return {};
 }
