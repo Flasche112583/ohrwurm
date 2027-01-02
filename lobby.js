@@ -64,7 +64,10 @@ function connect(create) {
     if (sock !== ws) return;   // absichtlich geschlossen
     if (!st && retry >= 2) return leave("Die Lobby ist nicht erreichbar.");
     if (retry >= 12) return leave("Verbindung verloren.");
-    if (st) $("status").textContent = "Verbindung weg, ich verbinde neu…";
+    if (st) {
+      $("status").textContent = "Verbindung weg, ich verbinde neu…";
+      const me = st.players.find(p => p.id === st.me); if (me) { me.online = false; strip(); }   // mein eigener Punkt sofort
+    }
     loads = new Map([...loads].filter(([, v]) => v.buf));   // Meldungen nach dem Wiederkommen erneut schicken
     retryT = setTimeout(() => connect(creating), Math.min(8000, 500 * 2 ** retry++));
   };
@@ -215,12 +218,17 @@ function guess() {
   head(me()?.score ?? 0);
   if (st.myRes == null && pending?.key === k) send({ type: "done", idx: st.idx, stage: pending.stage });
   OW.waiting(st.myRes != null || pending?.key === k);
-  $("lStrip").innerHTML = st.players.filter(p => !p.left).map(p => {
-    const mine = p.id === st.me, done = p.done || (mine && pending?.key === k);
-    return `<span class="${mine ? "me " : ""}${done ? "done " : ""}${p.online ? "" : "away"}">${mine ? "Du" : esc(p.name)}${done ? " ✓" : ""}</span>`;
-  }).join("");
+  strip();
   live();
   tick();
+}
+
+// Leiste in der Runde: nur wer gerade mit dem Server verbunden ist, nicht wer schon fertig ist
+function strip() {
+  $("lStrip").innerHTML = st.players.filter(p => !p.left).map(p => {
+    const mine = p.id === st.me;
+    return `<span class="${mine ? "me " : ""}${p.online ? "" : "away"}"><i class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></i>${mine ? "Du" : esc(p.name)}</span>`;
+  }).join("");
 }
 
 // Wenn ich fertig bin: zusehen, auf welcher Stufe die anderen sind (der Server schickt das erst dann)
