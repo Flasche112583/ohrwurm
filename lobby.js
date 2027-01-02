@@ -188,6 +188,7 @@ function update() {
 
   if (st.songs.length) OW.suggest(st.songs.filter(Boolean));
   // Hörproben laden: erst den aktuellen Song, danach schon den nächsten. Zuschauer brauchen keine.
+  forget(st.idx);
   if (!me()?.out && preload(st.idx) && (!st.total || st.idx + 1 < st.total)) preload(st.idx + 1);
   supply();
 
@@ -197,6 +198,13 @@ function update() {
 }
 
 const key = i => i + ":" + st.songs[i]?.id;
+// Alte Hörproben freigeben: jede belegt rund 10 MB, sonst läuft bei langen Partien (iPad) der Speicher voll
+function forget(before) {
+  for (const k of loads.keys()) {
+    const [i, ...id] = k.split(":");
+    if (+i < before) { loads.delete(k); OW.drop(id.join(":")); }
+  }
+}
 // true = geladen und gemeldet
 function preload(i) {
   const x = st.songs[i]; if (!x) return false;
@@ -245,8 +253,8 @@ function row(p) {
   const swap = team && (host || p.id === st.me)
     ? `<button type="button" class="chip lhost lswap t${1 - p.team}" data-team="${p.id}">${p.team ? "Zu Blau" : "Zu Grün"}</button>` : "";
   const tag = p.id === st.host ? '<span class="ltag">Host</span>' : "";
-  const acts = swap + (host && p.id !== st.me ? inviteBtns(p) : "");
-  return `<li>${dot(p)}${esc(p.name)}${tag}${acts ? `<span class="lacts">${acts}</span>` : ""}</li>`;
+  const acts = host && p.id !== st.me ? inviteBtns(p) : "";
+  return `<li>${dot(p)}<span class="wer">${esc(p.name)}</span>${tag}${swap}${acts ? `<span class="lacts">${acts}</span>` : ""}</li>`;
 }
 
 // Warum "Start" gerade nicht geht ("" = es geht)
@@ -262,7 +270,7 @@ function blocked() {
 }
 
 function room() {
-  playing = null; pending = null; loads = new Map(); starting = starting && isHost();
+  playing = null; pending = null; forget(Infinity); starting = starting && isHost();
   revealSig = "";
   OW.stop(); open_("lroom"); head();
   if (isHost() && !sentSettings) {   // meine Auswahl vom Startbildschirm übernehmen
@@ -321,7 +329,7 @@ function guess() {
   if (!entry?.buf) { open_("lcount"); $("lStrip").classList.add("hidden"); $("lBarBox").classList.add("hidden"); $("lNum").className = "lbig small"; $("lNum").textContent = "Lädt…"; $("lDots").innerHTML = ""; return; }
   if (playing !== k) {
     playing = k;
-    OW.play(OW.song(st.songs[st.idx]), entry.buf, roundInfo(), st.myRes != null, { mode: st.settings.mode, max: st.settings.max });
+    OW.play(OW.song(st.songs[st.idx]), entry.buf, roundInfo(), st.myRes != null, { mode: st.settings.mode, max: st.settings.max, ...st.mine });
   } else if ($("game").classList.contains("hidden")) show("game");
   head();
   if (st.myRes == null && pending?.key === k) send({ type: "done", idx: st.idx, stage: pending.stage, tries: pending.tries });
@@ -384,7 +392,6 @@ function duel(id, round) {
 let revealSig = "";
 function reveal() {
   OW.stop(); playing = null; pending = null;
-  if (st.idx > 0) OW.drop(st.songs[st.idx - 1]?.id);
   open_("lreveal"); head();
   const mode = st.settings.mode, x = st.songs[st.idx], mine = st.round.find(r => r.id === st.me);
   const won = mine?.stage >= 0;
@@ -424,7 +431,7 @@ function reveal() {
 }
 
 function ending() {
-  OW.stop(); playing = null; pending = null; loads = new Map(); starting = false; revealSig = "";
+  OW.stop(); playing = null; pending = null; forget(Infinity); starting = false; revealSig = "";
   open_("lend"); head();
   const mode = st.settings.mode, team = mode === "team";
   duel("lDuelE", null);
@@ -452,7 +459,7 @@ function ending() {
   $("lRank").innerHTML = rank.map((p, i) => {
     const value = mode === "hp" ? `${p.hp}<em>Leben</em>` : mode === "marathon" ? `${p.hits}<em>erkannt</em>` : p.score;
     const sub = p.out && p.outAt != null ? `<small>raus bei Song ${p.outAt + 1}</small>` : "";
-    return `<li class="${p.out ? "out " : ""}${tclass(p)}"><span>${i + 1}</span>${dot(p)} <span>${p.id === st.me ? "Du" : esc(p.name)}${sub}</span><b>${value}</b></li>`;
+    return `<li class="${p.out ? "out " : ""}${tclass(p)}"><span>${i + 1}</span>${dot(p)}<span class="wer">${p.id === st.me ? "Du" : esc(p.name)}${sub}</span><b>${value}</b></li>`;
   }).join("");
   $("lAgain").classList.toggle("hidden", !isHost());
 }
@@ -483,8 +490,13 @@ function settingsFor(v) {
 }
 // list: [Wert, Beschriftung, gesperrt]
 function chips(id, list, on, pick) {
-  const el = $(id);
-  el.innerHTML = list.map(([v, name, off]) => `<button type="button" data-id="${esc(String(v))}" aria-pressed="${v === on}"${off ? " disabled" : ""}>${esc(name)}</button>`).join("");
+  const el = $(id), sig = JSON.stringify(list.map(x => [x[0], x[1]]));
+  // Knöpfe nur neu bauen, wenn sich die Auswahlmöglichkeiten ändern, sonst zeichnen sich alle Kringel neu
+  if (el.dataset.sig !== sig) {
+    el.dataset.sig = sig;
+    el.innerHTML = list.map(([v, name]) => `<button type="button" data-id="${esc(String(v))}">${esc(name)}</button>`).join("");
+  }
+  [...el.children].forEach((b, i) => { b.setAttribute("aria-pressed", list[i][0] === on); b.disabled = !!list[i][2]; });
   el.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     const v = list.find(x => String(x[0]) === b.dataset.id)[0];

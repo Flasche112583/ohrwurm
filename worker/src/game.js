@@ -426,6 +426,8 @@ export function view(s, token, now, online) {
     teamHp: s.teamHp, teamRound: s.phase === "reveal" ? s.teamRound : null,
     songs,
     myRes: me && s.phase === "guess" ? me.res[s.idx] ?? null : null,
+    // Nach Neuladen der Seite: wie oft ich in diesem Song schon falsch lag und wie weit ich gehört habe
+    mine: me && s.phase === "guess" ? { wrong: (me.marks?.[s.idx] || "").replace(/o/g, "").length, heard: me.heard?.[s.idx] || 0 } : null,
     // Nur der Host liefert Songs nach; er darf keinen doppelt schicken
     ...(me && isHost(s, token) && inGame ? { need: need(s), used: s.songs.map(x => x.id) } : {}),
   };
