@@ -66,7 +66,7 @@ function connect(create) {
   sock.onclose = () => { if (sock === ws) lost(); };   // sonst absichtlich geschlossen
 }
 
-// Verbindung weg: eigenen Punkt sofort leeren und neu verbinden
+// Verbindung weg: Punkte sofort leeren und neu verbinden
 function lost() {
   drop();
   if (!st && retry >= 2) return leave("Die Lobby ist nicht erreichbar.");
@@ -76,8 +76,8 @@ function lost() {
   retryT = setTimeout(() => connect(creating), Math.min(8000, 500 * 2 ** retry++));
   if (st) {
     $("status").textContent = "Verbindung weg, ich verbinde neu…";
-    const me = st.players.find(p => p.id === st.me);
-    if (me?.online) { me.online = false; update(); }   // auf jedem Bildschirm neu zeichnen
+    // Ohne Verbindung wissen wir auch über die anderen nichts: alle Punkte leeren und neu zeichnen
+    if (st.players.some(p => p.online)) { st.players.forEach(p => { p.online = false; }); update(); }
   }
 }
 // Ein ausgefallenes WLAN schließt die Verbindung nicht von selbst. Der Server meldet sich sonst alle
