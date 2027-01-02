@@ -9,7 +9,7 @@ export const T = {
   loadMs: 25000,        // so lange warten wir, bis alle den Song geladen haben
   countdownMs: 3500,    // 3, 2, 1
   guessMs: 60000,       // Zeit pro Song
-  afterFirstMs: 20000,  // sobald einer fertig ist, haben die anderen höchstens noch so lange
+  afterFirstMs: 20000,  // sobald einer den Song erkannt hat, haben die anderen höchstens noch so lange
   revealMs: 10000,      // Auflösung, danach geht es von selbst weiter
   idleMs: 3600000,      // wartende Lobby: ab und zu nachsehen
   emptyMs: 120000,      // niemand verbunden: nach 2 Minuten löschen (so lange darf man neu laden oder kurz die App wechseln)
@@ -123,7 +123,8 @@ export function done(s, token, idx, stage, now) {
   if (!p || s.phase !== "guess" || idx !== s.idx || p.res[idx] !== undefined) return err("no");
   if (!Number.isInteger(stage) || stage < -1 || stage > 4) return err("bad");
   p.res[idx] = stage;
-  if (!s.firstDone) { s.firstDone = true; s.deadline = Math.min(s.deadline, now + T.afterFirstMs); }
+  // Nur wer den Song erkannt hat, macht den anderen Zeitdruck. Aufgeben (-1) lässt die Uhr laufen.
+  if (stage >= 0 && !s.firstDone) { s.firstDone = true; s.deadline = Math.min(s.deadline, now + T.afterFirstMs); }
   return {};
 }
 
