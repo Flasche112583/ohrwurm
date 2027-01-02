@@ -407,27 +407,32 @@
   .konf{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ink-soft)}
   .konf b{font-size:34px;line-height:1;color:var(--ink);font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums}
   .lbar.knapp~.llive .konf b{color:var(--hit)}
-  #lCards{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-  #lCards>li{background:var(--sheet);box-shadow:var(--blatt);border-radius:4px;border-left:5px solid var(--team,var(--ink));padding:10px 12px}
+  /* In der Konferenz darf die Seite so breit sein wie das Fenster */
+  body.inlobby.lwait main,body.inlobby.lout main{max-width:none}
+  body.inlobby.lwait #game>.tries{display:none}
+  #lCards{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+  /* Alles in der Karte wächst mit ihrer Größe: cqw = Breite, cqh = Höhe der Karte */
+  #lCards>li{flex:1 1 calc((100% - (var(--cols,1) - 1) * 10px) / var(--cols,1) - 1px);height:var(--h,150px);min-width:0;container-type:size;background:var(--sheet);box-shadow:var(--blatt);border-radius:4px;border-left:5px solid var(--team,var(--ink));overflow:hidden}
   #lCards>li.got{border-left-color:var(--hit)}
   #lCards>li.miss,#lCards>li.gone{border-left-color:var(--grid)}
   #lCards>li.treffer{animation:pop var(--t-slow) var(--bouncy)}
-  .llive .kopf{display:flex;align-items:center;gap:10px}
-  .llive .n{flex:1;min-width:0;display:flex;align-items:center;font-size:20px}
+  .karte{height:100%;display:flex;flex-direction:column;justify-content:space-evenly;padding:min(4cqw,7cqh) min(4cqw,8cqh)}
+  .llive .kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+  .llive .n{min-width:0;display:flex;align-items:center;font-size:clamp(17px,min(9cqw,17cqh),64px)}
   .llive .n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .llive .n small{margin-left:8px;font-size:15px;font-weight:800;color:var(--ink-soft)}
-  .llive .c{display:flex;gap:5px}
-  .llive .c i{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--grid);display:grid;place-items:center}
-  .llive .c i svg{width:19px;height:19px;fill:none;stroke-width:2.6;stroke-linecap:round}
+  .llive .n small{margin-left:.5em;font-size:.75em;font-weight:800;color:var(--ink-soft)}
+  .llive .c{display:flex;gap:min(1.5cqw,3cqh)}
+  .llive .c i{width:clamp(22px,min(11cqw,19cqh),76px);aspect-ratio:1;border-radius:18%;border:2px solid var(--grid);display:grid;place-items:center}
+  .llive .c i svg{width:64%;height:64%;fill:none;stroke-width:2.6;stroke-linecap:round}
   .llive .c i.x svg{stroke:var(--ink)}
   .llive .c i.o{border-color:var(--hit)}
   .llive .c i.o svg{stroke:var(--hit)}
   .llive .c i.now{border:2.5px solid var(--ink);animation:llive 1s ease-in-out infinite alternate}
   .llive .c i.neu{animation:pop var(--t-slow) var(--bouncy)}
   /* Hörstufen als fünf Felder: so weit wie gefüllt hat die Person schon gehört */
-  .stufen{list-style:none;margin:8px 0 6px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
-  .stufen li{position:relative;padding-top:12px;font-size:12px;font-weight:700;text-align:center;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-  .stufen li::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:2px;background:var(--grid)}
+  .stufen{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+  .stufen li{position:relative;padding-top:calc(clamp(8px,8cqh,34px) + 4px);font-size:clamp(11px,min(3.8cqw,9cqh),30px);font-weight:700;text-align:center;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .stufen li::before{content:"";position:absolute;left:0;right:0;top:0;height:clamp(8px,8cqh,34px);border-radius:3px;background:var(--grid)}
   .stufen li.on::before{background:var(--ink)}
   .stufen li.hier{color:var(--ink);font-weight:800}
   .got .stufen li.on::before{background:var(--hit)}
@@ -435,11 +440,12 @@
   .stufen li.zu{opacity:.35}
   .stufen li.neu::before{transform-origin:left;animation:wachsen var(--t-slow) var(--smooth)}
   @keyframes wachsen{from{transform:scaleX(0)}}
-  .llive .r{margin:0;font-size:17px;font-weight:800}
-  .llive .got .r{color:var(--hit);font-size:20px}
+  /* Sehr kleine Karte: nur die Balken, die Sekunden stehen ohnehin darunter */
+  @container (max-width:170px) or (max-height:112px){.stufen li{font-size:0;padding-top:8px}.stufen li::before{height:8px}.karte{padding:6px 8px}}
+  .llive .r{margin:0;line-height:1.1;font-size:clamp(16px,min(7.5cqw,14cqh),56px);font-weight:800}
+  .llive .got .r{color:var(--hit)}
   .llive .miss,.llive .gone{color:var(--ink-soft)}
   .llive .miss .stufen,.llive .gone .stufen{opacity:.45}
-  @media (max-width:380px){.llive .c i{width:24px;height:24px}.llive .c{gap:3px}.llive .n{font-size:17px}}
   @keyframes llive{to{opacity:.3}}
   @media (prefers-reduced-motion:reduce){.llive .c i.now{animation:none}}
   body.inlobby #statsBtn{display:none}
