@@ -45,7 +45,7 @@ function connect(create) {
   clearTimeout(retryT);
   creating = create;
   const sock = ws = new WebSocket(`${SERVER}/lobby/${code}${create ? "?create=1" : ""}`);
-  sock.onopen = () => { lastPong = Date.now(); send({ type: "hello", name: store.get("name", ""), token }); };
+  sock.onopen = () => { lastPong = Date.now(); send({ type: "hello", name: store.get("name", ""), token, away: document.hidden }); };
   opened = Date.now();
   sock.onmessage = e => {
     if (sock !== ws) return;
@@ -202,7 +202,7 @@ function room() {
   $("lSummary").textContent = s.pl ? s.label : `${s.label} · ${OW.LEVELS.find(l => l[0] === s.level)[1]}`;
   $("lSetBtn").classList.toggle("hidden", !isHost());
   $("lStart").classList.toggle("hidden", !isHost());
-  const ready = st.players.filter(p => p.online).length >= 2;
+  const ready = st.players.filter(p => !p.left).length >= 2 && !!me()?.online;
   $("lStart").disabled = !ready || starting;
   if (!starting) $("lStart").textContent = "Start";
   const msg = [aborted ? "Runde abgebrochen." : "", isHost() ? "" : "Warten auf Start"].filter(Boolean).join(" ");
@@ -380,7 +380,10 @@ OW.onFinish = stage => {
   send({ type: "done", idx: st.idx, stage });
   guess();
 };
+// Im Hintergrund (anderer Tab, andere App) gilt man als nicht da. Sonst springt der Punkt bei den anderen,
+// weil Browser versteckte Seiten nur ab und zu arbeiten lassen.
 document.addEventListener("visibilitychange", () => {
+  send({ type: "away", away: document.hidden });
   if (!document.hidden && code && (!ws || ws.readyState > 1)) { drop(); retry = 0; connect(creating); }
 });
 
