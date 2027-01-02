@@ -29,6 +29,12 @@ const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const me = () => st?.players.find(p => p.id === st.me);
 const isHost = () => !!st && st.me === st.host;
 const note = t => { $("lMsg").textContent = t; $("lMsg").classList.toggle("hidden", !t); };
+// Falscher Code: das Code-Feld wackelt wie bei einem falschen Passwort ("shakeX" aus Animate.css).
+const shake = () => {
+  const f = $("lJoinForm");
+  f.classList.remove("shake"); void f.offsetWidth;   // Neustart, damit es auch beim zweiten Mal wackelt
+  f.classList.add("shake");
+};
 const randomCode = () => [...crypto.getRandomValues(new Uint32Array(4))].map(n => CHARS[n % CHARS.length]).join("");
 
 /* ---------- Verbinden ---------- */
@@ -51,7 +57,7 @@ function connect(create) {
       st = m; deadline = Date.now() + m.msLeft; update();
     } else if (m.type === "error" && !m.soft) {
       if (m.error === "taken") { drop(); code = randomCode(); connect(true); }
-      else leave(ERRORS[m.error] || "Das hat nicht geklappt.");
+      else { leave(ERRORS[m.error] || "Das hat nicht geklappt."); if (m.error === "notfound") shake(); }
     } else if (m.error === "alone") $("lRoomMsg").textContent = "Mindestens 2 Spieler.";
   };
   sock.onclose = () => {
@@ -284,7 +290,7 @@ $("lCreate").onclick = () => withName(() => enter(randomCode(), true));
 $("lJoinForm").onsubmit = e => {
   e.preventDefault();
   const c = $("lCodeIn").value.trim().toUpperCase();
-  if (!/^[A-HJKMNP-Z2-9]{4}$/.test(c)) return note("Der Code hat 4 Zeichen.");
+  if (!/^[A-HJKMNP-Z2-9]{4}$/.test(c)) return note("Der Code hat 4 Zeichen."), shake();
   withName(() => enter(c, false));
 };
 $("lSetBtn").onclick = () => { draft = { genre: st.settings.genre, level: st.settings.level }; drawSettings(); $("lSet").showModal(); $("lSet").focus(); };
