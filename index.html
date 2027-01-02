@@ -54,6 +54,10 @@
   @keyframes kurve{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
   body.on-services header h1{font-size:22px;line-height:1.15;font-variation-settings:"wdth" 110;animation:none}
   @media (min-width:700px){body.on-services header h1{font-size:30px}}
+  .recs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .recs div{display:flex;align-items:baseline;gap:8px}
+  .recs b{display:block;font-size:34px;line-height:1;font-weight:800;font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums}
+  .recs span{font-size:14px;font-weight:600;color:var(--ink-soft)}
   button,input{font:inherit;color:inherit;font-variation-settings:inherit}
   button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
   /* Jeder Knopf gibt beim Drücken kurz nach ("scale" verträgt sich mit vorhandenen transforms) */
@@ -139,11 +143,18 @@
   .tabs{display:flex;flex-wrap:wrap;gap:4px 2px}
   .tabs button{position:relative;min-height:44px;padding:6px 12px;font-weight:600;font-size:16px}
   .tabs button:disabled{opacity:.35;cursor:not-allowed}
+  #setup .group .tabs{border-bottom:1.5px solid var(--line);padding-bottom:6px}
   @media (hover:hover){.tabs button:not(:disabled):hover,.modes button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--line)}
     .tabs button[aria-pressed=true]:hover,.modes button[aria-pressed=true]:hover b{text-decoration:none}}
   .tabs button[aria-pressed=true]{font-weight:800}
+  .plsec{margin-top:30px;padding-top:16px;border-top:2px dashed var(--line)}
+  .plsec h3{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--ink-soft);letter-spacing:.02em}
+  .plsec .tabs{margin-bottom:12px}
+  .plsec .plist{margin-top:0}
+  .plist{display:flex;flex-wrap:wrap;gap:8px}
   #dropOv{position:fixed;inset:12px;z-index:50;display:flex;align-items:center;justify-content:center;border:3px dashed var(--ink);border-radius:20px;background:rgba(238,242,247,.92);font-size:26px;font-weight:800;pointer-events:none}
   #dropOv.hidden{display:none}
+  .plDel{display:inline-block;width:auto;margin-top:6px;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);font-size:14px;font-weight:600}
   .hint{font-size:14px;margin:10px 0 0;min-height:21px;line-height:1.4}
   .start{display:block;width:100%;margin-top:26px;min-height:62px;border-radius:14px;background:var(--ink);color:var(--sheet);
     font-size:24px;font-weight:800;font-variation-settings:"wdth" 118;transition:transform .1s;box-shadow:var(--blatt)}
@@ -255,14 +266,17 @@
   footer{margin-top:40px;font-size:12px;line-height:1.5;color:var(--ink-soft);max-width:60ch}
 
   /* Lobby */
+  .lbox{margin-top:22px;padding-top:18px;border-top:2px dashed var(--line)}
   .lsec{min-height:56px;width:100%;border-radius:14px;border:2px solid var(--ink);background:var(--sheet);font-size:19px;font-weight:800;font-variation-settings:"wdth" 115}
   .lsec:disabled{opacity:.5}
   .ljoin{display:flex;gap:10px;margin-top:10px}
   /* Beim Tippen blau statt rot umrandet, Rot heißt hier nur "falscher Code" */
   .ljoin input:focus-visible{outline-color:var(--ink)}
+  /* Die Meldung darunter braucht keinen Platz im Layout, sonst rutscht beim Erscheinen die Seite hoch */
+  .lbox{position:relative}
   .lwatch.hit{color:var(--hit)}
   .lpen{width:32px;height:32px;margin:-6px 0 -6px 2px;padding:0;border:0;background:none;color:var(--ink-soft);font-size:17px;vertical-align:middle}
-  #lMsg{color:var(--hit)}
+  #lMsg{position:absolute;top:100%;left:0;right:0;color:var(--hit)}
   .ljoin input{flex:1;width:0;min-height:56px;border:2px solid var(--ink);border-radius:12px;background:var(--sheet);padding:0 14px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
   .ljoin .lsec{width:130px;flex:none}
   .ljoin .lscanbtn{width:56px;display:grid;place-items:center;padding:0}
@@ -534,6 +548,7 @@
     h1{font-size:30px}
     .group{margin-top:10px}
     .modes b{padding:10px 6px;font-variation-settings:"wdth" 108}
+    .recs{gap:6px}.recs div{gap:6px}.recs span{font-size:12.5px}
     .tabs{gap:4px 0}
     .tabs button{padding:4px 8px;font-size:15px}
     .kurve{--h:40px}
@@ -544,7 +559,7 @@
     .more{padding:6px 12px}
     .tries li{min-height:40px}
   }
-  @media (max-width:340px){h1{font-size:23px}.modes b{font-size:16px;padding:10px 2px}.lduel{gap:12px}.lduel b{font-size:32px}}
+  @media (max-width:340px){h1{font-size:23px}.modes b{font-size:16px;padding:10px 2px}.lduel{gap:12px}.lduel b{font-size:32px}.recs b{font-size:28px}}
   @media (max-width:370px){.player{gap:10px}.play{width:72px;height:72px}.len{font-size:42px}.more{padding:6px 8px}.more b{font-size:15px}}
   /* ===== iPad (hochkant): alles größer, mehr Breite, Startbildschirm mittig ===== */
   @media (min-width:700px){
@@ -556,6 +571,7 @@
     .hud{font-size:20px}
     #setup:not(.hidden){justify-content:center}
     .big-title{font-size:min(25vw,200px)}
+    .recs b{font-size:46px}.recs span{font-size:17px}
     .kurve{--h:72px}.zeiten{font-size:16px}
     .group{margin-top:20px}
     .modes button{min-height:76px}
@@ -588,16 +604,17 @@
   /* ===== iPad quer: zwei Spalten, damit nichts gescrollt werden muss ===== */
   @media (min-width:1000px) and (orientation:landscape){
     main{max-width:1180px}
-    /* Links der Name, rechts der Bogen */
-    #setup:not(.hidden){display:grid;grid-template-columns:.85fr 1.15fr;column-gap:56px;align-content:center;align-items:center}
-    #setup>.hero{grid-column:1;grid-row:1;margin:0}
-    #setup>.bogen{grid-column:2;grid-row:1;margin:0}
+    #setup:not(.hidden){display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-content:center;align-items:start}
+    #setup>*{grid-column:2}
     /* Titel passt sich der linken Spalte an, damit „wurm“ nie in die rechte Spalte ragt */
-    .hero .big-title{font-size:min(calc((min(100vw - 64px,1180px) - 56px) * .425 / 2.8),26vh,200px)}
-    .hero .kurve{margin-top:28px;max-width:440px}
+    #setup>.hero{grid-column:1;grid-row:1 / span 7;align-self:center;margin:0}
+    .hero .big-title{font-size:min(calc((min(100vw - 64px,1180px) - 56px) / 7.2),200px)}
+    .hero .kurve{margin-top:28px;max-width:460px}
+    #setup>.recs{margin-top:0}
     .tabs button{min-height:48px;padding:6px 14px;font-size:17px}
     .modes{--mb:27px}.modes b{padding:10px min(14px,2cqw)}
     .start{min-height:68px;font-size:28px;margin-top:24px}
+    .plsec{margin-top:22px}
     #game:not(.hidden){display:grid;grid-template-columns:1.25fr 1fr;column-gap:48px;align-items:start;
       grid-template-areas:"bar bar" "chart guess" "chart tries" "marks tries" "player tries"}
     #game>.gamebar{grid-area:bar}
@@ -616,6 +633,7 @@
     #lroom .lqr{width:min(260px,34vh)}
     #lroom>.lhead{margin-top:6px}
     #lreveal,#lend,#lcount{width:100%;max-width:820px;margin:0 auto}
+    .lbox .lsec{min-height:54px}
     body.inlobby #game:not(.hidden){grid-template-areas:"bar bar" "strip strip" "time time" "chart guess" "chart tries" "marks tries" "player tries";align-content:start}
     body.inlobby.lwait #game:not(.hidden){grid-template-areas:"bar bar" "time time" "watch watch" "live live"}
     body.inlobby.lout #game:not(.hidden){grid-template-areas:"bar bar" "time time" "watch watch" "live live"}
@@ -632,10 +650,12 @@
     main{min-height:calc(100svh - 26px)}
     header{min-height:44px;margin-bottom:0}
     .icon{width:44px;height:44px}
+    .recs b{font-size:38px}.recs span{font-size:15px}
     .group{margin-top:10px}
     .modes button{min-height:58px}
     .modes{--mb:26px}.modes b{padding:8px min(24px,2cqw)}
     .tabs button{min-height:42px;padding:4px 13px;font-size:16px}
+    .plsec{margin-top:16px;padding-top:12px}
     .start{min-height:58px;font-size:24px;margin-top:16px}
   }
   /* Falscher Code: nur die Buchstaben wackeln (Innenabstand links/rechts, Summe bleibt 28px), der Rahmen wird kurz rot */
@@ -670,14 +690,19 @@
     .player{margin:10px 0}
     .fuss .start{min-height:52px}
     #setup .kurve{display:none}
+    #setup .group,#setup .recs,#setup .lbox{margin-top:8px}
     #lroom .fuss .lset{margin:0 0 6px;padding-top:6px;padding-bottom:6px}
   }
-  @media (max-height:600px){#setup>.hero{display:none}}
+  @media (max-height:600px){#setup>.hero,#setup>.recs{display:none}}
   /* Handy quer: Auswahl links, Start und Lobby rechts */
   @media (min-width:700px) and (max-height:500px){
     main{max-width:none}
-    body:not(.inlobby) #setup:not(.hidden){display:block}
-    #setup>.hero{display:none}
+    body:not(.inlobby) #setup:not(.hidden){display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;column-gap:24px;align-items:start}
+    #setup>.hero,#setup>.recs{display:none}
+    #setup>*{grid-column:1}
+    #setup>.fuss,#setup>.lbox,#setup>#startHint,#setup>#bestLine{grid-column:2}
+    #setup>.fuss{grid-row:1;position:static}
+    #setup>.lbox{grid-row:2 / span 3}
     #game>.lstrip{margin-top:2px}
     #game .guessrow{margin-top:0}
     .gamebar{margin-top:0}
@@ -693,76 +718,6 @@
     #game>.chart{height:56px;margin-top:6px}
     .player{margin:6px 0}
     .play{width:60px;height:60px}.len{font-size:34px}
-  }
-  /* ===== Startbogen: oben das Register (Allein / Mit Freunden), darunter eine Zeile pro Wahl.
-     Links vom roten Heftrand steht, was man wählt, rechts davon die Auswahl. ===== */
-  .bogen{margin-top:10px}
-  .who{display:flex;gap:4px}
-  .who button{flex:1;min-height:46px;border-radius:10px 10px 0 0;background:rgba(28,43,143,.08);font-weight:700;font-size:17px;color:var(--ink-soft)}
-  .who button:not(:disabled):active{scale:1}
-  .who button[aria-pressed=true]{background:var(--sheet);color:var(--ink);font-weight:800;font-variation-settings:"wdth" 112;box-shadow:inset 0 4px 0 var(--ink)}
-  .blatt{padding:2px 14px 14px;background:var(--sheet);box-shadow:var(--blatt);border-radius:0 0 4px 4px;container-type:inline-size}
-  .who.hidden+.blatt{border-radius:4px}
-  /* Beide Register liegen übereinander: der Bogen ist immer gleich hoch und nichts springt beim Umschalten */
-  .pages{display:grid}
-  .pages>*{grid-area:1/1;align-self:start}
-  #setup[data-who=allein] .lbox,#setup[data-who=zusammen] .solo{visibility:hidden}
-  .blatt .group{display:grid;grid-template-columns:1fr;margin:0;padding:8px 0;border-bottom:1.5px solid var(--line)}
-  .blatt .lbl{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;font-size:14px;line-height:1.25;font-weight:600;color:var(--ink-soft)}
-  .blatt .tabs{gap:2px 0}
-  .blatt .modes{border:0;padding:0}
-  .blatt .modes button{align-content:center;min-height:68px;padding:2px 0}
-  .blatt .modes b{padding-top:6px;padding-bottom:6px}
-  .modes small{font-size:13px;line-height:1.3;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-  .plinfo{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding-left:12px}
-  .plinfo .hint{margin:0;color:var(--ink-soft)}
-  .plDel{min-height:36px;margin-left:auto;padding:0 4px;font-size:14px;font-weight:600;color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px}
-  .blatt .fuss{background:var(--sheet);padding:14px 0 env(safe-area-inset-bottom,0px)}
-  .blatt .start{margin:0;box-shadow:none}
-  .blatt .lbox{padding:14px 0}
-  .blatt #lCreate{min-height:68px;font-size:24px;background:var(--ink);color:var(--sheet)}
-  .blatt .ljoin{margin-top:16px;padding-top:16px;border-top:1.5px solid var(--line)}
-  @container (min-width:500px){
-    .blatt .group{grid-template-columns:108px 1fr;column-gap:8px;padding:0}
-    .blatt .group>.lbl{display:flex;align-items:center;padding-right:10px;border-right:1.5px solid var(--hit)}
-    .blatt .group>:nth-child(2){padding:7px 0}
-  }
-  /* Am Handy zählt der Platz: ohne die Kurve liegt der Bogen höher */
-  @media (max-width:699px){#setup .kurve{display:none}}
-  @media (min-width:700px){
-    .who button{min-height:54px;font-size:19px}
-    .blatt{padding:4px 20px 20px}
-    .blatt .lbl{font-size:15px}
-    .blatt .fuss{padding-top:18px}
-    .blatt .lbox{align-self:center}
-  }
-  @media (min-width:1000px) and (orientation:landscape) and (max-height:860px){
-    .who button{min-height:46px;font-size:17px}
-    .blatt .modes button{min-height:62px}
-    .blatt .group>:nth-child(2){padding-top:4px;padding-bottom:4px}
-    .blatt .fuss{padding-top:12px}
-    .blatt{padding-bottom:14px}
-    .blatt #lCreate{min-height:58px}
-  }
-  /* Schmale Handys: das Code-Feld braucht Platz für vier Buchstaben */
-  @media (max-width:400px){
-    .blatt .ljoin{gap:8px}
-    .blatt .ljoin input{padding:0 10px;letter-spacing:.1em}
-    .blatt .ljoin #lJoin{width:auto;padding:0 12px;font-size:17px}
-    .blatt .ljoin .lscanbtn{width:48px}
-  }
-  @media (max-height:700px){
-    .bogen{margin-top:4px}
-    .who button{min-height:40px}
-    .blatt{padding-bottom:10px}
-    .blatt .group{padding-top:3px;padding-bottom:3px}
-    .blatt .group>:nth-child(2){padding-top:2px;padding-bottom:2px}
-    .blatt .modes button{min-height:52px}
-    .blatt .tabs button{min-height:40px}
-    .blatt .fuss{padding-top:8px}
-    .blatt .lbox{padding:8px 0}
-    .blatt #lCreate{min-height:52px;font-size:20px}
-    .blatt .ljoin{margin-top:8px;padding-top:8px}
   }
 </style>
 </head>
@@ -788,39 +743,27 @@
         <div class="zeiten"><span>0,1 s</span><span>0,3 s</span><span>1 s</span><span>4 s</span><span>12 s</span></div>
       </div>
     </div>
-    <div class="bogen">
-      <div class="who hidden" id="who" role="group" aria-label="Wie spielst du?">
-        <button type="button" data-id="allein" aria-pressed="true">Allein</button>
-        <button type="button" data-id="zusammen" aria-pressed="false">Mit Freunden</button>
+    <div class="recs" id="recs"></div>
+    <div class="group">
+      <span class="lbl" id="lblMode">Spielmodus</span>
+      <div class="modes" id="modes" role="group" aria-labelledby="lblMode">
+        <button data-id="classic"><b>Classic</b></button>
+        <button data-id="marathon"><b>Songmarathon</b></button>
       </div>
-      <div class="blatt">
-        <div class="pages">
-          <div class="solo">
-            <div class="group">
-              <span class="lbl" id="lblMode">Modus</span>
-              <div class="modes" id="modes" role="group" aria-labelledby="lblMode">
-                <button data-id="classic"><b>Classic</b><small id="recClassic"></small></button>
-                <button data-id="marathon"><b>Songmarathon</b><small id="recMarathon"></small></button>
-              </div>
-            </div>
-            <div class="group"><span class="lbl" id="lblGenre">Genre</span><div class="tabs" id="genres" role="group" aria-labelledby="lblGenre"></div></div>
-            <div class="group hidden" id="plSec">
-              <span class="lbl" id="plHead">Deine Playlists</span>
-              <div>
-                <div class="tabs" id="plTabs" role="group" aria-labelledby="plHead"></div>
-                <div class="plinfo">
-                  <p class="hint hidden" id="plMsg" aria-live="polite"></p>
-                  <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
-                </div>
-              </div>
-            </div>
-            <div class="group" id="levelGroup"><span class="lbl" id="lblLevel">Schwierigkeit</span><div class="tabs" id="levels" role="group" aria-labelledby="lblLevel"></div>
-              <p class="hint hidden" id="levelHint"></p></div>
-            <div class="fuss"><button class="start" id="startBtn" disabled>Lade Songs…</button></div>
-            <p class="hint hidden" id="startHint">Classic geht ab 5 Songs in der Playlist.</p>
-            <p class="hint hidden" id="bestLine"></p>
-          </div>
-          <div class="lbox hidden">
+    </div>
+    <div class="group"><span class="lbl" id="lblGenre">Genre</span><div class="tabs" id="genres" role="group" aria-labelledby="lblGenre"></div></div>
+    <div class="group" id="levelGroup"><span class="lbl" id="lblLevel">Schwierigkeit</span><div class="tabs" id="levels" role="group" aria-labelledby="lblLevel"></div>
+      <p class="hint hidden" id="levelHint"></p></div>
+    <div class="plsec hidden" id="plSec">
+      <h3 id="plHead">Eigene Playlists</h3>
+      <div class="tabs" id="plTabs" role="group" aria-labelledby="plHead"></div>
+        <p class="hint hidden" id="plMsg" aria-live="polite"></p>
+        <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
+    </div>
+    <div class="fuss"><button class="start" id="startBtn" disabled>Lade Songs…</button></div>
+    <p class="hint hidden" id="startHint">Classic geht ab 5 Songs in der Playlist.</p>
+    <p class="hint hidden" id="bestLine"></p>
+    <div class="lbox hidden">
       <button class="lsec" id="lCreate" disabled>Lobby erstellen</button>
       <form class="ljoin" id="lJoinForm">
         <input id="lCodeIn" maxlength="4" placeholder="Code" aria-label="Lobby-Code" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -828,9 +771,6 @@
         <button class="lsec" id="lJoin" disabled>Beitreten</button>
       </form>
       <p class="hint hidden" id="lMsg" aria-live="polite"></p>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -1863,7 +1803,6 @@ function addPlaylist(id, name, tracks, select = true) {
   PLAYLISTS = [...PLAYLISTS.filter(p => p !== old), { id, name, tracks }];
   store.set("playlists", PLAYLISTS);
   if (!select) return;
-  setWho("allein");
   opt.genre = "pl:" + id; store.set("opt", opt);
   syncPlaylists();
   genreChanged();
@@ -1881,7 +1820,7 @@ function genreChanged() {
   $("levelGroup").classList.toggle("hidden", anyPl);
   $("plMsg").classList.toggle("hidden", !anyPl);
   $("plDel").classList.toggle("hidden", !pl);
-  if (pl) $("plMsg").textContent = `${pl.tracks.length} Songs`;
+  if (pl) $("plMsg").textContent = `${pl.name}: ${pl.tracks.length} Songs`;
   else if (anyPl) $("plMsg").textContent = `${basePool().length} Songs aus ${PLAYLISTS.length} Playlists`;
   updateHint(); updateBest(); updateStart(); if (SONGS.length) prepareNext();
 }
@@ -1891,7 +1830,7 @@ function updateStart() {
   if (SONGS.length) $("startBtn").disabled = small;
   $("startHint").classList.toggle("hidden", !small);
 }
-const plNote = t => { setWho("allein"); $("plSec").classList.remove("hidden"); $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); $("plDel").classList.add("hidden"); };
+const plNote = t => { $("plSec").classList.remove("hidden"); $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); $("plDel").classList.add("hidden"); };
 $("plDel").onclick = removePlaylist;
 // CSV (z. B. von Exportify): Spalten "Track Name" und "Artist Name(s)". Trennzeichen , oder ; werden erkannt.
 function parseCsv(text) {
@@ -2085,19 +2024,10 @@ $("addBtn").onclick = () => { svcOpen(null); show($("services").classList.contai
 }
 
 /* ================= Startbildschirm ================= */
-function renderRecs() {   // der Rekord steht direkt unter seinem Modus
-  $("recClassic").textContent = rec.classic ? `Rekord: ${rec.classic} Punkte` : "Noch kein Rekord";
-  $("recMarathon").textContent = rec.marathon ? `Rekord: ${rec.marathon} Songs` : "Noch kein Rekord";
+function renderRecs() {
+  $("recs").innerHTML = [[rec.classic, "Punkte in Classic"], [rec.marathon, "Songs im Songmarathon"]]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
 }
-// Register: "allein" oder "zusammen" (Lobby). Ohne Lobby gibt es das Register nicht.
-function setWho(who) {
-  if (who) { opt.who = who; store.set("opt", opt); }
-  const cur = !$("who").classList.contains("hidden") && opt.who === "zusammen" ? "zusammen" : "allein";
-  $("setup").dataset.who = cur;
-  for (const b of $("who").children) b.setAttribute("aria-pressed", b.dataset.id === cur);
-}
-$("who").onclick = e => { const b = e.target.closest("button"); if (b) setWho(b.dataset.id); };
-setWho();
 
 /* ================= Start ================= */
 function initTabs() {
@@ -2169,7 +2099,7 @@ document.addEventListener("keydown", e => {
 /* ================= Schnittstelle für die Lobby (lobby.js) ================= */
 window.OW = {
   query: location.search,
-  $, esc, store, show, setWho, LEVELS, BASE_GENRES, ALL_PL, STAGES, POINTS, BONUS, MAX_LIVES, MIN_SONGS, livesHtml, toast,
+  $, esc, store, show, LEVELS, BASE_GENRES, ALL_PL, STAGES, POINTS, BONUS, MAX_LIVES, MIN_SONGS, livesHtml, toast,
   opt: () => opt, playlists: () => PLAYLISTS, startS,
   poolSize: genre => basePool(genre).length,
   // Nachschub für eine Lobby-Partie: next() liefert einen Song nach dem anderen (Genre + Schwierigkeit

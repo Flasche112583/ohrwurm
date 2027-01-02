@@ -892,13 +892,11 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && sca
 function ready() {
   $("lCreate").disabled = $("lJoin").disabled = $("lScanBtn").disabled = false;
   const link = new URLSearchParams(OW.query).get("lobby")?.toUpperCase(), last = session.get("lcode");
-  if (link || last) OW.setWho("zusammen");            // wer über einen Link kommt, sieht gleich die Lobby-Seite
   if (last) enter(last, false);                       // Seite neu geladen: zurück in die Lobby
   else if (link && /^[A-HJKMNP-Z2-9]{4}$/.test(link)) { $("lCodeIn").value = link; withName(() => enter(link, false)); }
 }
 if (!OFF) {
   document.querySelector(".lbox").classList.remove("hidden");
-  $("who").classList.remove("hidden"); OW.setWho();
   if ($("startBtn").disabled) OW.ready = ready; else ready();
 }
 }
