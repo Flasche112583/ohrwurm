@@ -471,6 +471,7 @@ function fit() {
   if (over > 0 && over <= 48) layout(H - over);
 }
 addEventListener("resize", () => requestAnimationFrame(() => { if (st?.phase === "guess") fit(); }));
+document.fonts?.ready.then(() => { if (st?.phase === "guess") fit(); });   // erst mit der Schrift stimmen die Höhen
 
 // Messstreifen: wie viele der Start-Leben noch da sind (von "before" auf "now")
 function meter(now, before) {
