@@ -1504,6 +1504,8 @@ function finish(won) {
 /* ================= Spielmodi ================= */
 // Welcher Bildschirm ist sichtbar? setup = Start, game = raten, reveal = Auflösung, over = Endergebnis
 function show(id) {
+  // Sonst spielt der Browser ein altes Wackeln noch einmal ab, sobald der Bildschirm wieder erscheint
+  document.querySelectorAll(".shake").forEach(e => e.classList.remove("shake"));
   if (id === "setup") $("status").textContent = "";
   ["setup", "services", "game", "reveal", "over", "lroom", "lcount", "lreveal", "lend"].forEach(x => $(x).classList.toggle("hidden", x !== id));
   window.scrollTo(0, 0);
