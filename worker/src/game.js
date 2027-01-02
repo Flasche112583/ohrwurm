@@ -14,6 +14,7 @@ export const T = {
   loadMs: 25000,        // so lange warten wir, bis alle den Song geladen haben
   songMs: 60000,        // so lange warten wir, bis der Host den nächsten Song liefert
   countdownMs: 3500,    // 3, 2, 1
+  graceMs: 10000,       // so lange wird beim Raten auf jemanden gewartet, der kurz weg ist (neu laden)
   guessMs: 60000,       // Zeit pro Song (Standard)
   afterFirstMs: 20000,  // Restzeit, sobald einer den Song erkannt hat (Standard)
   revealMs: 10000,      // Auflösung, danach geht es von selbst weiter
@@ -59,6 +60,21 @@ export function fixHost(s, online) {
   if (next) makeHost(s, next.token);
 }
 
+// Jeder Name nur einmal: sonst eine Zahl anhängen
+function freeName(s, name, me) {
+  const base = String(name || "").replace(/\s+/g, " ").trim().slice(0, 12) || "Spieler";
+  let n = base, i = 2;
+  while (s.players.some(x => x !== me && x.name.toLowerCase() === n.toLowerCase())) n = base.slice(0, 11) + i++;
+  return n;
+}
+// Den eigenen Namen ändern geht zwischen den Partien
+export function rename(s, token, name) {
+  const p = find(s, token);
+  if (!p || (s.phase !== "lobby" && s.phase !== "end")) return err("no");
+  p.name = freeName(s, name, p);
+  return {};
+}
+
 // Neue Spieler kommen ins kleinere Team
 const smallerTeam = s => s.players.filter(p => p.team === 1).length < s.players.filter(p => p.team === 0).length ? 1 : 0;
 
@@ -67,12 +83,10 @@ const fresh = () => ({ score: 0, hits: 0, readyIdx: -1, res: [], tries: [], mark
 export function join(s, { token, name }, online) {
   if (typeof token !== "string" || token.length < 8 || token.length > 64) return err("bad");
   let p = find(s, token);
-  if (p) { p.left = false; fixHost(s, online); return {}; }
+  if (p) { p.left = false; p.gone = false; p.goneAt = 0; fixHost(s, online); return {}; }
   if (s.phase !== "lobby" && s.phase !== "end") return err("running");
-  if (s.players.filter(x => !x.left).length >= MAX_PLAYERS) return err("full");
-  let base = String(name || "").replace(/\s+/g, " ").trim().slice(0, 12) || "Spieler", n = base, i = 2;
-  while (s.players.some(x => x.name.toLowerCase() === n.toLowerCase())) n = base.slice(0, 11) + i++;
-  p = { token, id: "p" + s.nextId++, name: n, team: smallerTeam(s), left: false, ...fresh() };
+  if (s.players.filter(x => !x.left && !x.gone).length >= MAX_PLAYERS) return err("full");
+  p = { token, id: "p" + s.nextId++, name: freeName(s, name), team: smallerTeam(s), left: false, ...fresh() };
   s.players.push(p);
   if (!s.hostToken) s.hostToken = token;
   fixHost(s, online);
@@ -246,7 +260,7 @@ export function done(s, token, idx, stage, now, tries) {
     p.heard[idx] = stage;
   } else p.marks[idx] = seen;
   // Nur wer den Song erkannt hat, macht den anderen Zeitdruck. Aufgeben (-1) lässt die Uhr laufen.
-  if (stage >= 0 && !s.firstDone) { s.firstDone = true; if (c.rest) s.deadline = Math.min(s.deadline, now + c.rest * 1000); }
+  if (stage >= 0 && !s.firstDone) { s.firstDone = true; s.firstBy = p.id; if (c.rest) s.deadline = Math.min(s.deadline, now + c.rest * 1000); }
   return {};
 }
 
@@ -288,7 +302,8 @@ export function kick(s, token, id) {
 export function leave(s, token, online) {
   const p = find(s, token);
   if (!p) return {};
-  if (s.phase === "lobby" || s.phase === "end") s.players = s.players.filter(x => x !== p);
+  if (s.phase === "lobby") s.players = s.players.filter(x => x !== p);
+  else if (s.phase === "end") p.gone = true;   // bleibt in der Rangliste, sonst gewinnt plötzlich jemand anderes
   else p.left = true;
   fixHost(s, new Set([...online].filter(t => t !== token)));
   return {};
@@ -375,6 +390,9 @@ function toNextSong(s, now) {
 export function advance(s, now, online) {
   fixHost(s, online);
   s.emptyAt = online.size ? 0 : s.emptyAt || now + T.emptyMs;
+  // Seit wann ist jemand weg? Beim Neuladen ist man kurz nicht verbunden.
+  for (const p of s.players) p.goneAt = online.has(p.token) ? 0 : p.goneAt || now;
+  s.graceAt = 0;
   for (let guard = 0; guard < 6; guard++) {
     const act = alive(s).filter(p => online.has(p.token));
     if (s.phase === "loading") {
@@ -386,7 +404,10 @@ export function advance(s, now, online) {
       if (now >= s.deadline) { s.phase = "guess"; s.deadline = now + cfg(s).time * 1000; s.firstDone = false; continue; }
     } else if (s.phase === "guess") {
       const missing = act.filter(p => p.res[s.idx] === undefined);
-      if (now >= s.deadline || (act.length && !missing.length)) { toReveal(s, now, online); continue; }
+      // Auf kurz Getrennte, die noch nicht abgegeben haben, wird einen Moment gewartet
+      const back = alive(s).filter(p => !online.has(p.token) && p.res[s.idx] === undefined && now - p.goneAt < T.graceMs);
+      if (now >= s.deadline || (act.length && !missing.length && !back.length)) { toReveal(s, now, online); continue; }
+      if (back.length && !missing.length) s.graceAt = Math.max(...back.map(p => p.goneAt)) + T.graceMs;
     } else if (s.phase === "reveal") {
       if (now >= s.deadline) { toNextSong(s, now); continue; }
     }
@@ -396,10 +417,10 @@ export function advance(s, now, online) {
 }
 
 // Wann soll der Server das nächste Mal von selbst aufwachen?
-export const nextAlarm = s => s.emptyAt ? Math.min(s.deadline, s.emptyAt) : s.deadline;
+export const nextAlarm = s => Math.min(s.deadline, s.emptyAt || Infinity, s.graceAt || Infinity);
 
 // Haben alle auf "Verlassen" getippt? Dann gibt es die Lobby sofort nicht mehr
-export const abandoned = (s, online) => online.size === 0 && s.players.every(p => p.left);
+export const abandoned = (s, online) => online.size === 0 && s.players.every(p => p.left || p.gone);
 // Sonst (Verbindung weg) erst nach der Wartezeit
 export const shouldDestroy = (s, now, online) => online.size === 0 && !!s.emptyAt && now >= s.emptyAt;
 
@@ -425,6 +446,8 @@ export function view(s, token, now, online) {
     last: s.phase === "reveal" && isLast(s),
     teamHp: s.teamHp, teamRound: s.phase === "reveal" ? s.teamRound : null,
     songs,
+    // Wer den Song zuerst erkannt hat (ab da läuft die Uhr kürzer)
+    first: s.phase === "guess" && s.firstDone ? s.firstBy : null,
     myRes: me && s.phase === "guess" ? me.res[s.idx] ?? null : null,
     // Nach Neuladen der Seite: wie oft ich in diesem Song schon falsch lag und wie weit ich gehört habe
     mine: me && s.phase === "guess" ? { wrong: (me.marks?.[s.idx] || "").replace(/o/g, "").length, heard: me.heard?.[s.idx] || 0 } : null,

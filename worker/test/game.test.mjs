@@ -116,6 +116,8 @@ test("Verbindung weg: nicht abwarten, Host wandert weiter, Wiederkommen behält 
   G.advance(s, 4000, online);
   assert.equal(s.hostToken, tok(2));
   G.done(s, tok(2), 0, 1, 5000); G.done(s, tok(3), 0, 1, 5000); G.advance(s, 5000, online);
+  assert.equal(s.phase, "guess");             // kurz wird noch gewartet
+  G.advance(s, 4000 + G.T.graceMs, online);
   assert.equal(s.phase, "reveal");
   online.add(tok(1));
   assert.deepEqual(G.join(s, { token: tok(1), name: "egal" }, online), {});
@@ -435,4 +437,40 @@ test("Nach Neuladen mitten im Song kennt der Server Versuche und Hörzeit", () =
   G.step(s, tok(2), 0, "x", 2);
   assert.deepEqual(G.view(s, tok(2), 0, online).mine, { wrong: 1, heard: 2 });
   assert.deepEqual(G.view(s, tok(1), 0, online).mine, { wrong: 0, heard: 0 });
+});
+
+test("Kurz getrennt (neu laden): die Runde wartet bis zu 10 Sekunden", () => {
+  const { s, online } = lobby(2);
+  G.start(s, tok(1), songs(12), 0, online);
+  toGuess(s, online, 0);
+  G.done(s, tok(1), 0, -1, 10);
+  const weg = new Set([tok(1)]);
+  G.advance(s, 5000, weg);
+  assert.equal(s.phase, "guess");
+  assert.equal(G.nextAlarm(s), 15000);
+  G.advance(s, 9000, online);                 // wieder da
+  assert.equal(s.phase, "guess");
+  G.advance(s, 12000, weg);
+  G.advance(s, 22000, weg);                   // bleibt weg
+  assert.equal(s.phase, "reveal");
+});
+
+test("Wer den Endbildschirm verlässt, bleibt in der Rangliste", () => {
+  const { s, online } = lobby(2);
+  s.phase = "end";
+  G.leave(s, tok(1), online);
+  assert.equal(G.view(s, tok(2), 0, new Set([tok(2)])).players.length, 2);
+  G.leave(s, tok(2), new Set([tok(2)]));
+  assert.ok(G.abandoned(s, new Set()));
+});
+
+test("Name ändern im Warteraum, doppelte bekommen eine Zahl; erster Erkenner wird gemeldet", () => {
+  const { s, online } = lobby(2);
+  assert.deepEqual(G.rename(s, tok(2), s.players[0].name), {});
+  assert.equal(s.players[1].name, s.players[0].name + "2");
+  G.start(s, tok(1), songs(12), 0, online);
+  assert.equal(G.rename(s, tok(2), "Neu").error, "no");
+  toGuess(s, online, 0);
+  G.done(s, tok(2), 0, 1, 100, 1);
+  assert.equal(G.view(s, tok(1), 100, online).first, s.players[1].id);
 });
