@@ -1593,7 +1593,7 @@ window.OW = {
   $, esc, store, show, LEVELS, BASE_GENRES, ALL_PL, STAGES, POINTS,
   opt: () => opt, playlists: () => PLAYLISTS, startS,
   // Songs für eine Lobby-Partie würfeln (so wie im Einzelspiel: Genre + Schwierigkeit bzw. Playlist)
-  async pickSongs(genre, level, count, progress) {
+  async pickSongs(genre, level, count, progress, stop) {
     const old = [opt.genre, opt.level];
     opt.genre = genre; opt.level = level;
     const list = [...pool()].filter(s => !bad.has(s.path));
@@ -1602,7 +1602,7 @@ window.OW = {
     list.sort((a, b) => recent.includes(a.path) - recent.includes(b.path));
     const out = [];
     for (const s of list) {
-      if (out.length >= count) break;
+      if (out.length >= count || stop?.()) break;
       // Playlist-Songs: nur der Host sucht die Hörprobe bei Apple und schickt die Adresse mit
       if (s.custom && !s.preview && !(await resolveCustom(s))) { if (Date.now() < itBlockedUntil) break; continue; }
       out.push({ id: s.path, title: s.title, artist: s.artist, preview: s.preview, link: s.link });

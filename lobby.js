@@ -110,6 +110,7 @@ function update() {
   if (st.phase !== "guess") OW.waiting(false);
   if (st.phase === "lobby") return room();
   if (st.phase === "end") return ending();
+  search = null;   // Runde läuft: die nächste bekommt neue Songs
 
   st.songs.length && OW.suggest(st.songs.slice(0, st.total));
   // Hörproben laden: erst den aktuellen Song, danach schon den nächsten
@@ -140,6 +141,20 @@ function preload(i) {
 
 function head(points) { points == null ? $("hud").classList.add("hidden") : OW.hud(points); }
 
+// Playlist-Songs sucht der Host schon im Warteraum, dann geht "Start" sofort. Apple erlaubt nur
+// eine Suche alle 1,5 Sekunden, darum dauert es sonst rund 20 Sekunden.
+let search = null;
+function findSongs() {
+  const s = st.settings, mine = code, id = [mine, s.genre, s.level].join("|");
+  if (search?.id === id) return search;
+  const job = search = { id, n: 0, short: false, show: null };
+  job.songs = OW.pickSongs(s.genre, s.level, SONGS_PER_GAME + SPARE,
+    n => { job.n = n; job.show?.(n); },
+    () => search !== job || code !== mine)
+    .then(songs => { job.short = songs.length < SONGS_PER_GAME; return songs; });
+  return job;
+}
+
 function room() {
   playing = null; pending = null; loads = new Map(); starting = starting && isHost();
   OW.stop(); show("lroom"); head(null);
@@ -153,6 +168,7 @@ function room() {
   $("lPlayers").innerHTML = st.players.map(p =>
     `<li><span class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></span>${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : isHost() && p.online ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}</li>`).join("");
   const s = st.settings;
+  if (isHost() && (s.pl || starting)) findSongs(); else search = null;
   $("lSummary").textContent = s.pl ? s.label : `${s.label} · ${OW.LEVELS.find(l => l[0] === s.level)[1]}`;
   $("lSetBtn").classList.toggle("hidden", !isHost());
   $("lStart").classList.toggle("hidden", !isHost());
@@ -285,9 +301,15 @@ $("lCopy").onclick = async () => {
 $("lStart").onclick = async () => {
   if (starting) return;
   starting = true;
-  const s = st.settings, mine = code;
-  $("lStart").disabled = true; $("lStart").textContent = "Suche Songs…";
-  const songs = await OW.pickSongs(s.genre, s.level, SONGS_PER_GAME + SPARE, n => { $("lStart").textContent = `Suche Songs… ${n}`; });
+  const mine = code, here = () => code === mine && st?.phase === "lobby" && isHost();
+  const label = n => { $("lStart").textContent = n ? `Suche Songs… ${n}` : "Suche Songs…"; };
+  $("lStart").disabled = true; label(0);
+  if (search?.short) search = null;   // beim letzten Mal zu wenig gefunden: nochmal suchen
+  let job, songs;
+  do {   // ändert der Host währenddessen die Einstellungen, gilt die neue Suche
+    job = findSongs(); job.show = label; if (job.n) label(job.n);
+    songs = await job.songs;
+  } while (job !== search && here());
   starting = false;
   if (code !== mine || st?.phase !== "lobby") return;
   if (songs.length < 3) { room(); $("lRoomMsg").textContent = "Zu wenige Songs gefunden."; $("lRoomMsg").classList.remove("hidden"); return; }
