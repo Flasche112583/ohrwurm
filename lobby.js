@@ -704,14 +704,54 @@ function drawSettings() {
   $("lCountRow").classList.toggle("hidden", d.mode !== "classic");
   chips("lCounts", COUNTS.map(n => [n, String(n), n > size]), d.count, set("count"));
   $("lHpRow").classList.toggle("hidden", !hp); $("lMultRow").classList.toggle("hidden", !hp);
-  $("lHp").value = d.hp; $("lHpOut").textContent = d.hp;
+  if (!hpHeld) setHp(d.hp, !$("lSet").open);   // beim Ziehen nicht dazwischenfunken
   chips("lMults", [[true, "An"], [false, "Aus"]], d.mult, set("mult"));
   chips("lTimes", [30, 60, 90].map(n => [n, n + " s"]), d.time, set("time"));
   chips("lRests", [[10, "10 s"], [20, "20 s"], [0, "Aus"]], d.rest, set("rest"));
   chips("lMaxs", [2, 3, 4].map(n => [n, secs(n)]), d.max, set("max"));
 }
-$("lHp").oninput = () => { $("lHpOut").textContent = $("lHp").value; };
-$("lHp").onchange = () => change("hp", +$("lHp").value);
+// Start-Leben: der Griff folgt frei dem Finger und rastet erst beim Loslassen auf 50er-Schritte ein.
+// Die Zahl läuft dem Wert weich hinterher
+let hpHeld = false, hpShown = 300, hpGoal = 300, hpTick = 0, hpSnap = 0;
+const hpStep = v => Math.min(1000, Math.max(100, Math.round(v / 50) * 50));
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hpFill = () => $("lHp").style.setProperty("--p", ($("lHp").value - 100) / 900);
+function hpNumber(goal, instant) {
+  hpGoal = goal;
+  if (instant || still()) { cancelAnimationFrame(hpTick); hpTick = 0; $("lHpOut").textContent = hpShown = goal; return; }
+  let last = performance.now();
+  const step = now => {
+    hpShown += (hpGoal - hpShown) * (1 - Math.exp(-(now - last) / 55)); last = now;
+    if (Math.abs(hpGoal - hpShown) < 1) hpShown = hpGoal;
+    $("lHpOut").textContent = Math.round(hpShown);
+    hpTick = hpShown === hpGoal ? 0 : requestAnimationFrame(step);
+  };
+  if (!hpTick) hpTick = requestAnimationFrame(step);
+}
+function setHp(v, instant) {
+  cancelAnimationFrame(hpSnap);
+  $("lHp").value = v; hpFill(); hpNumber(v, instant);
+}
+// Vom losgelassenen Punkt sanft in die Raste gleiten
+function hpRelease() {
+  const from = +$("lHp").value, to = hpStep(from), start = performance.now();
+  cancelAnimationFrame(hpSnap);
+  hpHeld = true; hpNumber(to); change("hp", to);
+  const glide = now => {
+    const k = still() ? 1 : Math.min(1, (now - start) / 160);
+    $("lHp").value = from + (to - from) * (1 - (1 - k) ** 3); hpFill();
+    if (k < 1) hpSnap = requestAnimationFrame(glide); else hpHeld = false;
+  };
+  glide(start);
+}
+$("lHp").oninput = () => { cancelAnimationFrame(hpSnap); hpHeld = true; hpFill(); hpNumber(hpStep($("lHp").value)); };
+$("lHp").onchange = hpRelease;
+$("lHp").onpointercancel = () => { hpHeld && hpRelease(); };
+$("lHp").onkeydown = e => {   // Pfeiltasten gehen weiter in 50er-Schritten
+  const d = { ArrowLeft: -50, ArrowDown: -50, ArrowRight: 50, ArrowUp: 50, PageDown: -100, PageUp: 100, Home: -900, End: 900 }[e.key];
+  if (!d) return;
+  e.preventDefault(); const v = hpStep(hpGoal + d); setHp(v); change("hp", v);
+};
 
 /* ---------- Knöpfe ---------- */
 $("lCreate").onclick = () => withName(() => enter(randomCode(), true));
