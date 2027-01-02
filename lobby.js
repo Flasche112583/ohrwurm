@@ -7,7 +7,7 @@ const OFF = location.hostname === "ohrwurm-spiel.pages.dev";
 
 // Adresse des Lobby-Servers (Cloudflare Worker "ohrwurm-lobby"). Beim Testen auf dem eigenen Rechner: wrangler dev.
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
-const SERVER = LOCAL ? "ws://127.0.0.1:8787" : "wss://ohrwurm-lobby.ohrwurm-spiel.workers.dev";
+const SERVER = LOCAL ? "ws://127.0.0.1:8787" : "";   // Adresse steht vorerst nur in der Testversion
 const CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // ohne die verwechselbaren 0/O und 1/I/L
 const SONGS_PER_GAME = 10, SPARE = 2;
 
@@ -23,7 +23,7 @@ let ws = null, code = null, st = null, deadline = 0, retry = 0, retryT, pingT, l
 let loads = new Map();      // "idx:songId" -> { buf } (geladene oder ladende Hörproben)
 let playing = null;         // Schlüssel des Songs, der gerade geraten wird
 let pending = null;         // abgegebenes Ergebnis, das der Server noch nicht bestätigt hat
-let starting = false, sentSettings = false, creating = false, aborted = false;
+let starting = false, sentSettings = false, creating = false;
 
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const me = () => st?.players.find(p => p.id === st.me);
@@ -46,8 +46,6 @@ function connect(create) {
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.type === "state") {
       retry = 0; creating = false; $("status").textContent = ""; session.set("lcode", code);
-      // Aus einer laufenden Partie direkt zurück in den Warteraum = abgebrochen
-      aborted = m.phase === "lobby" && (aborted || (!!st && st.phase !== "lobby" && st.phase !== "end"));
       st = m; deadline = Date.now() + m.msLeft; update();
     } else if (m.type === "error" && !m.soft) {
       if (m.error === "taken") { drop(); code = randomCode(); connect(true); }
@@ -71,15 +69,13 @@ function leave(message) {
   st = null; code = null; retry = 0; playing = null; pending = null; starting = false; loads = new Map();
   session.set("lcode", null);
   clearInterval(ticker); clearInterval(pingT); ticker = pingT = null;
-  $("lAbortDlg").close(); $("lAbort").classList.add("hidden"); aborted = false;
   $("lSet").close(); $("quitBtn").textContent = "Beenden"; $("lStrip").classList.add("hidden"); $("lBarBox").classList.add("hidden");
   OW.exit();
   note(message || "");
 }
 
 function enter(newCode, create) {
-  code = newCode; st = null; retry = 0; note("");
-  sentSettings = !create;   // nur wer die Lobby erstellt, bringt die Auswahl vom Startbildschirm mit
+  code = newCode; st = null; retry = 0; sentSettings = false; note("");
   clearInterval(pingT); pingT = setInterval(() => {
     if (ws?.readyState !== 1) return;
     if (Date.now() - lastPong > 45000) ws.close(); else ws.send("ping");
@@ -100,17 +96,12 @@ function withName(then) {
 function update() {
   $("lSet").open && (st.phase !== "lobby" || !isHost()) && $("lSet").close();
   document.body.classList.add("inlobby");
-  // Abbrechen kann nur der Host, und nur solange eine Partie läuft
-  const running = st.phase !== "lobby" && st.phase !== "end";
-  $("lAbort").classList.toggle("hidden", !(running && isHost()));
-  if (!(running && isHost())) $("lAbortDlg").close();
   $("quitBtn").textContent = "Verlassen";
   const inRound = st.phase === "guess";
   $("lStrip").classList.toggle("hidden", !inRound); $("lBarBox").classList.toggle("hidden", !inRound);
   if (st.phase !== "guess") OW.waiting(false);
   if (st.phase === "lobby") return room();
   if (st.phase === "end") return ending();
-  search = null;   // Runde läuft: die nächste bekommt neue Songs
 
   st.songs.length && OW.suggest(st.songs.slice(0, st.total));
   // Hörproben laden: erst den aktuellen Song, danach schon den nächsten
@@ -141,20 +132,6 @@ function preload(i) {
 
 function head(points) { points == null ? $("hud").classList.add("hidden") : OW.hud(points); }
 
-// Playlist-Songs sucht der Host schon im Warteraum, dann geht "Start" sofort. Apple erlaubt nur
-// eine Suche alle 1,5 Sekunden, darum dauert es sonst rund 20 Sekunden.
-let search = null;
-function findSongs() {
-  const s = st.settings, mine = code, id = [mine, s.genre, s.level].join("|");
-  if (search?.id === id) return search;
-  const job = search = { id, n: 0, short: false, show: null };
-  job.songs = OW.pickSongs(s.genre, s.level, SONGS_PER_GAME + SPARE,
-    n => { job.n = n; job.show?.(n); },
-    () => search !== job || code !== mine)
-    .then(songs => { job.short = songs.length < SONGS_PER_GAME; return songs; });
-  return job;
-}
-
 function room() {
   playing = null; pending = null; loads = new Map(); starting = starting && isHost();
   OW.stop(); show("lroom"); head(null);
@@ -163,32 +140,18 @@ function room() {
     const o = OW.opt(); send({ type: "settings", settings: settingsFor(o.genre, o.level) });
   }
   $("lCode").textContent = st.code;
-  drawQr(st.code);
   $("lCount").textContent = `· ${st.players.length} von 8`;
   $("lPlayers").innerHTML = st.players.map(p =>
-    `<li><span class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></span>${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : isHost() && p.online ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}</li>`).join("");
+    `<li><span class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></span>${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : ""}</li>`).join("");
   const s = st.settings;
-  if (isHost() && (s.pl || starting)) findSongs(); else search = null;
   $("lSummary").textContent = s.pl ? s.label : `${s.label} · ${OW.LEVELS.find(l => l[0] === s.level)[1]}`;
   $("lSetBtn").classList.toggle("hidden", !isHost());
   $("lStart").classList.toggle("hidden", !isHost());
   const ready = st.players.filter(p => p.online).length >= 2;
   $("lStart").disabled = !ready || starting;
   if (!starting) $("lStart").textContent = "Start";
-  const msg = [aborted ? "Runde abgebrochen." : "", isHost() ? "" : "Warten auf Start"].filter(Boolean).join(" ");
-  $("lRoomMsg").textContent = msg;
-  $("lRoomMsg").classList.toggle("hidden", !msg);
-}
-
-const joinUrl = c => location.origin + location.pathname + "?lobby=" + c;
-// Der QR-Code enthält denselben Link wie "Link kopieren", so geht auch die normale Kamera-App
-function drawQr(c) {
-  const el = $("lQr");
-  if (el.dataset.code === c) return;
-  const qr = window.qrcode(0, "M");
-  qr.addData(joinUrl(c)); qr.make();
-  el.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
-  el.dataset.code = c;
+  $("lRoomMsg").textContent = isHost() ? "" : "Warten auf Start";
+  $("lRoomMsg").classList.toggle("hidden", isHost());
 }
 
 function countdown() {
@@ -288,12 +251,8 @@ $("lJoinForm").onsubmit = e => {
 };
 $("lSetBtn").onclick = () => { draft = { genre: st.settings.genre, level: st.settings.level }; drawSettings(); $("lSet").showModal(); $("lSet").focus(); };
 $("lSetOk").onclick = () => $("lSet").close();
-$("lPlayers").onclick = e => {
-  const b = e.target.closest("[data-host]");
-  if (b && !starting) send({ type: "host", id: b.dataset.host });
-};
 $("lCopy").onclick = async () => {
-  const url = joinUrl(st.code);
+  const url = location.origin + location.pathname + "?lobby=" + st.code;
   try { await navigator.clipboard.writeText(url); $("lCopy").textContent = "Kopiert"; }
   catch { $("lCopy").textContent = url; }
   setTimeout(() => { $("lCopy").textContent = "Link kopieren"; }, 2000);
@@ -301,23 +260,15 @@ $("lCopy").onclick = async () => {
 $("lStart").onclick = async () => {
   if (starting) return;
   starting = true;
-  const mine = code, here = () => code === mine && st?.phase === "lobby" && isHost();
-  const label = n => { $("lStart").textContent = n ? `Suche Songs… ${n}` : "Suche Songs…"; };
-  $("lStart").disabled = true; label(0);
-  if (search?.short) search = null;   // beim letzten Mal zu wenig gefunden: nochmal suchen
-  let job, songs;
-  do {   // ändert der Host währenddessen die Einstellungen, gilt die neue Suche
-    job = findSongs(); job.show = label; if (job.n) label(job.n);
-    songs = await job.songs;
-  } while (job !== search && here());
+  const s = st.settings, mine = code;
+  $("lStart").disabled = true; $("lStart").textContent = "Suche Songs…";
+  const songs = await OW.pickSongs(s.genre, s.level, SONGS_PER_GAME + SPARE, n => { $("lStart").textContent = `Suche Songs… ${n}`; });
   starting = false;
   if (code !== mine || st?.phase !== "lobby") return;
   if (songs.length < 3) { room(); $("lRoomMsg").textContent = "Zu wenige Songs gefunden."; $("lRoomMsg").classList.remove("hidden"); return; }
   send({ type: "start", songs });
   room();
 };
-$("lAbort").onclick = () => { $("lAbortDlg").showModal(); $("lAbortDlg").focus(); };
-$("lAbortYes").onclick = () => { send({ type: "abort" }); $("lAbortDlg").close(); };
 $("lNext").onclick = () => send({ type: "next" });
 $("lAgain").onclick = () => send({ type: "again" });
 document.querySelectorAll("[data-leave]").forEach(b => { b.onclick = () => leave(); });
@@ -332,74 +283,9 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && code && ws?.readyState > 1) { retry = 0; connect(creating); }
 });
 
-/* ---------- QR-Code scannen ---------- */
-// Aus dem gescannten Text wird nur der Lobby-Code genommen, die Adresse wird nie geöffnet
-function codeFrom(text) {
-  let c = text.trim();
-  try { c = new URL(c).searchParams.get("lobby") || ""; } catch {}
-  c = c.toUpperCase();
-  return /^[A-HJKMNP-Z2-9]{4}$/.test(c) ? c : null;
-}
-let scan = null;   // läuft gerade eine Suche mit der Kamera?
-function loadScript(src) {
-  return new Promise((ok, fail) => {
-    const s = document.createElement("script");
-    s.src = src; s.onload = ok; s.onerror = () => { s.remove(); fail(); };
-    document.head.append(s);
-  });
-}
-// Liefert eine Funktion, die im Kamerabild nach einem QR-Code sucht
-async function reader() {
-  if (window.BarcodeDetector && (await BarcodeDetector.getSupportedFormats()).includes("qr_code")) {
-    const d = new BarcodeDetector({ formats: ["qr_code"] });
-    return async v => (await d.detect(v))[0]?.rawValue;
-  }
-  if (!window.jsQR) await loadScript("vendor/jsQR.js");   // Safari kann QR-Codes nicht selbst lesen
-  const canvas = document.createElement("canvas"), g = canvas.getContext("2d", { willReadFrequently: true });
-  return v => {
-    const f = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
-    canvas.width = v.videoWidth * f; canvas.height = v.videoHeight * f;
-    g.drawImage(v, 0, 0, canvas.width, canvas.height);
-    return window.jsQR(g.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data;
-  };
-}
-function stopScan() {
-  scan?.stream?.getTracks().forEach(t => t.stop());
-  scan = null; $("lVideo").srcObject = null;
-}
-async function startScan() {
-  const run = scan = {}, say = t => { $("lScanMsg").textContent = t; };
-  say("Halte den QR-Code vor die Kamera.");
-  $("lScan").showModal(); $("lScan").focus();
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
-  catch (e) { if (scan === run) say(e.name === "NotAllowedError" ? "Kamera nicht erlaubt." : "Keine Kamera gefunden."); return; }
-  if (scan !== run) return stream.getTracks().forEach(t => t.stop());   // inzwischen abgebrochen
-  run.stream = stream;
-  const v = $("lVideo"); v.srcObject = stream;
-  let read;
-  try { await v.play(); read = await reader(); } catch { if (scan === run) say("Scannen geht hier nicht. Gib den Code ein."); return; }
-  const look = async () => {
-    if (scan !== run) return;
-    let text;
-    if (v.videoWidth) try { text = await read(v); } catch {}
-    if (scan !== run) return;
-    const c = text && codeFrom(text);
-    if (c) { $("lScan").close(); stopScan(); $("lCodeIn").value = c; $("lJoinForm").requestSubmit(); return; }
-    if (text) say("Das ist kein Lobby-Code.");
-    setTimeout(look, 200);
-  };
-  look();
-}
-if (navigator.mediaDevices?.getUserMedia) $("lScanBtn").classList.remove("hidden");
-$("lScanBtn").onclick = startScan;
-// Kamera immer ausschalten, wenn das Fenster zugeht (Abbrechen, Esc)
-$("lScan").onclose = () => { if (!$("lScan").open) stopScan(); };
-document.addEventListener("visibilitychange", () => { if (document.hidden && scan) $("lScan").close(); });
-
 // Erst wenn die Songliste geladen ist, darf man in eine Lobby
 function ready() {
-  $("lCreate").disabled = $("lJoin").disabled = $("lScanBtn").disabled = false;
+  $("lCreate").disabled = $("lJoin").disabled = false;
   const link = new URLSearchParams(OW.query).get("lobby")?.toUpperCase(), last = session.get("lcode");
   if (last) enter(last, false);                       // Seite neu geladen: zurück in die Lobby
   else if (link && /^[A-HJKMNP-Z2-9]{4}$/.test(link)) { $("lCodeIn").value = link; withName(() => enter(link, false)); }
