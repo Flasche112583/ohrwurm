@@ -117,10 +117,13 @@
   .guessrow input:focus-visible{outline:none}
   .skip{padding:0 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;font-size:15px}
   .sugg{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:var(--sheet);border:2px solid var(--ink);border-radius:12px;
-    max-height:280px;overflow-y:auto;z-index:5;margin:0;padding:4px 0;list-style:none;box-shadow:0 10px 30px rgba(28,43,143,.18)}
-  .sugg li{padding:9px 14px;cursor:pointer;line-height:1.25;font-weight:600}
+    max-height:280px;overflow-y:auto;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;z-index:5;margin:0;padding:4px 0;list-style:none;box-shadow:0 10px 30px rgba(28,43,143,.18)}
+  .sugg:not(.hidden){animation:suggauf .16s cubic-bezier(.2,.8,.2,1)}
+  @keyframes suggauf{from{opacity:0;transform:translateY(var(--sugg-weg,6px))}}
+  @media (prefers-reduced-motion:reduce){.sugg:not(.hidden){animation:none}}
+  .sugg li{padding:9px 14px;cursor:pointer;line-height:1.25;font-weight:600;content-visibility:auto;contain-intrinsic-size:auto 56px;transition:background-color .09s}
   .sugg li small{display:block;font-weight:400;color:var(--ink-soft)}
-  .sugg li[aria-selected=true],.sugg li:hover{background:var(--marker)}
+  .sugg li[aria-selected=true],.sugg li:active{background:var(--marker)}
 
   /* Versuche: wie die Zeilen eines Formulars, links die Länge, die du dabei gehört hast */
   .tries{list-style:none;padding:0;margin:16px 0 0}
@@ -295,7 +298,7 @@
     #game>.player{grid-area:player}
     #game>.guessrow{grid-area:guess;margin-top:14px}
     #game>.tries{grid-area:tries;margin-top:10px}
-    .sugg{bottom:auto;top:calc(100% + 6px)}
+    .sugg{bottom:auto;top:calc(100% + 6px);--sugg-weg:-6px}
     #reveal .result,#over .result{max-width:820px;margin-left:auto;margin-right:auto}
   }
   /* Niedrige Fenster am Mac (z. B. 13-Zoll mit Menüleiste und Dock): alles etwas kompakter, damit „Los geht's“ sichtbar bleibt */
@@ -919,32 +922,46 @@ function drawFill(pos) {
 let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (current?.buf) drawFill(0); }, 100); });
 
 /* ================= Raten ================= */
-let suggList = [], suggIdx = -1, EXTRA = [];   // EXTRA: viele Zusatz-Songs nur als Ablenkung in der Suche, werden nie gespielt
+let suggList = [], suggIdx = -1, suggHtml = "", EXTRA = [];   // EXTRA: viele Zusatz-Songs nur als Ablenkung in der Suche, werden nie gespielt
 function showSugg() {
   const q = norm($("guess").value);
   if (q.length < 2) return closeSugg();
   // Gesucht wird im ganzen Katalog, nicht nur im gewählten Genre (sonst wäre es zu leicht)
   // Jedes eingetippte Wort muss der Anfang eines Wortes im Titel oder Künstler sein
-  const words = q.split(" ");
+  const words = q.split(" ").map(w => " " + w), seen = new Set(), vorn = [], rest = [];
+  for (const list of [SONGS, EXTRA]) for (const s of list) {
+    if (!words.every(w => prep(s).find.includes(w)) || seen.has(s.key)) continue;
+    seen.add(s.key); (s.nt.startsWith(q) ? vorn : rest).push(s);   // Titel, die so anfangen, zuerst
+  }
   // Nicht nach wenigen Treffern abschneiden: wer nur die Band eingibt, muss jeden ihrer Songs finden (die Liste scrollt)
-  const seen = new Set();
-  suggList = SONGS.concat(EXTRA).filter(s => words.every(w => s.words.some(x => x.startsWith(w)) || joined(s).some(x => x.startsWith(w))))
-    .sort((a, b) => norm(b.title).startsWith(q) - norm(a.title).startsWith(q))
-    .filter(s => { const key = norm(s.title) + "|" + norm(s.artist); return !seen.has(key) && seen.add(key); })
-    .slice(0, 200);
-  suggIdx = suggList.length ? 0 : -1;
-  $("sugg").innerHTML = suggList.map((s, i) =>
-    `<li role="option" data-i="${i}" aria-selected="${i === suggIdx}">${esc(s.title)}<small>${esc(s.artist)}</small></li>`).join("")
+  suggList = vorn.concat(rest).slice(0, 200);
+  const html = suggList.map((s, i) =>
+    `<li role="option" data-i="${i}" aria-selected="${i === 0}">${esc(s.title)}<small>${esc(s.artist)}</small></li>`).join("")
     || `<li>Nichts gefunden</li>`;
-  $("sugg").scrollTop = 0;
+  if (html !== suggHtml) { $("sugg").innerHTML = suggHtml = html; $("sugg").scrollTop = 0; suggIdx = suggList.length ? 0 : -1; }   // gleiche Treffer: nichts neu zeichnen
   $("sugg").classList.remove("hidden"); $("guess").setAttribute("aria-expanded", "true");
 }
-// Schreibweisen ohne Sonderzeichen: "acdc" findet AC/DC, "pink" findet P!nk, "asap" findet A$AP
-function joined(s) {
-  return s.joined ||= norm((s.title + " " + s.artist).replace(/\$/g, "s").replace(/!(?=\p{L})/gu, "i")
-    .replace(/(?<=[\p{L}\p{N}])[^\p{L}\p{N}\s,&()]+(?=[\p{L}\p{N}])/gu, "")).split(" ");
+function selectSugg(i) {
+  $("sugg").children[suggIdx]?.setAttribute("aria-selected", false);
+  $("sugg").children[suggIdx = i]?.setAttribute("aria-selected", true);
 }
-function closeSugg() { $("sugg").classList.add("hidden"); $("guess").setAttribute("aria-expanded", "false"); suggList = []; }
+// Vergleichsformen einmal je Song berechnen statt bei jedem Tastendruck.
+// Die zweite Form ist ohne Sonderzeichen: "acdc" findet AC/DC, "pink" findet P!nk, "asap" findet A$AP
+function prep(s) {
+  if (s.find === undefined) {
+    const plain = (s.title + " " + s.artist).replace(/\$/g, "s").replace(/!(?=\p{L})/gu, "i")
+      .replace(/(?<=[\p{L}\p{N}])[^\p{L}\p{N}\s,&()]+(?=[\p{L}\p{N}])/gu, "");
+    s.nt = norm(s.title); s.key = s.nt + "|" + norm(s.artist); s.find = " " + s.words.join(" ") + " " + norm(plain);
+  }
+  return s;
+}
+// Beim ersten Antippen des Felds in kleinen Portionen vorbereiten, damit schon der erste Buchstabe sofort reagiert
+function warmSugg(from = 0) {
+  const all = SONGS.concat(EXTRA);
+  for (const s of all.slice(from, from + 1000)) prep(s);
+  if (from + 1000 < all.length) setTimeout(warmSugg, 0, from + 1000);
+}
+function closeSugg() { $("sugg").classList.add("hidden"); $("guess").setAttribute("aria-expanded", "false"); suggList = []; suggHtml = ""; }
 function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
 
 function submit(song) {
@@ -1283,11 +1300,13 @@ $("listenBtn").onclick = () => { play(); $("listenBtn").textContent = playing ? 
 $("statsBtn").onclick = openStats;
 $("closeStats").onclick = () => $("stats").close();
 $("guess").oninput = showSugg;
+$("guess").addEventListener("focus", () => warmSugg(), { once: true });
+// Maus und Pfeiltasten teilen sich eine Markierung, sonst leuchten zwei Zeilen
+$("sugg").onpointermove = e => { const li = e.target.closest("li[data-i]"); if (li && e.pointerType === "mouse" && +li.dataset.i !== suggIdx) selectSugg(+li.dataset.i); };
 $("guess").onkeydown = e => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     e.preventDefault(); if (!suggList.length) return;
-    suggIdx = (suggIdx + (e.key === "ArrowDown" ? 1 : -1) + suggList.length) % suggList.length;
-    [...$("sugg").children].forEach((li, i) => li.setAttribute("aria-selected", i === suggIdx));
+    selectSugg((suggIdx + (e.key === "ArrowDown" ? 1 : -1) + suggList.length) % suggList.length);
     $("sugg").children[suggIdx]?.scrollIntoView({ block: "nearest" });
   } else if (e.key === "Enter") { e.preventDefault(); if (suggIdx >= 0) submit(suggList[suggIdx]); }
   else if (e.key === "Escape") closeSugg();
