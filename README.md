@@ -1,14 +1,21 @@
 # Ohrwurm
 
-Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und tippst den Song ein. Jeder Fehlversuch oder Skip schaltet ein längeres Stück frei (0,3 s, 1 s, 4 s, 12 s).
+Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und tippst den Song ein. Pro Song hast du 3 Rateversuche. „Mehr hören“ schaltet Stufe für Stufe ein längeres Stück frei (0,3 s, 1 s, 4 s, 12 s) und kostet keinen Versuch, aber der Song ist dann weniger wert.
 
 **Spielen:** https://ohrwurm-spiel.pages.dev
 
 ## Funktionen
 - Genres: Hip-Hop (Klassiker und 2000er), Rap (US ab 2010), Deutschrap, Rock, Pop (oder alle)
-- Zwei Spielmodi, vorher auf dem Startbildschirm wählen:
-  - **Runden:** 10 Songs, Punkte je nach Versuch (100, 80, 60, 40, 20)
-  - **3 Leben:** so lange spielen, bis du 3 Songs nicht erkennst
+- Allein, zwei Modi auf dem Startbildschirm:
+  - **Classic:** 10 Songs. Punkte nach Hörzeit (100, 80, 60, 40, 20), dazu +20 beim 1. und +10 beim 2. Versuch
+  - **Songmarathon:** 3 Leben, höchstens 5. +1 Leben bei 0,1 oder 0,3 s im 1. Versuch, −1 bei 12 s oder nicht erkannt. Ergebnis ist, wie viele Songs du erkannt hast
+- Lobby (2 bis 8 Spieler, alle raten dieselben Songs, geraten wird wie in Classic):
+  - **Classic:** die meisten Punkte nach 5, 10 oder 20 Songs
+  - **Lebenspunkte:** jeder verliert, was ihm zum Besten des Songs fehlt, ab Song 5 mal 1,5, mal 2, …
+  - **Team** (ab 4): zwei Teams mit gemeinsamen Leben, je Team zählt nur das beste Ergebnis
+  - **Ausscheiden** (ab 3): wer beim Song die wenigsten Punkte hat, fliegt raus, bei Gleichstand niemand
+  - **Songmarathon:** jeder hat eigene Leben wie allein
+  - Lebenspunkte, Team und Ausscheiden enden spätestens nach 20 Songs
 - 5 Schwierigkeiten: bestimmen, wie bekannt die Songs sind (Leicht = nur die größten Hits, Unmöglich = Songs für echte Fans).
   Die Bekanntheit kommt aus zwei Quellen: Startwert aus echten Streaming-Zahlen (Deezer-Rang, pro Song als letzte Spalte in `songs.json`, 0 = Mega-Hit, 1 = unbekannt)
   und aus den Spielen selbst: Das Spiel zählt anonym, wie schnell ein Song erkannt wurde (`functions/api/stats.js`, Datenbank Cloudflare D1, Tabelle `plays`).
@@ -20,6 +27,7 @@ Ein Song-Ratespiel: Du hörst nur einen winzigen Ausschnitt (0,1 Sekunden) und t
 ## Dateien
 - `index.html` – das ganze Spiel (HTML, CSS, JavaScript)
 - `songs.json` – die Songliste: `[Apple-ID, Künstler, Titel, Genre, Hörproben-URL, Apple-Music-Link, Startwert Bekanntheit]` (Genre: hiphop, rap, deutschrap, rock, pop). Gebaut von `scripts/build-songs.mjs` (GitHub-Workflow „Songliste bauen“): sortiert nach Spotify-Gesamt-Streams in Deutschland (kworb.net), nur normale Songs (keine Remixe, Weihnachts- oder Kinderlieder)
+- `lobby.js` und `worker/` – die Lobby im Browser und ihr Server (Cloudflare Worker mit Durable Object, Regeln in `worker/src/game.js`, Tests mit `node --test worker/test/*.test.mjs`)
 - `functions/api/stats.js` – speichert und liefert die gemessenen Erkennungsraten (D1)
 - `wrangler.toml` – verbindet die Datenbank `ohrwurm-spiel` mit dem Spiel
 
