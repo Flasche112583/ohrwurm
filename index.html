@@ -91,24 +91,32 @@
   @media (hover:hover){.svc:hover svg{transform:translateY(-4px)}}
   @media (min-width:700px){.svcgrid{grid-template-columns:repeat(3,1fr)}}
   .sp{width:100%;max-width:560px;margin:0 auto}
-  .sp h2{margin:0 0 14px;font-size:24px}
-  .sp .step{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px}
-  .sp .step>b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:16px}
-  .sp .step>div{flex:1;min-width:0}
-  .sp .step p{margin:4px 0 8px;font-weight:600;font-size:17px}
-  .sp .step svg{display:block;width:100%;max-width:440px;height:auto;border:1.5px solid var(--line);border-radius:12px;background:var(--sheet)}
-  .sp .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  /* Playlist hinzufügen: jeder Dienst in drei Karten, und jede Karte enthält den Knopf, den man für sie braucht */
+  #services:not(.hidden):has(.sp:not(.hidden)){justify-content:flex-start}
+  .sphead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}
+  .sphead h2{margin:0;font-size:24px}
+  .sphead .spback{margin:0}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:schritt}
+  .steps li{counter-increment:schritt;display:flex;flex-direction:column;gap:12px;min-width:0;padding:14px;background:var(--sheet);box-shadow:var(--blatt);border-radius:4px}
+  .steps li>p{display:flex;gap:10px;margin:0;font-weight:700;font-size:16px;line-height:1.3}
+  .steps li>p::before{content:counter(schritt);flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+  .steps li>p span{align-self:center}
+  .steps small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--ink-soft)}
+  .steps li>svg{display:block;width:100%;height:auto;border:1.5px solid var(--line);border-radius:12px}
+  .go{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 14px;border-radius:12px;background:var(--ink);color:var(--sheet);font-weight:800;font-size:18px;text-align:center;text-decoration:none}
+  .go:disabled{opacity:.4}
+  .steps .dropzone{flex:1}
+  .dzform{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .dzform .go{margin:0}
   .filebtn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-weight:700;font-size:16px;cursor:pointer}
-  .sp .sub{margin:22px 0 12px;font-size:18px;color:var(--ink-soft)}
-  .sp .sub:first-of-type{margin-top:0}
-  #amTabs{margin:0 0 14px}
+  #amTabs{margin:0 0 10px}
   .dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:130px;padding:18px;box-sizing:border-box;border:2.5px dashed var(--ink);border-radius:16px;background:var(--sheet);text-align:center;cursor:pointer;transition:background .15s}
   .dropzone svg{width:34px;height:34px;color:var(--ink)}
   .dropzone b{font-size:18px}
   .dropzone span{font-size:14px;color:var(--ink-soft)}
   .dropzone:hover,.dropzone.over{background:var(--marker)}
-  .dzlead{margin:0 0 6px;font-weight:600;font-size:17px}
-  #dzLink{flex:1 1 240px;min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-size:16px;color:inherit}
+  .dzlead{margin:0 0 10px;font-weight:600;font-size:15px;color:var(--ink-soft)}
+  #dzLink{width:100%;min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);font-size:16px;color:inherit}
   .spback{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;margin-bottom:12px}
   .hud{text-align:right;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
   .hud small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
@@ -615,10 +623,8 @@
     #game>.tries{grid-area:tries;margin-top:10px}
     .sugg{bottom:auto;top:calc(100% + 6px);--sugg-weg:-6px}
     #reveal .result,#over .result{max-width:820px;margin-left:auto;margin-right:auto}
-    .sp{max-width:920px}
-    .sp:not(.hidden),#amMac:not(.hidden),#amOther:not(.hidden){display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-content:start}
-    .sp>:not(.step),#amMac>:not(.step),#amOther>:not(.step){grid-column:1 / -1}
-    .sp>.spback{justify-self:start}
+    .sp{max-width:none}
+    .steps{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px}
     #lroom:not(.hidden){display:grid;grid-template-columns:1fr 1.15fr;column-gap:48px;align-content:start;align-items:start;grid-template-rows:repeat(7,auto) 1fr}
     #lroom>*{grid-column:2}
     #lroom>.lcode{grid-column:1;grid-row:1 / -1;flex-direction:column;padding:28px 20px;margin-top:6px;gap:20px}
@@ -777,27 +783,16 @@
     <button type="button" class="svc" id="tdBtn"><svg viewBox="0 0 100 100" role="img" aria-label="Tidal"><rect width="100" height="100" fill="#000"/><g fill="#fff"><path d="M50 24l13 13-13 13-13-13z"/><path d="M24 37l13 13-13 13-13-13z" transform="translate(5 0)"/><path d="M76 37l13 13-13 13-13-13z" transform="translate(-5 0)"/><path d="M50 50l13 13-13 13-13-13z"/></g></svg>Tidal</button>
     </div>
     <div class="sp hidden" id="spPanel">
-      <button type="button" class="spback" id="spBack">← Zurück</button>
-      <h2>Spotify</h2>
-      <div class="step"><b>1</b><div><p>Exportify öffnen und auf „Get Started“ tippen.</p>
-        <svg viewBox="0 0 400 230" role="img" aria-label="Exportify-Startseite mit Get-Started-Knopf"><rect width="400" height="230" fill="#fff"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">exportify.net</text>
+      <div class="sphead"><button type="button" class="spback" id="spBack">← Zurück</button><h2>Spotify</h2></div>
+      <ol class="steps">
+        <li><p><span>Exportify öffnen, „Get Started“ drücken und anmelden.</span></p><svg viewBox="0 0 400 230" role="img" aria-label="Exportify-Startseite mit Get-Started-Knopf"><rect width="400" height="230" fill="#fff"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">exportify.net</text>
           <circle cx="152" cy="62" r="13" fill="#7fd48f"/><path d="M146 58q6-2 12 1M147 62q5-1 10 1M148 66q4-1 8 1" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
           <text x="174" y="71" font-size="26" font-weight="700" fill="#111" font-family="Helvetica,Arial,sans-serif">Exportify</text>
           <text x="200" y="104" font-size="12" text-anchor="middle" fill="#666" font-family="Helvetica,Arial,sans-serif">Export your Spotify playlist data.</text>
           <g fill="#c8ccd2"><rect x="60" y="120" width="280" height="6" rx="3"/><rect x="40" y="134" width="320" height="6" rx="3"/></g>
           <rect x="140" y="160" width="120" height="38" rx="6" fill="#eee"/><text x="212" y="184" font-size="14" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">Get Started</text><circle cx="158" cy="179" r="6" fill="none" stroke="#333" stroke-width="1.6"/>
-          <rect x="128" y="152" width="144" height="54" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>2</b><div><p>Bei Spotify anmelden (E-Mail oder mit Google, Facebook, Apple).</p>
-        <svg viewBox="0 0 400 250" role="img" aria-label="Spotify-Anmeldeseite"><rect width="400" height="250" fill="#121212"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">accounts.spotify.com</text>
-          <circle cx="200" cy="50" r="11" fill="#fff"/><path d="M194 46q6-2 12 1M195 50q5-1 10 1M196 54q4-1 8 1" fill="none" stroke="#121212" stroke-width="1.8" stroke-linecap="round"/>
-          <text x="200" y="86" font-size="20" font-weight="800" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">Willkommen zurück</text>
-          <text x="112" y="112" font-size="9" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif">E-Mail</text><rect x="112" y="116" width="176" height="24" rx="4" fill="none" stroke="#777"/>
-          <rect x="112" y="148" width="176" height="24" rx="12" fill="#66d575"/><text x="200" y="164" font-size="11" font-weight="700" text-anchor="middle" fill="#000" font-family="Helvetica,Arial,sans-serif">Weiter</text>
-          <g fill="none" stroke="#777"><rect x="112" y="186" width="176" height="20" rx="10"/><rect x="112" y="210" width="176" height="20" rx="10"/></g>
-          <text x="200" y="200" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">Weiter mit Google</text><text x="200" y="224" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">Weiter mit Apple</text>
-          <rect x="104" y="140" width="192" height="40" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>3</b><div><p>Auf „Export All“ tippen. Das lädt eine ZIP-Datei mit allen deinen Playlists.</p>
-        <svg viewBox="0 0 400 250" role="img" aria-label="Exportify-Playlist-Liste mit Export-All-Knopf"><rect width="400" height="250" fill="#fff"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">exportify.net</text>
+          <rect x="128" y="152" width="144" height="54" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg><a class="go" href="https://exportify.net" target="_blank" rel="noopener">Exportify öffnen ↗</a></li>
+        <li><p><span>„Export All“ drücken. So bekommst du eine ZIP-Datei.</span></p><svg viewBox="0 0 400 250" role="img" aria-label="Exportify-Playlist-Liste mit Export-All-Knopf"><rect width="400" height="250" fill="#fff"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">exportify.net</text>
           <circle cx="40" cy="52" r="10" fill="#7fd48f"/><text x="58" y="60" font-size="20" font-weight="700" fill="#111" font-family="Helvetica,Arial,sans-serif">Exportify</text>
           <rect x="228" y="38" width="76" height="26" rx="5" fill="#eee"/><text x="266" y="55" font-size="11" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">Export All</text>
           <rect x="312" y="38" width="76" height="26" rx="5" fill="#eee"/><text x="350" y="55" font-size="11" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">Liked Songs</text>
@@ -807,75 +802,60 @@
           <g font-size="10" fill="#333" font-family="Helvetica,Arial,sans-serif"><text x="14" y="143">Meine Lieblingslieder</text><text x="230" y="143">120</text><text x="14" y="169">Sommer 2026</text><text x="230" y="169">64</text><text x="14" y="195">Fitness</text><text x="230" y="195">48</text></g>
           <g fill="#eee"><rect x="298" y="130" width="52" height="18" rx="4"/><rect x="298" y="156" width="52" height="18" rx="4"/><rect x="298" y="182" width="52" height="18" rx="4"/></g>
           <g font-size="9" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif"><text x="324" y="142">Export</text><text x="324" y="168">Export</text><text x="324" y="194">Export</text></g>
-          <rect x="220" y="32" width="92" height="38" rx="12" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>4</b><div><p>Die Datei hier hochladen. Oder sie einfach auf die Seite ziehen.</p>
-        <svg viewBox="0 0 400 130" role="img" aria-label="ZIP-Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="20" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">ZIP</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV oder ZIP hochladen</text></svg></div></div>
-      <div class="acts">
-        <a class="filebtn" href="https://exportify.net" target="_blank" rel="noopener">Exportify öffnen</a>
-        <label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
-      </div>
+          <rect x="220" y="32" width="92" height="38" rx="12" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></li>
+        <li><p><span>Die ZIP-Datei hier hochladen.</span></p><label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label></li>
+      </ol>
     </div>
     <div class="sp hidden" id="amPanel">
-      <button type="button" class="spback" id="amBack">← Zurück</button>
-      <h2>Apple Music</h2>
+      <div class="sphead"><button type="button" class="spback" id="amBack">← Zurück</button><h2>Apple Music</h2></div>
       <div class="tabs" id="amTabs" role="group" aria-label="Gerät">
         <button type="button" data-id="amMac" aria-pressed="true">Am Mac</button>
         <button type="button" data-id="amOther" aria-pressed="false">iPad, iPhone, PC</button>
       </div>
       <div id="amMac">
       <p class="dzlead">Ohne Limit.</p>
-      <div class="step"><b>1</b><div><p>Playlist in der Musik-App öffnen. Bei Playlists von Apple zuerst auf das <b>+</b> tippen.</p>
-        <svg viewBox="0 0 400 170" role="img" aria-label="Playlist in der Musik-App mit Plus-Knopf"><rect width="400" height="170" fill="#1e1e1e"/>
+      <ol class="steps">
+        <li><p><span>Playlist in der Musik-App öffnen.<small>Playlists von Apple vorher mit + hinzufügen.</small></span></p><svg viewBox="0 0 400 170" role="img" aria-label="Playlist in der Musik-App mit Plus-Knopf"><rect width="400" height="170" fill="#1e1e1e"/>
           <rect x="16" y="16" width="96" height="96" rx="6" fill="#d9a7c7"/><text x="26" y="52" font-size="16" font-weight="800" fill="#2a1a28" font-family="Helvetica,Arial,sans-serif">Essentials</text><rect x="16" y="64" width="96" height="48" fill="#b5667f"/>
           <text x="130" y="44" font-size="17" font-weight="800" fill="#fff" font-family="Helvetica,Arial,sans-serif">Mac Miller Essentials</text><text x="130" y="64" font-size="12" fill="#aaa" font-family="Helvetica,Arial,sans-serif">Apple Music Hip Hop/Rap</text>
           <rect x="130" y="86" width="88" height="30" rx="15" fill="#fff"/><text x="174" y="106" font-size="12" font-weight="700" text-anchor="middle" fill="#111" font-family="Helvetica,Arial,sans-serif">▶ Play</text>
           <circle cx="242" cy="101" r="15" fill="#3a3a3a"/><text x="242" y="107" font-size="18" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">+</text>
           <circle cx="242" cy="101" r="22" fill="none" stroke="#e03029" stroke-width="3.5"/>
-          <g fill="#555"><rect x="16" y="130" width="368" height="1"/></g><text x="16" y="152" font-size="11" fill="#ddd" font-family="Helvetica,Arial,sans-serif">The Spins</text><text x="200" y="152" font-size="11" fill="#999" font-family="Helvetica,Arial,sans-serif">Mac Miller</text></svg></div></div>
-      <div class="step"><b>2</b><div><p>Oben im Menü: <b>File → Library → Export Playlist…</b><br><small>(deutsch: Ablage → Mediathek → Playlist exportieren)</small></p>
-        <svg viewBox="0 0 400 190" role="img" aria-label="Menü File, Library, Export Playlist"><rect width="400" height="190" fill="#1e1e1e"/><rect width="400" height="22" fill="#000"/>
+          <g fill="#555"><rect x="16" y="130" width="368" height="1"/></g><text x="16" y="152" font-size="11" fill="#ddd" font-family="Helvetica,Arial,sans-serif">The Spins</text><text x="200" y="152" font-size="11" fill="#999" font-family="Helvetica,Arial,sans-serif">Mac Miller</text></svg></li>
+        <li><p><span>Menü <b>File → Library → Export Playlist…</b> und Format <b>Plain Text</b>.<small>Deutsch: Ablage → Mediathek → Playlist exportieren</small></span></p><svg viewBox="0 0 400 190" role="img" aria-label="Menü File, Library, Export Playlist"><rect width="400" height="190" fill="#1e1e1e"/><rect width="400" height="22" fill="#000"/>
           <g font-size="10" fill="#fff" font-family="Helvetica,Arial,sans-serif"><text x="10" y="15" font-weight="700">Music</text><text x="56" y="15" font-weight="700" fill="#ff5a6e">File</text><text x="86" y="15">Edit</text><text x="116" y="15">Song</text><text x="150" y="15">View</text></g>
           <rect x="44" y="26" width="120" height="86" rx="7" fill="#2c2c2e"/><g font-size="10" fill="#fff" font-family="Helvetica,Arial,sans-serif"><text x="54" y="44">New</text><text x="54" y="62" font-weight="700">Library</text><text x="150" y="62">›</text><text x="54" y="80">Burn Playlist to Disc</text><text x="54" y="98">Close Window</text></g>
           <rect x="170" y="48" width="190" height="86" rx="7" fill="#2c2c2e"/><g font-size="10" fill="#fff" font-family="Helvetica,Arial,sans-serif"><text x="180" y="66">Update Cloud Library</text><text x="180" y="86" font-weight="700">Export Playlist…</text><text x="180" y="106">Import Playlist…</text><text x="180" y="126">Export Library…</text></g>
-          <rect x="174" y="72" width="182" height="20" rx="10" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>3</b><div><p>Als Format <b>Plain Text</b> wählen und speichern.</p>
-        <svg viewBox="0 0 400 170" role="img" aria-label="Speichern-Fenster mit Format Plain Text"><rect width="400" height="170" fill="#1e1e1e"/><rect x="40" y="16" width="320" height="138" rx="10" fill="#2c2c2e"/>
+          <rect x="174" y="72" width="182" height="20" rx="10" fill="none" stroke="#e03029" stroke-width="3.5"/></svg><svg viewBox="0 0 400 170" role="img" aria-label="Speichern-Fenster mit Format Plain Text"><rect width="400" height="170" fill="#1e1e1e"/><rect x="40" y="16" width="320" height="138" rx="10" fill="#2c2c2e"/>
           <text x="56" y="44" font-size="10" fill="#aaa" font-family="Helvetica,Arial,sans-serif">Save As:</text><rect x="110" y="32" width="230" height="18" rx="5" fill="#1e1e1e" stroke="#555"/><text x="118" y="45" font-size="10" fill="#fff" font-family="Helvetica,Arial,sans-serif">Mac Miller Essentials</text>
           <text x="56" y="78" font-size="10" fill="#aaa" font-family="Helvetica,Arial,sans-serif">Format:</text><rect x="110" y="66" width="140" height="18" rx="5" fill="#3a3a3c"/><text x="118" y="79" font-size="10" fill="#fff" font-family="Helvetica,Arial,sans-serif">Plain Text ⌄</text>
           <rect x="290" y="124" width="52" height="20" rx="10" fill="#3b82f6"/><text x="316" y="138" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">Save</text>
-          <rect x="102" y="58" width="156" height="34" rx="12" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>4</b><div><p>Die Datei hier hochladen.</p></div></div>
-      <div class="acts">
-        <label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile2" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
-      </div>
+          <rect x="102" y="58" width="156" height="34" rx="12" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></li>
+        <li><p><span>Die Datei hier hochladen.</span></p><label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile2" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label></li>
+      </ol>
       </div>
       <div id="amOther" class="hidden">
       <p class="dzlead">Kostenlos bis etwa 500 Songs.</p>
-      <div class="step"><b>1</b><div><p>tunemymusic.com öffnen und bei „Quelle auswählen“ <i>Apple Music</i> tippen. Dann bei Apple Music anmelden und die Playlist auswählen.</p>
-        <svg viewBox="0 0 400 230" role="img" aria-label="TuneMyMusic Quelle auswählen"><rect width="400" height="230" fill="#1c1f45"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">tunemymusic.com</text>
+      <ol class="steps">
+        <li><p><span>TuneMyMusic öffnen, <b>Apple Music</b> wählen, anmelden und die Playlist wählen.</span></p><svg viewBox="0 0 400 230" role="img" aria-label="TuneMyMusic Quelle auswählen"><rect width="400" height="230" fill="#1c1f45"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">tunemymusic.com</text>
           <text x="200" y="56" font-size="8" text-anchor="middle" fill="#ccd" font-family="Helvetica,Arial,sans-serif">SCHRITT 1/4</text><text x="200" y="76" font-size="14" font-weight="700" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">Quelle auswählen</text>
           <g fill="#2f3358"><rect x="24" y="96" width="68" height="56" rx="10"/><rect x="100" y="96" width="68" height="56" rx="10"/><rect x="176" y="96" width="68" height="56" rx="10"/><rect x="252" y="96" width="68" height="56" rx="10"/><rect x="328" y="96" width="52" height="56" rx="10"/></g>
           <g font-size="10" font-weight="700" fill="#fff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif"><text x="58" y="128">Spotify</text><text x="134" y="128">♪ music</text><text x="210" y="128">YouTube Music</text><text x="286" y="128">YouTube</text><text x="354" y="128">DEEZER</text></g>
-          <rect x="94" y="90" width="80" height="68" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>2</b><div><p>Als Ziel „In Datei“ wählen und das Format <b>CSV</b> nehmen. Die Datei wird heruntergeladen.</p>
-        <svg viewBox="0 0 400 190" role="img" aria-label="TuneMyMusic Ziel In Datei"><rect width="400" height="190" fill="#1c1f45"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">tunemymusic.com</text>
+          <rect x="94" y="90" width="80" height="68" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg><a class="go" href="https://www.tunemymusic.com/de/transfer" target="_blank" rel="noopener">TuneMyMusic öffnen ↗</a></li>
+        <li><p><span>Als Ziel „In Datei“ und als Format <b>CSV</b> wählen.</span></p><svg viewBox="0 0 400 190" role="img" aria-label="TuneMyMusic Ziel In Datei"><rect width="400" height="190" fill="#1c1f45"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">tunemymusic.com</text>
           <text x="200" y="56" font-size="8" text-anchor="middle" fill="#ccd" font-family="Helvetica,Arial,sans-serif">SCHRITT 3/4</text><text x="200" y="76" font-size="14" font-weight="700" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">Ziel auswählen</text>
           <g fill="#2f3358"><rect x="40" y="96" width="96" height="56" rx="10"/><rect x="152" y="96" width="96" height="56" rx="10"/><rect x="264" y="96" width="96" height="56" rx="10"/></g>
           <g font-size="10" font-weight="700" fill="#fff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif"><text x="88" y="128">Spotify</text><text x="200" y="128">In Datei</text><text x="312" y="128">Tidal</text></g>
-          <rect x="144" y="90" width="112" height="68" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>3</b><div><p>Die CSV-Datei hier hochladen. Oder auf die Seite ziehen.</p><svg viewBox="0 0 400 130" role="img" aria-label="Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="18" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">CSV oder ZIP hochladen</text></svg></div></div>
-      <div class="acts">
-        <label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile3" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
-        <a class="filebtn" href="https://www.tunemymusic.com/de/transfer" target="_blank" rel="noopener">TuneMyMusic öffnen</a>
-      </div>
+          <rect x="144" y="90" width="112" height="68" rx="14" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></li>
+        <li><p><span>Die CSV-Datei hier hochladen.</span></p><label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" id="plFile3" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label></li>
+      </ol>
       </div>
     </div>
     <div class="sp hidden" id="dzPanel">
-      <button type="button" class="spback" id="dzBack">← Zurück</button>
-      <h2>Deezer</h2>
+      <div class="sphead"><button type="button" class="spback" id="dzBack">← Zurück</button><h2>Deezer</h2></div>
       <p class="dzlead">Die Playlist muss öffentlich sein.</p>
-      <div class="step"><b>1</b><div><p>Playlist in Deezer öffnen und auf das Teilen-Symbol tippen.</p>
-        <svg viewBox="0 0 400 230" role="img" aria-label="Deezer-Playlist mit Teilen-Symbol"><rect width="400" height="230" fill="#0f0d17"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">deezer.com</text>
+      <ol class="steps">
+        <li><p><span>Playlist in Deezer öffnen und auf das Teilen-Symbol drücken.</span></p><svg viewBox="0 0 400 230" role="img" aria-label="Deezer-Playlist mit Teilen-Symbol"><rect width="400" height="230" fill="#0f0d17"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">deezer.com</text>
           <rect x="0" y="28" width="86" height="202" fill="#1a1824"/><text x="12" y="50" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica,Arial,sans-serif">DEEZER</text><text x="12" y="80" font-size="10" fill="#ddd" font-family="Helvetica,Arial,sans-serif">Home</text><text x="12" y="100" font-size="10" fill="#ddd" font-family="Helvetica,Arial,sans-serif">Entdecken</text>
           <rect x="108" y="46" width="96" height="96" rx="6" fill="#3a3a3a"/><path d="M118 118q20-30 40-10t36-8v36h-76z" fill="#555"/>
           <text x="222" y="86" font-size="24" font-weight="800" fill="#fff" font-family="Helvetica,Arial,sans-serif">Deutsch Rap#</text><text x="222" y="108" font-size="9" fill="#aaa" font-family="Helvetica,Arial,sans-serif">1.245 Titel • 55 Std. 27 Minuten</text>
@@ -883,24 +863,15 @@
           <path d="M160 175q-9-7-9-12a5 5 0 0 1 9-2a5 5 0 0 1 9 2q0 5-9 12z" fill="none" stroke="#fff" stroke-width="1.6"/>
           <path d="M190 175v-14m0 0l-5 5m5-5l5 5M183 168h-3v11h20v-11h-3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           <g fill="#fff"><circle cx="216" cy="170" r="1.8"/><circle cx="222" cy="170" r="1.8"/><circle cx="228" cy="170" r="1.8"/></g>
-          <circle cx="190" cy="170" r="19" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>2</b><div><p>Auf „Kopieren“ tippen. Damit liegt der Link in der Zwischenablage.</p>
-        <svg viewBox="0 0 400 230" role="img" aria-label="Teilen-Fenster mit Kopieren-Knopf"><rect width="400" height="230" fill="#0f0d17"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">deezer.com</text>
+          <circle cx="190" cy="170" r="19" fill="none" stroke="#e03029" stroke-width="3.5"/></svg><a class="go" href="https://www.deezer.com" target="_blank" rel="noopener">Deezer öffnen ↗</a></li>
+        <li><p><span>„Kopieren“ drücken.</span></p><svg viewBox="0 0 400 230" role="img" aria-label="Teilen-Fenster mit Kopieren-Knopf"><rect width="400" height="230" fill="#0f0d17"/><rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" font-family="Helvetica,Arial,sans-serif">deezer.com</text>
           <rect x="30" y="50" width="340" height="150" rx="14" fill="#1a1824"/><text x="46" y="78" font-size="14" font-weight="800" fill="#fff" font-family="Helvetica,Arial,sans-serif">Diese Playlist teilen</text><text x="352" y="78" font-size="14" fill="#fff" font-family="Helvetica,Arial,sans-serif">×</text>
           <rect x="46" y="94" width="60" height="60" rx="5" fill="#3a3a3a"/><text x="122" y="108" font-size="12" font-weight="700" fill="#fff" font-family="Helvetica,Arial,sans-serif">Deutsch Rap#</text>
           <rect x="122" y="120" width="130" height="30" rx="8" fill="#2a2833"/><text x="132" y="139" font-size="9" fill="#eee" font-family="Helvetica,Arial,sans-serif">https://link.deezer.com/s/35gs…</text>
           <rect x="260" y="120" width="76" height="30" rx="15" fill="#a238ff"/><text x="298" y="139" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="Helvetica,Arial,sans-serif">Kopieren</text>
-          <rect x="252" y="112" width="92" height="46" rx="16" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="step"><b>3</b><div><p>Hier den Link einfügen (lange auf das Feld tippen, dann „Einfügen“) und „Hinzufügen“ tippen.</p>
-        <svg viewBox="0 0 400 120" role="img" aria-label="Link-Feld bei Ohrwurm"><rect width="400" height="120" fill="#fbfcff"/><text x="200" y="34" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Ohrwurm</text>
-          <rect x="24" y="52" width="240" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="36" y="77" font-size="12" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">https://link.deezer.com/s/35gs…</text>
-          <rect x="276" y="52" width="100" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="326" y="77" font-size="13" font-weight="700" text-anchor="middle" fill="#1b2a8f" font-family="Helvetica,Arial,sans-serif">Hinzufügen</text>
-          <rect x="268" y="46" width="116" height="52" rx="16" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></div></div>
-      <div class="acts">
-        <input id="dzLink" type="url" inputmode="url" placeholder="https://www.deezer.com/…/playlist/…" aria-label="Deezer-Playlist-Link" autocomplete="off">
-        <button type="button" class="filebtn" id="dzAdd">Hinzufügen</button>
-      </div>
-      <p class="hint hidden" id="dzMsg" aria-live="polite"></p>
+          <rect x="252" y="112" width="92" height="46" rx="16" fill="none" stroke="#e03029" stroke-width="3.5"/></svg></li>
+        <li><p><span>Den Link hier einfügen.</span></p><div class="dzform"><input id="dzLink" type="url" inputmode="url" placeholder="https://www.deezer.com/…/playlist/…" aria-label="Deezer-Playlist-Link" autocomplete="off"><button type="button" class="go" id="dzAdd">Hinzufügen</button><p class="hint hidden" id="dzMsg" aria-live="polite"></p></div></li>
+      </ol>
     </div>
   </section>
 
@@ -2031,28 +2002,22 @@ $("plFile").onchange = $("plFile2").onchange = $("plFile3").onchange = e => { co
 {
   const F = 'font-family="Helvetica,Arial,sans-serif"', RED = 'fill="none" stroke="#e03029" stroke-width="3.5"';
   const bar = '<rect width="400" height="28" fill="#eceff4"/><circle cx="14" cy="14" r="4" fill="#cfd5e0"/><circle cx="28" cy="14" r="4" fill="#cfd5e0"/><circle cx="42" cy="14" r="4" fill="#cfd5e0"/><rect x="70" y="6" width="260" height="16" rx="8" fill="#fff"/><text x="200" y="18" font-size="10" text-anchor="middle" fill="#5b6a8c" ' + F + '>tunemymusic.com</text>';
-  const panel = (id, name, tile, how) => `<div class="sp hidden" id="${id}Panel">
-      <button type="button" class="spback" data-back>← Zurück</button>
-      <h2>${name}</h2>
+  const panel = (id, name, tile) => `<div class="sp hidden" id="${id}Panel">
+      <div class="sphead"><button type="button" class="spback" data-back>← Zurück</button><h2>${name}</h2></div>
       <p class="dzlead">Kostenlos bis etwa 500 Songs, auf jedem Gerät.</p>
-      <div class="step"><b>1</b><div><p>tunemymusic.com öffnen und bei „Quelle auswählen“ <i>${name}</i> tippen. Dann anmelden und die Playlist auswählen.</p>
-        <svg viewBox="0 0 400 230" role="img" aria-label="TuneMyMusic Quelle auswählen"><rect width="400" height="230" fill="#1c1f45"/>${bar}
+      <ol class="steps">
+        <li><p><span>TuneMyMusic öffnen, <b>${name}</b> wählen, anmelden und die Playlist wählen.</span></p><svg viewBox="0 0 400 230" role="img" aria-label="TuneMyMusic Quelle auswählen"><rect width="400" height="230" fill="#1c1f45"/>${bar}
           <text x="200" y="56" font-size="8" text-anchor="middle" fill="#ccd" ${F}>SCHRITT 1/4</text><text x="200" y="76" font-size="14" font-weight="700" text-anchor="middle" fill="#fff" ${F}>Quelle auswählen</text>
           <g fill="#2f3358"><rect x="40" y="96" width="96" height="56" rx="10"/><rect x="152" y="96" width="96" height="56" rx="10"/><rect x="264" y="96" width="96" height="56" rx="10"/></g>
           <g font-size="11" font-weight="700" fill="#fff" text-anchor="middle" ${F}><text x="88" y="128">Spotify</text><text x="200" y="128">${tile}</text><text x="312" y="128">Deezer</text></g>
-          <rect x="144" y="90" width="112" height="68" rx="14" ${RED}/></svg></div></div>
-      <div class="step"><b>2</b><div><p>Als Ziel „In Datei“ wählen und das Format <b>CSV</b> nehmen. Die Datei wird heruntergeladen.</p>
-        <svg viewBox="0 0 400 190" role="img" aria-label="TuneMyMusic Ziel In Datei"><rect width="400" height="190" fill="#1c1f45"/>${bar}
+          <rect x="144" y="90" width="112" height="68" rx="14" ${RED}/></svg><a class="go" href="https://www.tunemymusic.com/de/transfer" target="_blank" rel="noopener">TuneMyMusic öffnen ↗</a></li>
+        <li><p><span>Als Ziel „In Datei“ und als Format <b>CSV</b> wählen.</span></p><svg viewBox="0 0 400 190" role="img" aria-label="TuneMyMusic Ziel In Datei"><rect width="400" height="190" fill="#1c1f45"/>${bar}
           <text x="200" y="56" font-size="8" text-anchor="middle" fill="#ccd" ${F}>SCHRITT 3/4</text><text x="200" y="76" font-size="14" font-weight="700" text-anchor="middle" fill="#fff" ${F}>Ziel auswählen</text>
           <g fill="#2f3358"><rect x="40" y="96" width="96" height="56" rx="10"/><rect x="152" y="96" width="96" height="56" rx="10"/><rect x="264" y="96" width="96" height="56" rx="10"/></g>
           <g font-size="10" font-weight="700" fill="#fff" text-anchor="middle" ${F}><text x="88" y="128">Spotify</text><text x="200" y="128">In Datei</text><text x="312" y="128">Tidal</text></g>
-          <rect x="144" y="90" width="112" height="68" rx="14" ${RED}/></svg></div></div>
-      <div class="step"><b>3</b><div><p>Die CSV-Datei hier hochladen. Oder auf die Seite ziehen.</p>
-        <svg viewBox="0 0 400 130" role="img" aria-label="Datei wird bei Ohrwurm hochgeladen"><rect width="400" height="130" fill="#fbfcff"/><rect x="28" y="22" width="70" height="88" rx="8" fill="#fff" stroke="#1b2a8f" stroke-width="3"/><path d="M28 40h70" stroke="#1b2a8f" stroke-width="3"/><text x="63" y="82" font-size="18" font-weight="800" text-anchor="middle" fill="#1b2a8f" ${F}>CSV</text><path d="M122 66h80m-14-14l14 14-14 14" fill="none" stroke="#e03029" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="300" y="42" font-size="22" font-weight="800" text-anchor="middle" fill="#1b2a8f" ${F}>Ohrwurm</text><rect x="226" y="56" width="148" height="40" rx="12" fill="#fff" stroke="#1b2a8f" stroke-width="2.5"/><text x="300" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2a8f" ${F}>CSV oder ZIP hochladen</text></svg></div></div>
-      <div class="acts">
-        <label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label>
-        <a class="filebtn" href="https://www.tunemymusic.com/de/transfer" target="_blank" rel="noopener">TuneMyMusic öffnen</a>
-      </div>
+          <rect x="144" y="90" width="112" height="68" rx="14" ${RED}/></svg></li>
+        <li><p><span>Die CSV-Datei hier hochladen.</span></p><label class="dropzone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Datei auswählen</b><span>oder hierher ziehen (CSV, TXT, ZIP)</span><input type="file" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip" multiple hidden></label></li>
+      </ol>
     </div>`;
   const wrap = document.createElement("div");
   wrap.innerHTML = [["yt", "YouTube Music", "YouTube Music"], ["az", "Amazon Music", "Amazon Music"], ["td", "Tidal", "Tidal"]].map(([id, n, t]) => panel(id, n, t)).join("");
