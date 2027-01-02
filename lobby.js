@@ -407,19 +407,44 @@ function strip() {
   }).join("");
 }
 
-// Wenn ich fertig bin: zusehen, wie die anderen raten (der Server schickt das erst dann)
-let liveHtml = "";
+// Wenn ich fertig bin: die Konferenz. Pro Mitspieler eine Karte mit Hörstufe und Versuchen
+// (der Server schickt das erst dann). Karten bleiben stehen, damit nur das Neue animiert wird.
+const cards = new Map();   // id -> { el, html, tries, heard }
+let cardsFor = "";
 function live() {
+  const round = st.code + "|" + st.idx;
+  if (cardsFor !== round) { cardsFor = round; cards.clear(); $("lCards").innerHTML = ""; }
   const others = st.players.filter(p => !p.left && !p.out && p.id !== st.me && p.marks !== undefined);
   $("lLive").classList.toggle("hidden", !others.length);
-  const html = others.map(p => {
-    const m = p.marks, got = m.endsWith("o"), busy = !p.done && p.online;
-    const cells = [0, 1, 2].map(i => m[i] === "x" ? `<i class="x">${OW.MARK_X}</i>` : m[i] === "o" ? `<i class="o">${OW.MARK_O}</i>`
-      : `<i class="${i === m.length && busy ? "now" : ""}"></i>`).join("");
-    const res = got || busy ? secs(p.heard) : p.done ? "verpasst" : "weg";
-    return `<li class="${got ? "got " : ""}${tclass(p)}"><span class="n">${dot(p)} ${esc(p.name)}</span><span class="c">${cells}</span><span class="r">${res}</span></li>`;
-  }).join("");
-  if (html !== liveHtml) $("lLive").innerHTML = liveHtml = html;   // sonst springt das Blinken neu an
+  $("lBarBox").classList.toggle("gross", !!others.length);
+  let open = 0;
+  for (const p of others) {
+    const old = cards.get(p.id), m = p.marks, got = m.endsWith("o"), busy = !p.done && p.online;
+    if (busy) open++;
+    const state = got ? "got" : p.done ? "miss" : p.online ? "busy" : "gone";
+    const pts = st.settings.mode !== "marathon" && got ? ` +${OW.POINTS[p.heard] + (OW.BONUS[m.length - 1] ?? 0)}` : "";
+    const res = { got: "Erkannt!" + pts, miss: "Nicht erkannt", busy: "hört " + secs(p.heard), gone: "Verbindung weg" }[state];
+    const stand = st.settings.mode === "hp" ? `<small>${p.hp}</small>` : st.settings.mode === "marathon" ? `<small>${p.lives}<u aria-label="Leben"></u></small>` : "";
+    const tries = [0, 1, 2].map(i => {
+      const neu = old && i >= old.tries && i < m.length ? " neu" : "";
+      return m[i] === "x" ? `<i class="x${neu}">${OW.MARK_X}</i>` : m[i] === "o" ? `<i class="o${neu}">${OW.MARK_O}</i>`
+        : `<i class="${i === m.length && busy ? "now" : ""}"></i>`;
+    }).join("");
+    const steps = STAGES.map((_, i) => {
+      const cls = [i <= p.heard && "on", i === p.heard && "hier", old && i > old.heard && i <= p.heard && "neu", i > st.settings.max && "zu"].filter(Boolean).join(" ");
+      return `<li class="${cls}">${secs(i)}</li>`;
+    }).join("");
+    const html = `<div class="kopf"><span class="n">${dot(p)}<b>${esc(p.name)}</b>${stand}</span><span class="c">${tries}</span></div><ol class="stufen" aria-hidden="true">${steps}</ol><p class="r">${res}</p>`;
+    const card = old || { el: $("lCards").appendChild(document.createElement("li")) };
+    if (card.html !== html) {
+      card.el.innerHTML = card.html = html;
+      card.el.className = `${state} ${tclass(p)}${old && old.state !== state && state === "got" ? " treffer" : ""}`;
+    }
+    card.el.style.order = busy ? 0 : 1;   // wer noch rät, steht oben
+    cards.set(p.id, Object.assign(card, { state, tries: m.length, heard: p.heard }));
+  }
+  for (const [id, card] of cards) if (!others.some(p => p.id === id)) { card.el.remove(); cards.delete(id); }
+  $("lOpen").textContent = open === 1 ? "Noch 1 rät" : open ? `Noch ${open} raten` : "Alle fertig";
 }
 
 // Messstreifen: wie viele der Start-Leben noch da sind (von "before" auf "now")
@@ -564,7 +589,10 @@ function tick() {
   const left = Math.max(0, deadline - Date.now());
   if (st.phase === "countdown") { $("lNum").className = "lbig"; $("lNum").textContent = Math.min(3, Math.max(1, Math.ceil(left / 1000))); }
   else if (st.phase === "loading") { $("lNum").className = "lbig small"; $("lNum").textContent = "Lädt…"; }
-  else if (st.phase === "guess") $("lBar").style.transform = `scaleX(${Math.min(1, left / (st.settings.time * 1000))})`;
+  else if (st.phase === "guess") {
+    $("lBar").style.transform = `scaleX(${Math.min(1, left / (st.settings.time * 1000))})`;
+    $("lLeft").textContent = Math.ceil(left / 1000) + " s";
+  }
   else if (st.phase === "reveal") $("lRevBar").style.transform = `scaleX(${Math.min(1, left / 10000)})`;
 }
 
