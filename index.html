@@ -192,6 +192,9 @@
   .lsec{min-height:56px;width:100%;border-radius:14px;border:2px solid var(--ink);background:var(--sheet);font-size:19px;font-weight:800;font-variation-settings:"wdth" 115}
   .lsec:disabled{opacity:.5}
   .ljoin{display:flex;gap:10px;margin-top:10px}
+  /* Die Meldung darunter braucht keinen Platz im Layout, sonst rutscht beim Erscheinen die Seite hoch */
+  .lbox{position:relative}
+  #lMsg{position:absolute;top:100%;left:0;right:0}
   .ljoin input{flex:1;width:0;min-height:56px;border:2px solid var(--ink);border-radius:12px;background:var(--sheet);padding:0 14px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
   .ljoin .lsec{width:130px;flex:none}
   .ljoin .lscanbtn{width:56px;display:grid;place-items:center;padding:0}
