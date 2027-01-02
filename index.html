@@ -926,15 +926,23 @@ function showSugg() {
   // Gesucht wird im ganzen Katalog, nicht nur im gewählten Genre (sonst wäre es zu leicht)
   // Jedes eingetippte Wort muss der Anfang eines Wortes im Titel oder Künstler sein
   const words = q.split(" ");
-  suggList = SONGS.concat(EXTRA).filter(s => words.every(w => s.words.some(x => x.startsWith(w))))
+  // Nicht nach wenigen Treffern abschneiden: wer nur die Band eingibt, muss jeden ihrer Songs finden (die Liste scrollt)
+  const seen = new Set();
+  suggList = SONGS.concat(EXTRA).filter(s => words.every(w => s.words.some(x => x.startsWith(w)) || joined(s).some(x => x.startsWith(w))))
     .sort((a, b) => norm(b.title).startsWith(q) - norm(a.title).startsWith(q))
-    .filter((s, i, arr) => arr.findIndex(t => norm(t.title) === norm(s.title) && norm(t.artist) === norm(s.artist)) === i)
-    .slice(0, 8);
+    .filter(s => { const key = norm(s.title) + "|" + norm(s.artist); return !seen.has(key) && seen.add(key); })
+    .slice(0, 200);
   suggIdx = suggList.length ? 0 : -1;
   $("sugg").innerHTML = suggList.map((s, i) =>
     `<li role="option" data-i="${i}" aria-selected="${i === suggIdx}">${esc(s.title)}<small>${esc(s.artist)}</small></li>`).join("")
     || `<li>Nichts gefunden</li>`;
+  $("sugg").scrollTop = 0;
   $("sugg").classList.remove("hidden"); $("guess").setAttribute("aria-expanded", "true");
+}
+// Schreibweisen ohne Sonderzeichen: "acdc" findet AC/DC, "pink" findet P!nk, "asap" findet A$AP
+function joined(s) {
+  return s.joined ||= norm((s.title + " " + s.artist).replace(/\$/g, "s").replace(/!(?=\p{L})/gu, "i")
+    .replace(/(?<=[\p{L}\p{N}])[^\p{L}\p{N}\s,&()]+(?=[\p{L}\p{N}])/gu, "")).split(" ");
 }
 function closeSugg() { $("sugg").classList.add("hidden"); $("guess").setAttribute("aria-expanded", "false"); suggList = []; }
 function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -1280,6 +1288,7 @@ $("guess").onkeydown = e => {
     e.preventDefault(); if (!suggList.length) return;
     suggIdx = (suggIdx + (e.key === "ArrowDown" ? 1 : -1) + suggList.length) % suggList.length;
     [...$("sugg").children].forEach((li, i) => li.setAttribute("aria-selected", i === suggIdx));
+    $("sugg").children[suggIdx]?.scrollIntoView({ block: "nearest" });
   } else if (e.key === "Enter") { e.preventDefault(); if (suggIdx >= 0) submit(suggList[suggIdx]); }
   else if (e.key === "Escape") closeSugg();
 };
