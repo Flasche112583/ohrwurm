@@ -49,6 +49,7 @@ function connect(create) {
   sock.onmessage = e => {
     if (sock !== ws) return;
     if (e.data === "pong") { lastPong = Date.now(); return; }
+    if (e.data === "?") { lastPong = Date.now(); sock.send("ping"); return; }   // der Server prüft, ob wir noch da sind
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.type === "state") {
       retry = 0; creating = false; $("status").textContent = ""; session.set("lcode", code);
@@ -149,6 +150,11 @@ function preload(i) {
   return false;
 }
 
+const dot = p => `<i class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></i>`;
+
+// Bildschirm nur wechseln, wenn er noch nicht zu sehen ist (show springt sonst nach oben)
+const open_ = id => { if ($(id).classList.contains("hidden")) show(id); };
+
 function head(points) { points == null ? $("hud").classList.add("hidden") : OW.hud(points); }
 
 // Playlist-Songs sucht der Host schon im Warteraum, dann geht "Start" sofort. Apple erlaubt nur
@@ -167,7 +173,7 @@ function findSongs() {
 
 function room() {
   playing = null; pending = null; loads = new Map(); starting = starting && isHost();
-  OW.stop(); show("lroom"); head(null);
+  OW.stop(); open_("lroom"); head(null);
   if (isHost() && !sentSettings) {   // meine Auswahl vom Startbildschirm übernehmen
     sentSettings = true;
     const o = OW.opt(); send({ type: "settings", settings: settingsFor(o.genre, o.level) });
@@ -176,7 +182,7 @@ function room() {
   drawQr(st.code);
   $("lCount").textContent = `· ${st.players.length} von 8`;
   $("lPlayers").innerHTML = st.players.map(p =>
-    `<li><span class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></span>${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : isHost() && p.online ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}</li>`).join("");
+    `<li>${dot(p)}${esc(p.name)}${p.id === st.host ? '<span class="ltag">Host</span>' : isHost() && p.online ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}</li>`).join("");
   const s = st.settings;
   if (isHost() && (s.pl || starting)) findSongs(); else search = null;
   $("lSummary").textContent = s.pl ? s.label : `${s.label} · ${OW.LEVELS.find(l => l[0] === s.level)[1]}`;
@@ -202,15 +208,15 @@ function drawQr(c) {
 }
 
 function countdown() {
-  OW.stop(); show("lcount"); head(me()?.score ?? 0);
+  OW.stop(); open_("lcount"); head(me()?.score ?? 0);
   $("lDots").innerHTML = st.players.filter(p => !p.left).map(p =>
-    `<li><span class="ldot${p.ready ? "" : " off"}"></span>${esc(p.name)}</li>`).join("");
+    `<li>${dot(p)}${esc(p.name)}</li>`).join("");
   tick();
 }
 
 function guess() {
   const k = key(st.idx), entry = loads.get(k);
-  if (!entry?.buf) { show("lcount"); $("lStrip").classList.add("hidden"); $("lBarBox").classList.add("hidden"); $("lNum").className = "lbig small"; $("lNum").textContent = "Lädt…"; $("lDots").innerHTML = ""; return; }
+  if (!entry?.buf) { open_("lcount"); $("lStrip").classList.add("hidden"); $("lBarBox").classList.add("hidden"); $("lNum").className = "lbig small"; $("lNum").textContent = "Lädt…"; $("lDots").innerHTML = ""; return; }
   if (playing !== k) {
     playing = k;
     OW.play(OW.song(st.songs[st.idx]), entry.buf, `Song ${st.idx + 1} von ${st.total}`, st.myRes != null);
@@ -227,7 +233,7 @@ function guess() {
 function strip() {
   $("lStrip").innerHTML = st.players.filter(p => !p.left).map(p => {
     const mine = p.id === st.me;
-    return `<span class="${mine ? "me " : ""}${p.online ? "" : "away"}"><i class="ldot${p.online ? "" : " off"}" role="img" aria-label="${p.online ? "verbunden" : "Verbindung weg"}"></i>${mine ? "Du" : esc(p.name)}</span>`;
+    return `<span class="${mine ? "me " : ""}${p.online ? "" : "away"}">${dot(p)}${mine ? "Du" : esc(p.name)}</span>`;
   }).join("");
 }
 
@@ -241,7 +247,7 @@ function live() {
     const cells = STAGES.map((_, i) => m[i] === "x" ? `<i class="x">${OW.MARK_X}</i>` : m[i] === "o" ? `<i class="o">${OW.MARK_O}</i>`
       : m[i] === "s" ? `<i class="s" aria-label="übersprungen"></i>` : `<i class="${i === m.length && !p.done && p.online ? "now" : ""}"></i>`).join("");
     const res = got ? String(STAGES[m.length - 1]).replace(".", ",") + " s" : p.done ? "raus" : p.online ? "rät…" : "weg";
-    return `<li class="${got ? "got" : ""}"><span class="n">${esc(p.name)}</span><span class="c">${cells}</span><span class="r">${res}</span></li>`;
+    return `<li class="${got ? "got" : ""}"><span class="n">${dot(p)} ${esc(p.name)}</span><span class="c">${cells}</span><span class="r">${res}</span></li>`;
   }).join("");
   if (html !== liveHtml) $("lLive").innerHTML = liveHtml = html;   // sonst springt das Blinken neu an
 }
@@ -249,7 +255,7 @@ function live() {
 function reveal() {
   OW.stop(); playing = null; pending = null;
   if (st.idx > 0) OW.drop(st.songs[st.idx - 1]?.id);
-  show("lreveal"); head(me()?.score ?? 0);
+  open_("lreveal"); head(me()?.score ?? 0);
   const x = st.songs[st.idx], mine = st.round.find(r => r.id === st.me);
   const won = mine?.stage >= 0;
   $("lResTitle").textContent = won ? ["Sofort erkannt!", "Stark!", "Gut gehört!", "Knapp!", "Gerade noch!"][mine.stage] : "Nicht erkannt";
@@ -259,7 +265,7 @@ function reveal() {
   $("lResCredit").innerHTML = `Hörprobe bereitgestellt von iTunes. <a href="${esc(link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a>`;
   $("lRows").innerHTML = [...st.round].sort((a, b) => b.pts - a.pts).map(r => {
     const p = st.players.find(p => p.id === r.id); if (!p) return "";
-    return `<tr class="${r.id === st.me ? "me" : ""}"><td>${r.id === st.me ? "Du" : esc(p.name)}</td><td>${r.stage >= 0 ? String(STAGES[r.stage]).replace(".", ",") + " s" : "–"}</td><td>+${r.pts}</td><td>${p.score}</td></tr>`;
+    return `<tr class="${r.id === st.me ? "me" : ""}"><td>${dot(p)} ${r.id === st.me ? "Du" : esc(p.name)}</td><td>${r.stage >= 0 ? String(STAGES[r.stage]).replace(".", ",") + " s" : "–"}</td><td>+${r.pts}</td><td>${p.score}</td></tr>`;
   }).join("");
   $("lNext").classList.toggle("hidden", !isHost());
   $("lNext").textContent = st.idx + 1 >= st.total ? "Ergebnis ansehen" : "Nächster Song";
@@ -268,11 +274,11 @@ function reveal() {
 
 function ending() {
   OW.stop(); playing = null; pending = null; loads = new Map(); starting = false;
-  show("lend"); head(null);
+  open_("lend"); head(null);
   const rank = [...st.players].sort((a, b) => b.score - a.score || b.hits - a.hits);
   const tie = rank[1] && rank[1].score === rank[0].score && rank[1].hits === rank[0].hits;
   $("lWin").textContent = tie ? "Unentschieden" : rank[0].id === st.me ? "Du gewinnst" : `${rank[0].name} gewinnt`;
-  $("lRank").innerHTML = rank.map((p, i) => `<li><span>${i + 1}</span>${p.id === st.me ? "Du" : esc(p.name)}<b>${p.score}</b></li>`).join("");
+  $("lRank").innerHTML = rank.map((p, i) => `<li><span>${i + 1}</span>${dot(p)} ${p.id === st.me ? "Du" : esc(p.name)}<b>${p.score}</b></li>`).join("");
   $("lAgain").classList.toggle("hidden", !isHost());
 }
 
