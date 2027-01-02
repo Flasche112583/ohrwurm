@@ -59,6 +59,20 @@ test("Zwischenstand: nur wer fertig ist, sieht die Versuche der anderen", () => 
   assert.equal(G.step(s, tok(2), 0, "ssss").error, "no");
 });
 
+test("Nur der Host entfernt Spieler, Wiederkommen geht", () => {
+  const { s, online } = lobby(3);
+  const ids = () => G.view(s, tok(1), 0, online).players.map(p => p.id);
+  const [me, other] = ids();
+  assert.equal(G.kick(s, tok(2), me).error, "no");
+  assert.equal(G.kick(s, tok(1), me).error, "bad");
+  assert.deepEqual(G.kick(s, tok(1), other), { kicked: tok(2) });
+  assert.equal(ids().length, 2);
+  assert.deepEqual(G.join(s, { token: tok(2), name: "Zurück" }, online), {});
+  assert.equal(ids().length, 3);
+  G.start(s, tok(1), songs(12), 0, online);
+  assert.equal(G.kick(s, tok(1), ids()[1]).error, "no");
+});
+
 test("Ganze Partie: Punkte, Uhr nach dem ersten, Ende", () => {
   const { s, online } = lobby(2);
   G.start(s, tok(1), songs(12), 0, online);

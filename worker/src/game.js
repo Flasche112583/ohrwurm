@@ -168,6 +168,15 @@ export function again(s, token, now, online) {
   return {};
 }
 
+// Host entfernt jemanden aus dem Warteraum. Mit dem Code darf man wiederkommen.
+export function kick(s, token, id) {
+  const p = s.players.find(x => x.id === id);
+  if (!isHost(s, token) || s.phase !== "lobby") return err("no");
+  if (!p || p.token === token) return err("bad");
+  s.players = s.players.filter(x => x !== p);
+  return { kicked: p.token };
+}
+
 export function leave(s, token, online) {
   const p = find(s, token);
   if (!p) return {};
