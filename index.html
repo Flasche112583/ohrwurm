@@ -12,6 +12,7 @@
   /* Ohrwurm: aufgebaut wie ein Hörtest-Bogen. Papier, Kugelschreiber-Blau, Signalrot für Treffer,
      Textmarker-Gelb für das, was du ausgewählt hast. Eine Schrift (Archivo), deren Breite mitspielt. */
   :root{
+    --green:#17774a;   /* zweiter Kuli, nur für Team Grün. Rot bleibt Treffer und Fehler */
     --paper:#eef2f7; --sheet:#fbfcfe; --grid:#c9d5e3; --ink:#1c2b8f; --ink-soft:#5562a8;
     --hit:#e0302b; --marker:#f4e94e; --line:rgba(28,43,143,.22);
     /* Kästchenpapier: dünne blaue Linien alle 24 px */
@@ -100,8 +101,15 @@
   .hud{text-align:right;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
   .hud small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
   .lives{display:inline-flex;gap:5px;vertical-align:middle}
-  .lives i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--hit)}
+  .lives i{position:relative;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--hit)}
   .lives i.lost{border-color:var(--grid)}
+  /* Gerade verloren: mit dem Rotstift durchgestrichen. Gerade gewonnen: springt kurz auf */
+  .lives i.gone::after{content:"";position:absolute;left:-5px;right:-5px;top:3.5px;height:2.5px;border-radius:2px;background:var(--hit);transform:rotate(-38deg);animation:strich .35s .35s ease-out both}
+  .lives i.won{animation:dazu .7s .25s cubic-bezier(.2,1.8,.4,1) both}
+  @keyframes strich{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  @keyframes dazu{from{transform:scale(0)}to{transform:scale(1)}}
+  /* Ein Leben als Zeichen hinter "+1" und "−1" */
+  u{display:inline-block;width:.6em;height:.6em;min-width:8px;min-height:8px;border-radius:50%;border:2px solid var(--hit);margin-left:.18em;text-decoration:none}
 
   /* Startbildschirm */
   .tagline{margin:6px 0 22px;font-size:19px;line-height:1.35;max-width:30ch}
@@ -141,9 +149,15 @@
   .chart{position:relative;margin-top:14px;height:118px;border-radius:4px;background-color:var(--sheet);box-shadow:var(--blatt);overflow:hidden;
     background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 23.4px;background-position:0 11px}
   .chart canvas{position:absolute;inset:0;width:100%;height:100%}
-  .marks{position:relative;height:22px;margin-top:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-  .marks span{position:absolute;top:0;transform:translateX(-100%);white-space:nowrap;padding-right:3px;color:var(--ink-soft)}
+  .marks{position:relative;height:48px;margin-top:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  .marks span{position:absolute;top:0;transform:translateX(-100%);white-space:nowrap;padding-right:3px;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center}
   .marks span.on{color:var(--ink)}
+  .marks b{font-weight:600}
+  .marks i{position:relative;display:block;font-style:normal;font-weight:800;font-size:17px;line-height:1.3;font-variation-settings:"wdth" 80;padding:0 5px;color:var(--ink-soft)}
+  .marks i.now{color:var(--ink)}
+  .marks i>.ring{left:-4px;top:-2px;width:calc(100% + 8px);height:calc(100% + 4px)}
+  /* Blitz: längere Stufen gibt es in dieser Partie nicht */
+  .marks span.off{opacity:.35;text-decoration:line-through}
 
   .player{display:flex;align-items:center;gap:22px;margin:18px 0 20px}
   .play{flex:none;width:96px;height:96px;border-radius:50%;background:var(--ink);display:grid;place-items:center;transition:transform .1s,background .15s}
@@ -156,6 +170,11 @@
   .len{font-size:60px;line-height:1;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;
     font-variation-settings:"wdth" var(--w,62);transition:font-variation-settings .45s cubic-bezier(.2,.8,.2,1)}
   .len small{font-size:.45em;font-weight:600;margin-left:.15em}
+  .more{margin-left:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;padding:6px 18px;border-radius:14px;border:2px solid var(--ink);background:var(--sheet);line-height:1.2;transition:transform .1s}
+  .more:active{transform:scale(.97)}
+  .more b{font-size:17px;font-weight:800;font-variation-settings:"wdth" 110;white-space:nowrap}
+  .more small{font-size:13px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .more:disabled{opacity:.35;cursor:default}
 
   .guessrow{display:flex;gap:8px;position:relative}
   .guessrow input{flex:1;padding:10px 14px;border:2px solid var(--ink);background:var(--sheet);font-size:17px;border-radius:12px;min-height:52px}
@@ -170,15 +189,19 @@
 
   /* Versuche: wie die Zeilen eines Formulars, links die Länge, die du dabei gehört hast */
   .tries{list-style:none;padding:0;margin:16px 0 0}
-  .tries li{display:grid;grid-template-columns:30px 1fr;align-items:center;min-height:40px;border-bottom:1.5px dashed var(--line);font-size:15px}
-  .tries li .t{font-size:13px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .tries li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;min-height:42px;border-bottom:1.5px dashed var(--line);font-size:15px}
+  .tries li .b{padding-left:10px;font-size:14px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .tries li.ok .b{color:var(--hit)}
   .tries li .m svg{width:18px;height:18px;display:block;fill:none;stroke-width:2.6;stroke-linecap:round}
   .tries li.x .m svg{stroke:var(--ink)}
   .tries li.ok .m svg{stroke:var(--hit)}
   .tries li.ok .g{font-weight:700;color:var(--hit)}
-  .tries li.s .g{color:var(--ink-soft)}
   .tries li.x .g{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--ink-soft)}
-  .tries li.now .t{color:var(--ink)}
+  .tries li.now{border-bottom:2px solid var(--ink)}
+  .tries li.now .b{color:var(--ink)}
+  /* Falsch geraten: das Feld schüttelt kurz den Kopf */
+  .guessrow.shake input{animation:nein .5s}
+  @keyframes nein{20%,60%{transform:translateX(-7px);border-color:var(--hit)}40%,80%{transform:translateX(7px);border-color:var(--hit)}}
 
   /* Auflösung und Ergebnis */
   .result{position:relative;margin-top:16px;background:var(--sheet);border-radius:4px;box-shadow:var(--blatt);padding:22px 20px 20px 42px}
@@ -191,7 +214,9 @@
   .apple{display:inline-flex;align-items:center;min-height:40px;margin-top:14px;padding:0 16px;background:#000;color:#fff!important;
     border-radius:999px;text-decoration:none;font-weight:600;font-size:15px}
   .credit{font-size:12px;margin-top:8px;color:var(--ink-soft)}
-  .gain{font-weight:700;font-size:18px;margin:14px 0 0}
+  .gain{font-weight:700;font-size:18px;margin:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+  .gain:empty{display:none}
+  .gain small{font-size:14px;font-weight:600;color:var(--ink-soft)}
   .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .actions button{flex:1 1 150px;min-height:48px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);font-weight:600}
   .actions .main{flex-basis:100%;background:var(--ink);color:var(--sheet);border-color:var(--ink);font-size:19px;font-weight:800;
@@ -204,7 +229,8 @@
   .recap li.ok svg{stroke:var(--hit)}
   .recap a{text-decoration:none;font-weight:600}
   .recap a span{font-weight:400}
-  .recap small{color:var(--ink-soft);font-variant-numeric:tabular-nums;padding-left:8px}
+  .recap small{color:var(--ink-soft);font-variant-numeric:tabular-nums;padding-left:8px;text-align:right;white-space:nowrap}
+  .recap small em{display:inline-block;min-width:3em;font-style:normal;font-weight:800;color:var(--ink)}
   #status{margin-top:14px;font-weight:600;min-height:22px}
   footer{margin-top:40px;font-size:12px;line-height:1.5;color:var(--ink-soft);max-width:60ch}
 
@@ -256,7 +282,9 @@
   .ltable .ldot,.llive .ldot{margin-right:6px}
   .ltag{margin-left:auto;border:2.5px solid var(--hit);border-radius:999px;padding:0 10px;font-size:13px;font-weight:700}
   .lset{display:flex;align-items:center;gap:12px;margin-top:18px;min-height:64px;padding:10px 14px;background:var(--sheet);box-shadow:var(--blatt);border-radius:4px}
-  .lset b{flex:1;font-size:19px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  .lset>div{flex:1}
+  .lset b{display:block;font-size:21px;font-weight:800;line-height:1.25;font-variation-settings:"wdth" 115;overflow-wrap:anywhere}
+  .lset span{display:block;font-size:14px;font-weight:600;color:var(--ink-soft);overflow-wrap:anywhere}
   .lbig{text-align:center;font-size:150px;line-height:1;font-weight:800;font-variation-settings:"wdth" 125;color:var(--hit);margin:60px 0 10px}
   .lbig:not(.small){width:1.5em;margin-left:auto;margin-right:auto;line-height:1.5em;background:var(--kringel) 0 0/100% 100% no-repeat}
   .lbig.small{font-size:32px;color:var(--ink)}
@@ -266,21 +294,66 @@
   .lstrip span{flex:none;min-height:34px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
   .lstrip span.me{border:2px solid var(--ink)}
   .lstrip span.away{opacity:.45}
+  .lstrip em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+  .lstrip span.out{opacity:.45;text-decoration:line-through;text-decoration-color:var(--hit);text-decoration-thickness:2px}
+  .lstrip span.t0,.lstrip span.t1{border-bottom:3px solid var(--team)}
   .lbar{height:8px;border-radius:4px;background:var(--grid);margin-top:10px;overflow:hidden}
   .lbar i{display:block;height:100%;width:0;background:var(--ink)}
   .ltable{width:100%;border-collapse:collapse;margin-top:14px;font-weight:600}
   .ltable th{font-size:13px;color:var(--ink-soft);text-align:left;font-weight:700}
   .ltable td{padding:8px 0;border-bottom:1.5px dashed var(--line)}
   .ltable th:nth-child(n+3),.ltable td:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+  .ltable td:first-child{width:100%;padding-right:10px;overflow-wrap:anywhere}
+  .ltable th:nth-child(n+2),.ltable td:nth-child(n+2){white-space:nowrap;padding-left:12px}
+  .ltable .meter{height:8px;margin-top:5px}
+  .ltable em{font-style:normal;font-weight:800;font-size:14px;color:var(--hit);margin-left:5px}
+  .ltable tr.out td{opacity:.5}
+  .ltable .zaehlt{display:inline-block;padding:2px 8px;margin-right:-8px;background:var(--kringel) 0 0/100% 100% no-repeat}
+  .lrank small{display:block;font-size:13px;font-weight:600;color:var(--ink-soft)}
+  .lrank li.out{opacity:.6}
   .ltable tr.me td{font-weight:800}
   .lwin{font-size:48px;line-height:1.05;margin:16px auto 0;text-align:center;font-weight:800;font-variation-settings:"wdth" 120;overflow-wrap:anywhere}
   .lrank{list-style:none;padding:2px 16px;margin:18px 0 8px;background:var(--sheet);box-shadow:var(--blatt);border-radius:4px}
   .lrank li{display:flex;gap:14px;align-items:center;min-height:52px;border-bottom:1.5px dashed var(--line);font-weight:700;font-size:20px}
   .lrank li:last-child{border-bottom:0}
-  .lrank li b{margin-left:auto;font-variant-numeric:tabular-nums}
+  .lrank li b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lrank li b em{font-style:normal;font-size:.7em;font-weight:600;color:var(--ink-soft);margin-left:.3em}
   .lrow{margin-bottom:6px}
   .lname input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:var(--sheet)}
   body.lwait #guessRow,body.lwait .player{display:none}
+  /* Teams: zwei Kulis, Blau und Grün */
+  .t0{--team:var(--ink)}
+  .t1{--team:var(--green)}
+  .tdot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--team);flex:none}
+  .lteams{display:grid;gap:12px}
+  .lteams h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px;font-weight:800;color:var(--team)}
+  .lteams .lplayers{border-top:4px solid var(--team);min-height:52px}
+  .lteams>.chip{justify-self:center}
+  .lswap{border-color:var(--team);color:var(--team)}
+  .t0 .ldot:not(.off),.t1 .ldot:not(.off){background:var(--team)}
+  @media (min-width:700px){.lteams{grid-template-columns:1fr 1fr}.lteams>.chip{grid-column:1 / -1}}
+
+  /* Lebenspunkte als Messstreifen: ein Strich alle 50, der Verlust rot schraffiert wie mit dem Rotstift */
+  .meter{position:relative;height:14px;border-radius:3px;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
+  .meter i{position:absolute;top:0;bottom:0;left:0;width:var(--to);background:var(--team,var(--ink));animation:leeren .8s .5s cubic-bezier(.4,0,.2,1) both}
+  .meter s{position:absolute;top:0;bottom:0;left:var(--to);width:calc(var(--from) - var(--to));text-decoration:none;
+    background:repeating-linear-gradient(-55deg,var(--hit) 0 2px,transparent 2px 4.5px);animation:schraffur .8s .5s cubic-bezier(.4,0,.2,1) both}
+  .meter::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--tick) - 1.5px),var(--paper) calc(var(--tick) - 1.5px) var(--tick))}
+  @keyframes leeren{from{width:var(--from)}}
+  @keyframes schraffur{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+  .lduel{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+  .lduel>div>span{display:block;font-size:14px;font-weight:700;color:var(--team)}
+  .lduel b{display:block;font-size:40px;line-height:1.1;font-weight:800;font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums;color:var(--team)}
+  .lduel b em{font-style:normal;font-size:.5em;color:var(--hit);margin-left:.5em;font-variation-settings:"wdth" 100}
+  .lduel>div:last-child{text-align:right}
+  .lduel>div:last-child .meter{transform:scaleX(-1)}
+  .hud b{color:var(--team)}
+
+  /* Wer raus ist, schaut zu */
+  .lwatch{margin:18px 0 4px;font-size:28px;font-weight:800;font-variation-settings:"wdth" 120;color:var(--ink-soft)}
+  body.lout #game>.chart,body.lout #game>.marks,body.lout #game>.player,body.lout #game>.guessrow,body.lout #game>.tries{display:none}
+  .lraus{display:inline-block;margin-left:8px;padding:0 8px;border:2px solid var(--hit);border-radius:999px;color:var(--hit);font-size:13px;font-weight:800;transform:rotate(-6deg)}
+
   /* Live mitfiebern: was die anderen gerade tun */
   body:not(.lwait) .llive{display:none}
   .llive{list-style:none;margin:14px 0 6px;padding:0}
@@ -288,7 +361,6 @@
   .llive .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .llive .c{display:flex;gap:5px}
   .llive .c i{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--grid);background:var(--sheet);display:grid;place-items:center}
-  .llive .c i.s::after{content:"";width:10px;height:2.5px;background:currentColor;opacity:.4}
   .llive .c i svg{width:18px;height:18px;fill:none;stroke-width:2.6;stroke-linecap:round}
   .llive .c i.x svg{stroke:var(--ink)}
   .llive .c i.o{border-color:var(--hit)}
@@ -302,6 +374,17 @@
   body.inlobby #statsBtn{display:none}
   /* Verlassen und Abbrechen sind Nebensachen: kleine Textknöpfe */
   .lleave,#lAbort{border:0;background:none;color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px}
+
+  .lslider{display:flex;align-items:center;gap:14px}
+  .lslider output{min-width:2.6em;text-align:right;font-size:32px;line-height:1;font-weight:800;font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums}
+  .lslider input{flex:1;-webkit-appearance:none;appearance:none;height:40px;background:transparent;margin:0}
+  .lslider input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px calc((100% - 1.5px) / 18)),var(--grid)}
+  .lslider input::-moz-range-track{height:8px;border-radius:4px;background:var(--grid)}
+  .lslider input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--sheet);border:4px solid var(--ink);box-shadow:var(--blatt)}
+  .lslider input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sheet);border:4px solid var(--ink)}
+  .lmore summary{cursor:pointer;min-height:44px;display:flex;align-items:center;margin-top:10px;font-weight:700;color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px;list-style:none}
+  .lmore summary::-webkit-details-marker{display:none}
+  .lrow .tabs button{min-height:40px}
 
   /* Statistik */
   dialog{border:0;border-radius:6px;padding:22px 20px 20px;max-width:420px;width:calc(100% - 28px);background:var(--sheet);color:var(--ink)}
@@ -322,16 +405,19 @@
   @media (max-width:420px){
     h1{font-size:30px}
     .group{margin-top:10px}
-    .modes b{font-size:21px}
+    .modes b{font-size:19px;padding:10px 8px;font-variation-settings:"wdth" 108}
+    .recs{gap:6px}.recs div{gap:6px}.recs span{font-size:12.5px}
     .tabs{gap:4px 0}
     .tabs button{padding:4px 8px;font-size:15px}
     .kurve{--h:40px}
     .chart{height:100px;background-size:100% 20px;background-position:0 9px}
     .player{gap:18px;margin:14px 0 16px}
     .play{width:84px;height:84px}
-    .len{font-size:52px}
-    .tries li{min-height:36px}
+    .len{font-size:50px}
+    .more{padding:6px 12px}
+    .tries li{min-height:40px}
   }
+  @media (max-width:370px){.player{gap:10px}.play{width:72px;height:72px}.len{font-size:42px}.more{padding:6px 8px}.more b{font-size:15px}}
   /* ===== iPad (hochkant): alles größer, mehr Breite, Startbildschirm mittig ===== */
   @media (min-width:700px){
     body{padding:28px 32px 40px}
@@ -351,14 +437,16 @@
     .start{min-height:80px;font-size:32px;margin-top:32px}
     .gamebar{font-size:20px}.quit{min-height:48px;font-size:17px;padding:0 20px}
     .chart{height:190px;background-size:100% 36px;background-position:0 15px}
-    .marks{font-size:16px;height:26px}
+    .marks{font-size:16px;height:60px}.marks i{font-size:23px}
+    .more{min-height:76px;padding:8px 28px}.more b{font-size:22px}.more small{font-size:16px}
+    .tries li .b{font-size:18px}.gain small{font-size:17px}
     .player{gap:30px;margin:26px 0}
     .play{width:132px;height:132px}.play svg{width:52px;height:52px}
     .len{font-size:92px}
     .guessrow input{min-height:64px;font-size:21px;padding:10px 18px}
     .skip{font-size:18px;padding:0 24px}
     .sugg li{padding:12px 18px;font-size:19px}
-    .tries li{min-height:54px;font-size:18px;grid-template-columns:36px 1fr}
+    .tries li{min-height:54px;font-size:18px;grid-template-columns:36px 1fr auto}
     .tries li .m svg{width:22px;height:22px}
     .result{padding:30px 30px 26px 50px}.result::before{left:30px}
     .result h2{font-size:60px}
@@ -382,6 +470,7 @@
     .hero .kurve{margin-top:28px;max-width:460px}
     #setup>.recs{margin-top:0}
     .tabs button{min-height:48px;padding:6px 14px;font-size:17px}
+    .modes b{font-size:27px;padding:10px 14px}
     .start{min-height:68px;font-size:28px;margin-top:24px}
     .plsec{margin-top:22px}
     #game:not(.hidden){display:grid;grid-template-columns:1.25fr 1fr;column-gap:48px;align-items:start;
@@ -398,19 +487,22 @@
     .sp:not(.hidden),#amMac:not(.hidden),#amOther:not(.hidden){display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-content:start}
     .sp>:not(.step),#amMac>:not(.step),#amOther>:not(.step){grid-column:1 / -1}
     .sp>.spback{justify-self:start}
-    #lroom:not(.hidden){display:grid;grid-template-columns:1fr 1.15fr;column-gap:48px;align-content:start;align-items:start;grid-template-rows:auto auto auto auto auto 1fr}
+    #lroom:not(.hidden){display:grid;grid-template-columns:1fr 1.15fr;column-gap:48px;align-content:start;align-items:start;grid-template-rows:repeat(7,auto) 1fr}
     #lroom>*{grid-column:2}
     #lroom>.lcode{grid-column:1;grid-row:1 / -1;flex-direction:column;padding:28px 20px;margin-top:6px;gap:20px}
     #lroom .lqr{width:min(260px,34vh)}
     #lroom>.lhead{margin-top:6px}
     #lreveal,#lend,#lcount{width:100%;max-width:820px;margin:0 auto}
+    .lbox .lsec{min-height:54px}
     body.inlobby #game:not(.hidden){grid-template-areas:"bar bar" "strip strip" "time time" "chart guess" "chart tries" "marks tries" "player tries";align-content:start}
     body.inlobby.lwait #game:not(.hidden){grid-template-areas:"bar bar" "strip strip" "time time" "chart live" "marks live" ". live"}
+    body.inlobby.lout #game:not(.hidden){grid-template-areas:"bar bar" "strip strip" "time time" "watch watch" "live live"}
+    #game>.lwatch{grid-area:watch}
     #game>.lstrip{grid-area:strip}
     #game>.lbar{grid-area:time;margin-bottom:4px}
     body.lwait #game>.llive{grid-area:live}
     body.lwait #game>.tries{display:none}
-    body:not(.inlobby) #game>.lstrip,body:not(.inlobby) #game>.lbar{display:none}
+    body:not(.inlobby) #game>.lstrip,body:not(.inlobby) #game>.lbar,body:not(.inlobby) #game>.lwatch{display:none}
   }
   /* Niedrige Fenster am Mac (z. B. 13-Zoll mit Menüleiste und Dock): alles etwas kompakter, damit „Los geht's“ sichtbar bleibt */
   @media (min-width:1000px) and (orientation:landscape) and (max-height:860px){
@@ -459,8 +551,8 @@
     <div class="group">
       <span class="lbl" id="lblMode">Spielmodus</span>
       <div class="modes" id="modes" role="group" aria-labelledby="lblMode">
-        <button data-id="runden"><b>Runden</b></button>
-        <button data-id="leben"><b>3 Leben</b></button>
+        <button data-id="classic"><b>Classic</b></button>
+        <button data-id="marathon"><b>Songmarathon</b></button>
       </div>
     </div>
     <div class="group"><span class="lbl" id="lblGenre">Genre</span><div class="tabs" id="genres" role="group" aria-labelledby="lblGenre"></div></div>
@@ -473,6 +565,7 @@
         <button type="button" class="plDel hidden" id="plDel">Playlist löschen</button>
     </div>
     <button class="start" id="startBtn" disabled>Lade Songs…</button>
+    <p class="hint hidden" id="startHint">Classic geht ab 5 Songs in der Playlist.</p>
     <p class="hint hidden" id="bestLine"></p>
     <div class="lbox hidden">
       <button class="lsec" id="lCreate" disabled>Lobby erstellen</button>
@@ -629,6 +722,7 @@
     <div class="gamebar"><span id="roundInfo"></span><button class="quit" id="quitBtn">Beenden</button></div>
     <div class="lstrip hidden" id="lStrip"></div>
     <div class="lbar hidden" id="lBarBox" aria-label="Zeit"><i id="lBar"></i></div>
+    <p class="lwatch hidden" id="lWatch">Du schaust zu</p>
     <div class="chart" id="chart"><canvas id="wave" aria-hidden="true"></canvas></div>
     <div class="marks" id="marks"></div>
     <ul class="llive hidden" id="lLive" aria-label="So raten die anderen"></ul>
@@ -636,11 +730,12 @@
     <div class="player">
       <button class="play" id="playBtn" aria-label="Abspielen" disabled><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button>
       <div class="len" id="len" aria-live="polite">–</div>
+      <button class="more" id="moreBtn" disabled><b>Mehr hören</b><small id="moreNext">0,3 s</small></button>
     </div>
 
     <div class="guessrow" id="guessRow">
       <input id="guess" placeholder="Song oder Künstler" aria-label="Song oder Künstler eingeben" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg">
-      <button class="skip" id="skipBtn">Überspringen</button>
+      <button class="skip" id="skipBtn">Aufgeben</button>
       <ul class="sugg hidden" id="sugg" role="listbox"></ul>
     </div>
     <ol class="tries" id="tries" aria-label="Deine Versuche"></ol>
@@ -681,7 +776,12 @@
     <div class="lcode"><div><b id="lCode"></b><button class="chip" id="lCopy">Link kopieren</button></div><div id="lQr" class="lqr" role="img" aria-label="QR-Code zum Beitreten"></div></div>
     <h3 class="lhead">Spieler <span id="lCount"></span></h3>
     <ul class="lplayers" id="lPlayers"></ul>
-    <div class="lset"><b id="lSummary"></b><button class="chip" id="lSetBtn">Einstellungen</button></div>
+    <div class="lteams hidden" id="lTeams">
+      <div class="lteam t0"><h4><i class="tdot"></i>Team Blau</h4><ul class="lplayers" id="lTeam0"></ul></div>
+      <div class="lteam t1"><h4><i class="tdot"></i>Team Grün</h4><ul class="lplayers" id="lTeam1"></ul></div>
+      <button type="button" class="chip" id="lShuffle">Mischen</button>
+    </div>
+    <div class="lset"><div><b id="lSummary"></b><span id="lSub"></span></div><button class="chip" id="lSetBtn">Einstellungen</button></div>
     <button class="start" id="lStart">Start</button>
     <p class="hint hidden" id="lRoomMsg" aria-live="polite"></p>
     <button class="chip lleave" data-leave>Verlassen</button>
@@ -700,7 +800,8 @@
       <p class="artist" id="lResArtist"></p>
       <div class="credit" id="lResCredit"></div>
     </div>
-    <table class="ltable"><thead><tr><th>Name</th><th>gehört</th><th>Punkte</th><th>Gesamt</th></tr></thead><tbody id="lRows"></tbody></table>
+    <div class="lduel hidden" id="lDuelR"></div>
+    <table class="ltable"><thead><tr id="lCols"></tr></thead><tbody id="lRows"></tbody></table>
     <div class="lbar"><i id="lRevBar"></i></div>
     <button class="start hidden" id="lNext">Nächster Song</button>
     <button class="chip lleave" data-leave>Verlassen</button>
@@ -708,6 +809,7 @@
 
   <section id="lend" class="hidden">
     <h2 class="lwin" id="lWin"></h2>
+    <div class="lduel hidden" id="lDuelE"></div>
     <ol class="lrank" id="lRank"></ol>
     <div class="credit">Hörproben bereitgestellt von iTunes</div>
     <button class="start hidden" id="lAgain">Nochmal</button>
@@ -738,9 +840,19 @@
 </dialog>
 <dialog id="lSet" tabindex="-1">
   <h2>Einstellungen</h2>
-  <div class="lrow" id="lLevelRow"><span class="lhead">Schwierigkeit</span><div class="tabs" id="lLevels"></div></div>
+  <div class="lrow"><span class="lhead">Modus</span><div class="tabs" id="lModes"></div></div>
   <div class="lrow"><span class="lhead">Genre</span><div class="tabs" id="lGenres"></div></div>
   <div class="lrow hidden" id="lPlRow"><span class="lhead">Deine Playlists</span><div class="tabs" id="lPls"></div></div>
+  <div class="lrow" id="lLevelRow"><span class="lhead">Schwierigkeit</span><div class="tabs" id="lLevels"></div></div>
+  <div class="lrow hidden" id="lCountRow"><span class="lhead">Anzahl Songs</span><div class="tabs" id="lCounts"></div></div>
+  <div class="lrow hidden" id="lHpRow"><label class="lhead" for="lHp">Start-Leben</label><div class="lslider"><input type="range" id="lHp" min="100" max="1000" step="50"><output id="lHpOut" for="lHp"></output></div></div>
+  <div class="lrow hidden" id="lMultRow"><span class="lhead">Multiplikator ab Song 5</span><div class="tabs" id="lMults"></div></div>
+  <details class="lmore">
+    <summary>Mehr</summary>
+    <div class="lrow"><span class="lhead">Zeit pro Song</span><div class="tabs" id="lTimes"></div></div>
+    <div class="lrow"><span class="lhead">Restzeit nach erstem Treffer</span><div class="tabs" id="lRests"></div></div>
+    <div class="lrow"><span class="lhead">Höchste Hörzeit</span><div class="tabs" id="lMaxs"></div></div>
+  </details>
   <div class="actions"><button class="main" id="lSetOk">Fertig</button></div>
 </dialog>
 
@@ -777,9 +889,14 @@ function startS(buf) {
   return (buf._start = t);
 }
 const STAGES = [0.1, 0.3, 1, 4, 12];
-// Punkte im Runden-Modus: erkannt nach 0, 1, 2, 3, 4 Fehlversuchen
-const POINTS = [100, 80, 60, 40, 20];
-const ROUNDS = 10, LIVES = 3;
+// Punkte je nach Hörzeit, dazu ein Bonus für den 1. und 2. Rateversuch
+const POINTS = [100, 80, 60, 40, 20], BONUS = [20, 10, 0];
+const TRIES = 3;                       // Rateversuche pro Song
+const ROUNDS = 10, MIN_SONGS = 5;      // Classic
+const LIVES = 3, MAX_LIVES = 5;        // Songmarathon
+const pointsFor = (stage, tries) => stage < 0 ? 0 : POINTS[stage] + (BONUS[tries - 1] ?? 0);
+// Songmarathon: +1 für 0,1 oder 0,3 s im ersten Versuch, -1 erst bei 12 s oder nicht erkannt
+const lifeDelta = (stage, tries) => stage < 0 || stage === 4 ? -1 : stage <= 1 && tries === 1 ? 1 : 0;
 // Die Schwierigkeit bestimmt, WIE BEKANNT die Songs sind. Alle Songs (im gewählten Genre)
 // werden von "riesiger Hit" bis "kennen nur Fans" sortiert, jede Stufe nimmt einen Bereich davon
 // (0 = bekanntester Song, 1 = unbekanntester). Die Bereiche überlappen etwas, damit es fließend ist.
@@ -790,7 +907,7 @@ const LEVELS = [
   ["profi",      "Profi",     "Songs, die eher Fans kennen",           [0.55, 0.88]],
   ["unmoeglich", "Unmöglich", "Die unbekanntesten Songs der Liste",    [0.78, 1]],
 ];
-const MODES = [["runden", "Runden"], ["leben", "3 Leben"]];
+const MODES = [["classic", "Classic"], ["marathon", "Songmarathon"]];
 
 /* ================= Zustand ================= */
 const $ = id => document.getElementById(id);
@@ -808,19 +925,19 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("ohrwurm-" + k)) ?? d } catch { return d } },
   set(k, v) { try { localStorage.setItem("ohrwurm-" + k, JSON.stringify(v)) } catch {} },
 };
-let opt = { mode: "runden", genre: "hiphop", level: "mittel", ...store.get("opt", {}) };
+let opt = { mode: "classic", genre: "hiphop", level: "mittel", ...store.get("opt", {}) };
 if (!isPl(opt.genre) && !BASE_GENRES.some(g => g[0] === opt.genre)) opt.genre = "alle";
 if (!LEVELS.some(l => l[0] === opt.level)) opt.level = "mittel";
-if (!MODES.some(m => m[0] === opt.mode)) opt.mode = "runden";
+if (opt.mode === "leben") opt.mode = "marathon";
+if (!MODES.some(m => m[0] === opt.mode)) opt.mode = "classic";
 recent = store.get("recent", []);
-let best = store.get("best", {});   // Rekorde pro Modus + Schwierigkeit, z. B. "runden-mittel": 640
+let best = store.get("best", {});   // Rekorde pro Modus + Schwierigkeit, z. B. "classic-mittel": 640
 // Die laufende Partie: Modus, Punkte, Leben, wie viele Songs schon, und eine Liste für die Übersicht am Ende
 let game = null;
 let stats = store.get("stats", { played: 0, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0] });
-// Die zwei Rekorde für die Statistik: höchste Punktzahl in "Runden", längste Serie in "3 Leben"
-// (Serie = so viele Songs hintereinander erkannt, ohne einen zu verpassen)
-let rec = store.get("rec", null) ?? {
-  runden: Math.max(0, ...Object.entries(best).filter(([k]) => k.startsWith("runden-")).map(([, v]) => v)), leben: 0 };
+// Die zwei Rekorde für die Statistik: höchste Punktzahl in "Classic", meiste erkannte Songs im "Songmarathon".
+// Die Rekorde aus "Runden" und "3 Leben" zählen nicht mehr, weil die Regeln andere sind.
+let rec = { classic: 0, marathon: 0, ...store.get("rec2", {}) };
 
 const stages = () => STAGES;
 const levelName = id => LEVELS.find(l => l[0] === id)[1];
@@ -831,8 +948,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 // Zeichnet um alles Ausgewählte (und um Treffer und Sieger) eine Linie in Pixelgröße und lässt sie
 // vom Anfang bis zum Ende "schreiben": strokeDashoffset schiebt den Strich Stück für Stück ins Bild.
 {
-  const ALLE = ".tabs button, .modes b, #resTitle, #lResTitle, .lwin";
-  const AN = ".tabs button[aria-pressed=true], .modes button[aria-pressed=true] b, #resTitle:not(.miss), #lResTitle:not(.miss), .lwin";
+  const ALLE = ".tabs button, .modes b, .marks i, #resTitle, #lResTitle, .lwin";
+  const AN = ".tabs button[aria-pressed=true], .modes button[aria-pressed=true] b, .marks i.now, #resTitle:not(.miss), #lResTitle:not(.miss), .lwin";
   const FORM = "M58 3.5C32 1 3 8 3.5 21S28 38 53 37S98 30 97 19S76 2.5 45 5.5C33 6.7 22 9 15 13";
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)");
   const sync = () => document.querySelectorAll(ALLE).forEach(el => {
@@ -873,26 +990,27 @@ function tabs(el, list, key, onChange, keepHtml) {
   };
 }
 // Alle Songs im gewählten Genre, egal wie bekannt
-function basePool() {
-  if (isPl(opt.genre)) {   // eigene Playlist: alle Songs; "Alle Playlists": alle gemischt, jeder Song nur einmal
-    const mine = SONGS.filter(s => s.custom && (opt.genre === ALL_PL || s.genre === opt.genre)), seen = new Set();
+function basePool(genre = opt.genre) {
+  if (isPl(genre)) {   // eigene Playlist: alle Songs; "Alle Playlists": alle gemischt, jeder Song nur einmal
+    const mine = SONGS.filter(s => s.custom && (genre === ALL_PL || s.genre === genre)), seen = new Set();
     return mine.filter(s => { const k = trackKey([s.title, s.artist]); if (seen.has(k)) return false; seen.add(k); return true; });
   }
-  return SONGS.filter(s => (opt.genre === "alle" || s.genre === opt.genre));
+  return SONGS.filter(s => (genre === "alle" || s.genre === genre));
 }
 // Davon der Teil, der zur Schwierigkeit passt
-let poolCache = { key: "", list: [] };
-function pool() {
-  if (isPl(opt.genre)) return basePool();   // eigene Playlist: Schwierigkeit gilt nicht
-  const key = opt.genre + opt.level;
-  if (poolCache.key === key) return poolCache.list;
-  const all = basePool().sort((a, b) => a.fame - b.fame), n = all.length;
-  const [lo, hi] = LEVELS.find(l => l[0] === opt.level)[3];
+const poolCache = new Map();
+function pool(genre = opt.genre, level = opt.level) {
+  if (isPl(genre)) return basePool(genre);   // eigene Playlist: Schwierigkeit gilt nicht
+  const key = genre + " " + level;
+  if (poolCache.has(key)) return poolCache.get(key);
+  const all = basePool(genre).sort((a, b) => a.fame - b.fame), n = all.length;
+  const [lo, hi] = LEVELS.find(l => l[0] === level)[3];
   let a = Math.floor(lo * n), b = Math.ceil(hi * n);
   // Mindestens 30 Songs im Topf, sonst kommen in 10er-Runden schnell dieselben Songs wieder
   while (b - a < Math.min(30, n)) { if (a > 0) a--; if (b < n) b++; }
-  poolCache = { key, list: all.slice(a, b) };
-  return poolCache.list;
+  const list = all.slice(a, b);
+  poolCache.set(key, list);
+  return list;
 }
 // Wie bekannt ist ein Song? Eine Zahl von 0 (Mega-Hit) bis 1 (kennt kaum jemand).
 // Startwert: aus echten Streaming-Zahlen (steht pro Song in songs.json). Ältere Songs (schon im Startwert eingerechnet) rutschen nach
@@ -908,7 +1026,7 @@ function computeFame(stats) {
     const [n, ease] = (stats && stats[s.path]) || [0, 0];
     s.fame = 1 - (PRIOR_WEIGHT * expected + ease) / (PRIOR_WEIGHT + n);
   }
-  poolCache = { key: "", list: [] };
+  poolCache.clear();
 }
 // Gemessene Erkennungsraten holen. Klappt das nicht, läuft das Spiel einfach mit dem Startwert weiter.
 async function loadStats() {
@@ -985,20 +1103,46 @@ function load(song) {
   if (!cache.has(song.path)) cache.set(song.path, fetchBuffer(song));
   return cache.get(song.path);
 }
+// Welche Songs dürfen jetzt drankommen? In einer Partie kommt keiner zweimal. Ist im Songmarathon eine
+// Schwierigkeit leer gespielt, geht es mit der nächsten weiter, am Ende mit allem, was noch übrig ist.
+function candidates(exclude) {
+  const free = list => list.filter(s => !bad.has(s.path) && !game?.used.has(s.path) && s.path !== exclude);
+  let level = game?.level || opt.level, ok = free(pool(opt.genre, level));
+  if (game?.mode === "marathon" && !isPl(opt.genre)) {
+    for (let i = LEVELS.findIndex(l => l[0] === level) + 1; !ok.length && i < LEVELS.length; i++) {
+      level = LEVELS[i][0]; ok = free(pool(opt.genre, level));
+    }
+    if (!ok.length) ok = free(basePool());
+  }
+  return { ok, level };
+}
+// null = alle Songs sind gespielt
 function pickSong(exclude) {
-  const ok = pool().filter(s => !bad.has(s.path) && s.path !== exclude);
+  let { ok, level } = candidates(exclude);
+  if (!ok.length) {
+    if (game?.used.size) return null;
+    ok = pool().filter(s => !game?.used.has(s.path));
+    if (!ok.length) return null;
+  }
   // Möglichst keinen Song wiederholen, der gerade erst dran war. Bei kleiner Auswahl geht das nicht immer.
   const fresh = ok.filter(s => !recent.includes(s.path));
-  const p = fresh.length ? fresh : ok.length ? ok : pool();
-  return p[Math.floor(Math.random() * p.length)];
+  const p = fresh.length ? fresh : ok;
+  return { song: p[Math.floor(Math.random() * p.length)], level };
 }
-// Sucht einen Song, dessen Hörprobe sich laden lässt
+// Passt der schon vorbereitete Song noch zur Partie?
+function usable({ song, level }) {
+  if (game.used.has(song.path)) return false;
+  if (level !== game.level && game.mode !== "marathon") return false;
+  return pool(opt.genre, level).includes(song) || (game.mode === "marathon" && basePool().includes(song));
+}
+// Sucht einen Song, dessen Hörprobe sich laden lässt. over = es ist keiner mehr übrig
 async function prepare(forced) {
   let trans = 0;
   for (let i = 0; i < 6; i++) {
-    const song = forced || pickSong(current?.path); forced = null;
-    const buf = await load(song);
-    if (buf) return { song, buf };
+    const pick = forced ? { song: forced, level: opt.level } : pickSong(current?.path); forced = null;
+    if (!pick) return { over: true };
+    const song = pick.song, buf = await load(song);
+    if (buf) return { ...pick, buf };
     dbg("Song nicht ladbar: " + song.title);
     cache.delete(song.path);
     // Suche nur gedrosselt (nicht "Song gibt es nicht"): Song nicht sperren, später nochmal probieren
@@ -1012,7 +1156,7 @@ function prepareNext() { dropNext(); nextReady = prepare(); }
 // Ein vorbereiteter Song wird nicht mehr gebraucht (z. B. Genre geändert): Speicher freigeben
 function dropNext() {
   const old = nextReady; nextReady = null;
-  old?.then(n => { if (n && n.song !== current) cache.delete(n.song.path); });
+  old?.then(n => { if (n?.song && n.song !== current) cache.delete(n.song.path); });
 }
 
 let loading = false;
@@ -1025,18 +1169,24 @@ async function swapIn(forced) {
   stopPlay(); done = false; stage = 0; tries = [];
   show("game");
   $("guess").value = ""; closeSugg(); focusGuess();
-  $("playBtn").disabled = true; $("status").textContent = "Lade Song…";
+  $("playBtn").disabled = $("moreBtn").disabled = $("skipBtn").disabled = true;
+  $("status").textContent = "Lade Song…";
   let next = forced ? await prepare(forced) : await (nextReady || prepare());
-  // Passt der vorbereitete Song nicht mehr zum gewählten Genre? Dann neu.
+  // Passt der vorbereitete Song nicht mehr (anderes Genre, schon gespielt)? Dann neu.
   if (!game) return;   // inzwischen auf "Beenden" getippt
-  if (next && !forced && !pool().includes(next.song)) { cache.delete(next.song.path); next = await prepare(); }
-  if (!next) { $("status").textContent = Date.now() < itBlockedUntil ? "Apple macht gerade Pause. Versuch es in ein, zwei Minuten nochmal." : "Konnte keinen Song laden. Prüfe dein Internet."; nextReady = null; return; }
+  if (next && !forced && (next.over || !usable(next))) { if (next.song) cache.delete(next.song.path); next = await prepare(); }
+  if (!game) return;
+  nextReady = null;
+  if (next?.over && game.n) return gameOver("leer");
+  if (!next || next.over) { $("status").textContent = Date.now() < itBlockedUntil ? "Apple macht gerade Pause. Versuch es in ein, zwei Minuten nochmal." : "Konnte keinen Song laden. Prüfe dein Internet."; return; }
+  if (next.level !== game.level) { game.level = next.level; toast("Jetzt: " + levelName(next.level)); }
+  game.used.add(next.song.path);
   game.n++; updateHud();
   if (current) { cache.delete(current.path); current.buf = null; }   // Speicher freigeben (auch die Audiodaten am Song selbst)
   current = next.song; current.buf = next.buf;
   recent = [current.path, ...recent].slice(0, 40); store.set("recent", recent);
-  $("status").textContent = ""; $("playBtn").disabled = false;
-  render();
+  $("status").textContent = ""; $("playBtn").disabled = $("skipBtn").disabled = false;
+  render(); focusGuess();
   prepareNext();   // den nächsten schon im Hintergrund laden
 }
 
@@ -1174,21 +1324,34 @@ function getPeaks(cols) {
   if (top > 0) for (let c = 0; c < cols; c++) peaks[c] /= top;
   peaksKey = key; return peaks;
 }
+// Die höchste Hörstufe: in der Lobby kann der Host sie begrenzen ("Blitz")
+const maxStage = () => game?.mode === "lobby" ? game.max : STAGES.length - 1;
+const playMode = () => game?.mode === "lobby" ? game.lmode : game?.mode;
+// Was bringt es, den Song auf Hörstufe i zu erkennen? Punkte, im Songmarathon Leben
+function worth(i) {
+  if (playMode() !== "marathon") return String(POINTS[i]);
+  const d = lifeDelta(i, Math.min(tries.length + 1, TRIES));
+  return d ? (d > 0 ? "+1" : "−1") + '<u aria-label="Leben"></u>' : "0";
+}
 function render() {
-  const st = stages(), e = edges();
+  const st = stages(), e = edges(), max = maxStage();
+  // Unter dem Diagramm: die Zeiten und was sie wert sind, der aktuelle Wert ist rot eingekreist
   $("marks").innerHTML = st.map((s, i) =>
-    `<span class="${i <= stage || done ? "on" : ""}" style="left:${e[i + 1] * 100}%">${fmt(s)}</span>`).join("");
-  // Die Sekundenzahl wird mit jedem Versuch breiter (Schriftbreite 62 bis 125)
+    `<span class="${i <= stage || done ? "on" : ""}${i > max ? " off" : ""}" style="left:${e[i + 1] * 100}%"><b>${fmt(s)}</b><i class="${i === stage && !done ? "now" : ""}">${worth(i)}</i></span>`).join("");
+  // Die Sekundenzahl wird mit jeder Stufe breiter (Schriftbreite 62 bis 125)
   $("len").style.setProperty("--w", 62 + stage / (st.length - 1) * 63);
   $("len").innerHTML = done ? "" : String(st[stage]).replace(".", ",") + "<small>s</small>";
-  // Auf der letzten Stufe gibt es nichts mehr zu überspringen
-  $("skipBtn").textContent = stage >= st.length - 1 ? "Aufgeben" : "Überspringen";
-  $("tries").innerHTML = st.map((s, i) => {
-    const t = tries[i], time = "";
-    if (!t) return `<li class="${i === stage && !done ? "now" : ""}">${time}</li>`;
-    if (t.skip) return `<li class="s">${time}<span class="m"></span><span class="g">übersprungen</span></li>`;
-    if (t.ok) return `<li class="ok">${time}<span class="m">${MARK_O}</span><span class="g">${esc(t.label)}</span></li>`;
-    return `<li class="x">${time}<span class="m">${MARK_X}</span><span class="g">${esc(t.label)}</span></li>`;
+  const more = !done && stage < max;
+  $("moreBtn").disabled = !more || !current?.buf;
+  $("moreBtn").classList.toggle("hidden", done);
+  $("moreNext").textContent = more ? fmt(st[stage + 1]) : fmt(st[stage]);
+  // Drei Zeilen für drei Rateversuche, rechts der Bonus
+  const points = playMode() !== "marathon";
+  $("tries").innerHTML = [...Array(TRIES)].map((_, i) => {
+    const t = tries[i], bonus = points && BONUS[i] ? `<span class="b">+${BONUS[i]}</span>` : "<span></span>";
+    if (!t) return `<li class="${i === tries.length && !done ? "now" : ""}"><span class="m"></span><span></span>${done ? "<span></span>" : bonus}</li>`;
+    if (t.ok) return `<li class="ok"><span class="m">${MARK_O}</span><span class="g">${esc(t.label)}</span>${bonus}</li>`;
+    return `<li class="x"><span class="m">${MARK_X}</span><span class="g">${esc(t.label)}</span><span></span></li>`;
   }).join("");
   drawFill(0);
 }
@@ -1244,38 +1407,61 @@ function closeSugg() { $("sugg").classList.add("hidden"); $("guess").setAttribut
 function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
 
 function submit(song) {
-  if (done || !song) return;
+  if (done || !song || loading) return;   // loading: der nächste Song ist noch nicht da
   closeSugg(); $("guess").value = ""; focusGuess();
   // Richtig, wenn es derselbe Track ist oder Titel + Künstler gleich sind (gleicher Song, anderer Upload)
   const ok = song.path === current.path || (norm(song.title) === norm(current.title) && norm(song.artist) === norm(current.artist));
-  tries[stage] = { ok, label: `${song.title} – ${song.artist}` };
+  tries.push({ ok, label: `${song.title} – ${song.artist}` });
   if (ok) return finish(true);
-  next();
+  if (tries.length >= TRIES) return finish(false);
+  report(); render();
+  $("guessRow").classList.remove("shake"); void $("guessRow").offsetWidth; $("guessRow").classList.add("shake");
 }
-function skip() { if (done) return; tries[stage] = { skip: true }; next(); }
-// Lobby: Zwischenstand ohne Titel, s = übersprungen, x = falsch
-const marks = () => tries.map(t => t.skip ? "s" : t.ok ? "o" : "x").join("");
-function next() {
-  if (stage >= stages().length - 1) return finish(false);
-  if (game.mode === "lobby") window.OW.onStep?.(marks());
-  stopPlay(); stage++; render(); play();   // erst stoppen, sonst würde play() nur pausieren
+// "Mehr hören": eine Stufe länger, kostet keinen Versuch
+function hearMore() {
+  if (done || loading || stage >= maxStage()) return;
+  stopPlay(); stage++; report(); render(); play();   // erst stoppen, sonst würde play() nur pausieren
+}
+function giveUp() { if (!done && !loading) finish(false); }
+// Lobby: Zwischenstand ohne Titel (x = falsch geraten) und wie weit ich schon gehört habe
+function report() { if (game.mode === "lobby") window.OW.onStep?.(tries.map(t => t.ok ? "o" : "x").join(""), stage); }
+
+// Leben als Kreise, d = Veränderung durch den letzten Song
+function livesHtml(lives, d = 0) {
+  const now = d > 0 ? ' class="won"' : "", gone = i => d < 0 && i === lives ? "lost gone" : "lost";
+  return `<span class="lives" role="img" aria-label="${lives} Leben">${[...Array(MAX_LIVES)].map((_, i) =>
+    i < lives ? `<i${d > 0 && i === lives - 1 ? now : ""}></i>` : `<i class="${gone(i)}"></i>`).join("")}</span>`;
+}
+
+// Kurzer Hinweis oben, verschwindet von selbst
+let toastT;
+function toast(text) {
+  const el = $("lToast");
+  el.textContent = text; el.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3000);
 }
 
 function finish(won) {
-  done = true; stopPlay();
+  done = true; stopPlay(); closeSugg();
   // Lobby: Auflösung erst, wenn alle fertig sind. Nur das Ergebnis melden (persönliche Rekorde bleiben unberührt).
-  if (game.mode === "lobby") { reportPlay(current, won ? stage : -1); render(); if (!won) window.OW.onStep?.(marks()); window.OW.onFinish?.(won ? stage : -1); return; }
+  if (game.mode === "lobby") { reportPlay(current, won ? stage : -1); render(); window.OW.onFinish?.(won ? stage : -1, tries.length); return; }
   stats.played++;
   if (won) { stats.won++; stats.streak++; stats.dist[stage]++; stats.best = Math.max(stats.best, stats.streak); }
   else stats.streak = 0;
   store.set("stats", stats);
   // Punkte und Leben
-  const pts = won ? POINTS[stage] : 0;
-  game.score += pts; if (won) game.hits++; else game.lives--;
-  if (game.mode === "leben") { game.run = won ? game.run + 1 : 0; rec.leben = Math.max(rec.leben, game.run); }
-  if (game.mode === "runden") rec.runden = Math.max(rec.runden, game.score);
-  store.set("rec", rec);
-  game.recap.push({ song: current, won, stage });
+  const pts = won ? pointsFor(stage, tries.length) : 0;
+  let delta = 0;
+  game.score += pts; if (won) game.hits++;
+  if (game.mode === "marathon") {
+    const before = game.lives;
+    game.lives = Math.max(0, Math.min(MAX_LIVES, before + lifeDelta(won ? stage : -1, tries.length)));
+    delta = game.lives - before;
+    rec.marathon = Math.max(rec.marathon, game.hits);
+  }
+  if (game.mode === "classic") rec.classic = Math.max(rec.classic, game.score);
+  store.set("rec2", rec);
+  game.recap.push({ song: current, won, stage, pts, delta });
   if (game.mode !== "single") reportPlay(current, won ? stage : -1);
   updateHud();
   render();
@@ -1285,9 +1471,12 @@ function finish(won) {
   $("resArtist").textContent = current.artist;
   // Apple verlangt den Hinweis und den Link zum Song; klein, damit nur die drei Knöpfe auffallen
   $("resMeta").innerHTML = `<div class="credit">Hörprobe bereitgestellt von iTunes. <a href="${esc(current.link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a></div>`;
-  $("resGain").textContent =
-    game.mode === "runden" ? (won ? `+${pts} Punkte` : "+0 Punkte") :
-    game.mode === "leben" ? (won ? "Kein Leben verloren" : game.lives ? `Ein Leben weg, noch ${game.lives}` : "Kein Leben mehr übrig") : "";
+  const bonus = won ? BONUS[tries.length - 1] || 0 : 0;
+  $("resGain").innerHTML =
+    game.mode === "classic" ? `+${pts} Punkte${bonus ? ` <small>${POINTS[stage]} + ${bonus} Bonus</small>` : ""}` :
+    game.mode === "marathon" ? `${livesHtml(game.lives, delta)} <span>${
+      delta > 0 ? "+1 Leben" : delta < 0 ? (game.lives ? "−1 Leben" : "Kein Leben mehr übrig") :
+      won && lifeDelta(stage, tries.length) > 0 ? "Schon 5 Leben" : "Kein Leben verloren"}</span>` : "";
   $("nextBtn").textContent = game.mode === "single" ? "Jetzt selbst spielen" : isOver() ? "Ergebnis ansehen" : "Nächster Song";
   show("reveal");
   $("nextBtn").focus();
@@ -1306,56 +1495,65 @@ function show(id) {
   $("hud").classList.toggle("hidden", id === "setup" || id === "services");
 }
 function isOver() {
-  if (game.mode === "runden") return game.n >= ROUNDS;
-  if (game.mode === "leben") return game.lives <= 0;
-  return true;   // Herausforderung von einem Freund: nur ein Song
+  if (game.mode === "single") return true;   // Herausforderung von einem Freund: nur ein Song
+  if (game.mode === "classic" && game.n >= game.total) return true;
+  if (game.mode === "marathon" && game.lives <= 0) return true;
+  return !candidates().ok.length;
 }
 function startGame(mode, forced) {
-  game = { mode: mode || opt.mode, n: 0, score: 0, hits: 0, lives: LIVES, run: 0, recap: [] };
+  mode = mode || opt.mode;
+  // Classic: 10 Songs, bei kleinen Playlists so viele, wie da sind
+  const total = isPl(opt.genre) ? Math.min(ROUNDS, basePool().length) : ROUNDS;
+  if (mode === "classic" && isPl(opt.genre) && total < MIN_SONGS) return;
+  game = { mode, n: 0, total, score: 0, hits: 0, lives: LIVES, level: opt.level, startLevel: opt.level, used: new Set(), recap: [] };
   newSong(forced);
 }
-function afterReveal() { if (isOver()) gameOver(); else newSong(); }
+function afterReveal() {
+  if (game.mode !== "single" && isOver()) return gameOver(game.mode === "marathon" && game.lives > 0 ? "leer" : "");
+  if (game.mode === "single") return gameOver();
+  newSong();
+}
 function updateHud() {
   if (!game) return;
-  const { mode, n, score, lives, hits } = game;
+  const { mode, n, total, score, lives } = game;
   if (mode === "lobby") return;
-  $("roundInfo").textContent = mode === "runden" ? `Song ${n} von ${ROUNDS}` : mode === "leben" ? `Song ${n}` : "Herausforderung";
-  $("hud").innerHTML =
-    mode === "runden" ? `${score} Punkte` :
-    mode === "leben" ? `<span class="lives" role="img" aria-label="noch ${lives} Leben">${"<i></i>".repeat(lives)}${'<i class="lost"></i>'.repeat(LIVES - lives)}</span>` : "";
+  $("roundInfo").textContent = mode === "classic" ? `Song ${n} von ${total}` : mode === "marathon" ? `Song ${n}` : "Herausforderung";
+  $("hud").innerHTML = mode === "classic" ? `${score} Punkte` : mode === "marathon" ? livesHtml(lives) : "";
 }
-const bestKey = () => game.mode + "-" + opt.level;
-const scoreOf = g => g.mode === "runden" ? g.score : g.hits;
-function gameOver() {
+// warum: "leer" = alle Songs gespielt, "quit" = selbst beendet
+function gameOver(warum) {
   stopPlay();
   if (game.mode === "single") { show("setup"); game = null; return; }
-  const val = scoreOf(game), old = best[bestKey()] ?? 0, isNew = val > old && val > 0 && !isPl(opt.genre);
-  if (isNew) { best[bestKey()] = val; store.set("best", best); }
-  $("overTitle").textContent = isNew ? "Neuer Rekord!" : game.mode === "runden" ? "Runde vorbei" : "Keine Leben mehr";
-  $("overScore").innerHTML = `${val}<small>${game.mode === "runden" ? "Punkte" : "erkannt"}</small>`;
-  $("overInfo").textContent = (game.mode === "runden"
-      ? `${game.hits} von ${ROUNDS} Songs erkannt. `
-      : `Du hast ${game.n} Songs gehört. `) + `Rekord (${levelName(opt.level)}): ${Math.max(val, old)}`;
+  const classic = game.mode === "classic", key = game.mode + "-" + game.startLevel;
+  const val = classic ? game.score : game.hits, old = best[key] ?? 0, isNew = val > old && val > 0 && !isPl(opt.genre);
+  if (isNew) { best[key] = val; store.set("best", best); }
+  $("overTitle").textContent =
+    !classic && warum === "leer" ? "Alles durchgespielt!" :
+    isNew ? "Neuer Rekord!" : classic ? "Runde vorbei" : game.lives ? "Beendet" : "Keine Leben mehr";
+  $("overScore").innerHTML = `${val}<small>${classic ? "Punkte" : "erkannt"}</small>`;
+  $("overInfo").textContent = (classic ? `${game.hits} von ${game.n} Songs erkannt. ` : `Du hast ${game.n} Songs gehört. `)
+    + `Rekord (${levelName(game.startLevel)}): ${Math.max(val, old)}`;
   $("recap").innerHTML = game.recap.map(r =>
-    `<li class="${r.won ? "ok" : ""}">${r.won ? MARK_O : MARK_X}<a href="${esc(r.song.link)}" target="_blank" rel="noopener">${esc(r.song.title)} <span>${esc(r.song.artist)}</span></a><small>${r.won ? fmt(stages()[r.stage]) : ""}</small></li>`).join("");
+    `<li class="${r.won ? "ok" : ""}">${r.won ? MARK_O : MARK_X}<a href="${esc(r.song.link)}" target="_blank" rel="noopener">${esc(r.song.title)} <span>${esc(r.song.artist)}</span></a><small>${
+      (r.won ? fmt(stages()[r.stage]) : "") + (classic && r.won ? `<em>${r.pts}</em>` : !classic && r.delta ? `<em>${r.delta > 0 ? "+1" : "−1"}<u aria-label="Leben"></u></em>` : "")}</small></li>`).join("");
   show("over"); updateBest();
   $("againBtn").focus();
 }
 function quit() {
   if (game?.mode === "lobby") { window.OW.onQuit?.(); return; }
-  if (game && game.recap.length && game.mode !== "single") { gameOver(); return; }
+  if (game && game.recap.length && game.mode !== "single") { gameOver("quit"); return; }
   stopPlay(); game = null; show("setup");
 }
 
 
 /* ================= Statistik ================= */
 function updateBest() {
-  const r = best["runden-" + opt.level], l = best["leben-" + opt.level];
-  $("bestLine").textContent = r == null && l == null ? `Auf ${levelName(opt.level)} hast du noch keinen Rekord.`
-    : `Deine Rekorde auf ${levelName(opt.level)}: Runden ${r == null ? "noch keiner" : r + " Punkte"}, 3 Leben ${l == null ? "noch keiner" : l + " erkannt"}`;
+  const c = best["classic-" + opt.level], m = best["marathon-" + opt.level];
+  $("bestLine").textContent = c == null && m == null ? `Auf ${levelName(opt.level)} hast du noch keinen Rekord.`
+    : `Deine Rekorde auf ${levelName(opt.level)}: Classic ${c == null ? "noch keiner" : c + " Punkte"}, Songmarathon ${m == null ? "noch keiner" : m + " erkannt"}`;
 }
 function openStats() {
-  $("nums").innerHTML = [[rec.runden, "Punkte in Runden"], [rec.leben, "Serie in 3 Leben"]]
+  $("nums").innerHTML = [[rec.classic, "Punkte in Classic"], [rec.marathon, "Songs im Songmarathon"]]
     .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
   $("stats").showModal();
   // Den Fokus auf das Fenster selbst legen, nicht auf "Schließen": sonst zeigt das iPhone dort einen roten Rahmen
@@ -1446,7 +1644,13 @@ function genreChanged() {
   $("plDel").classList.toggle("hidden", !pl);
   if (pl) $("plMsg").textContent = `${pl.name}: ${pl.tracks.length} Songs`;
   else if (anyPl) $("plMsg").textContent = `${basePool().length} Songs aus ${PLAYLISTS.length} Playlists`;
-  updateHint(); updateBest(); if (SONGS.length) prepareNext();
+  updateHint(); updateBest(); updateStart(); if (SONGS.length) prepareNext();
+}
+// Classic braucht mindestens 5 Songs in der Playlist
+function updateStart() {
+  const small = opt.mode === "classic" && isPl(opt.genre) && basePool().length < MIN_SONGS;
+  if (SONGS.length) $("startBtn").disabled = small;
+  $("startHint").classList.toggle("hidden", !small);
 }
 const plNote = t => { $("plSec").classList.remove("hidden"); $("plMsg").textContent = t; $("plMsg").classList.remove("hidden"); $("plDel").classList.add("hidden"); };
 $("plDel").onclick = removePlaylist;
@@ -1657,14 +1861,14 @@ $("addBtn").onclick = () => { svcOpen(null); show($("services").classList.contai
 
 /* ================= Startbildschirm ================= */
 function renderRecs() {
-  $("recs").innerHTML = [[rec.runden, "Punkte in Runden"], [rec.leben, "Serie in 3 Leben"]]
+  $("recs").innerHTML = [[rec.classic, "Punkte in Classic"], [rec.marathon, "Songs im Songmarathon"]]
     .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
 }
 
 /* ================= Start ================= */
 function initTabs() {
   // Bei jeder Änderung schon mal einen passenden Song im Hintergrund laden
-  const changed = () => { updateHint(); updateBest(); if (SONGS.length) prepareNext(); };
+  const changed = () => { updateHint(); updateBest(); updateStart(); if (SONGS.length) prepareNext(); };
   tabs($("modes"), MODES, "mode", changed, true);
   tabs($("genres"), GENRES, "genre", () => { genreChanged(); });
   tabs($("levels"), LEVELS, "level", changed);
@@ -1674,7 +1878,7 @@ function initTabs() {
   if (old?.tracks?.length && !PLAYLISTS.length) { PLAYLISTS = [{ id: "alt-" + (norm(old.name || "").replace(/ /g, "-").slice(0, 30) || "liste"), name: old.name || "Playlist", tracks: old.tracks }]; store.set("playlists", PLAYLISTS); }
   syncPlaylists();
   if (isPl(opt.genre) && !(opt.genre === ALL_PL ? PLAYLISTS.length > 1 : PLAYLISTS.some(p => "pl:" + p.id === opt.genre))) opt.genre = "alle";
-  updateHint(); updateBest(); renderRecs(); genreChanged();
+  renderRecs(); genreChanged();
 }
 function updateHint() {
   const l = LEVELS.find(l => l[0] === opt.level);
@@ -1686,7 +1890,7 @@ function updateHint() {
 // Nur am Computer: auf iPad/Handy (Touch) würde die Tastatur sonst ständig aufspringen.
 const TOUCH = IOS || matchMedia("(pointer: coarse)").matches;
 function focusGuess() { if (!TOUCH && !$("game").classList.contains("hidden")) $("guess").focus({ preventScroll: true }); }
-["playBtn", "skipBtn"].forEach(id => $(id).addEventListener("pointerdown", e => { if (!TOUCH) e.preventDefault(); }));
+["playBtn", "skipBtn", "moreBtn"].forEach(id => $(id).addEventListener("pointerdown", e => { if (!TOUCH) e.preventDefault(); }));
 $("playBtn").onclick = () => { focusGuess(); play(); };
 if (DEBUG) {
   const b = document.createElement("button"); b.textContent = "Testton (Piep)"; b.style.cssText = "margin-top:10px;padding:8px 14px";
@@ -1694,7 +1898,8 @@ if (DEBUG) {
   document.querySelector("main").appendChild(b); dbg("Debug an. Abspielweg: " + (useMedia ? "audio-Element" : "Web Audio") + ". " + navigator.userAgent);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(); });
-$("skipBtn").onclick = () => { focusGuess(); skip(); };
+$("skipBtn").onclick = () => { focusGuess(); giveUp(); };
+$("moreBtn").onclick = () => { focusGuess(); hearMore(); };
 $("nextBtn").onclick = afterReveal;
 $("startBtn").onclick = () => startGame();
 $("againBtn").onclick = () => startGame(game.mode);
@@ -1714,7 +1919,7 @@ $("guess").onkeydown = e => {
   else if (e.key === "Escape") closeSugg();
 };
 $("sugg").onmousedown = e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); submit(suggList[+li.dataset.i]); } };
-$("guess").onblur = () => setTimeout(closeSugg, 150);
+$("guess").onblur = () => setTimeout(() => { if (document.activeElement !== $("guess")) closeSugg(); }, 150);
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "BUTTON" || $("stats").open) return;
   if (!$("reveal").classList.contains("hidden")) { e.preventDefault(); afterReveal(); }
@@ -1724,25 +1929,40 @@ document.addEventListener("keydown", e => {
 /* ================= Schnittstelle für die Lobby (lobby.js) ================= */
 window.OW = {
   query: location.search,
-  $, esc, store, show, LEVELS, BASE_GENRES, ALL_PL, STAGES, POINTS,
+  $, esc, store, show, LEVELS, BASE_GENRES, ALL_PL, STAGES, POINTS, BONUS, MAX_LIVES, MIN_SONGS, livesHtml, toast,
   opt: () => opt, playlists: () => PLAYLISTS, startS,
-  // Songs für eine Lobby-Partie würfeln (so wie im Einzelspiel: Genre + Schwierigkeit bzw. Playlist)
-  async pickSongs(genre, level, count, progress, stop) {
-    const old = [opt.genre, opt.level];
-    opt.genre = genre; opt.level = level;
-    const list = [...pool()].filter(s => !bad.has(s.path));
-    [opt.genre, opt.level] = old;
-    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-    list.sort((a, b) => recent.includes(a.path) - recent.includes(b.path));
-    const out = [];
-    for (const s of list) {
-      if (out.length >= count || stop?.()) break;
-      // Playlist-Songs: nur der Host sucht die Hörprobe bei Apple und schickt die Adresse mit
-      if (s.custom && !s.preview && !(await resolveCustom(s))) { if (Date.now() < itBlockedUntil) break; continue; }
-      out.push({ id: s.path, title: s.title, artist: s.artist, preview: s.preview, link: s.link });
-      progress?.(out.length);
-    }
-    return out;
+  poolSize: genre => basePool(genre).length,
+  // Nachschub für eine Lobby-Partie: next() liefert einen Song nach dem anderen (Genre + Schwierigkeit
+  // bzw. Playlist), keinen doppelt. null = keiner mehr da, undefined = Apple macht gerade Pause.
+  // weiter = Songmarathon: danach kommen die schwereren Stufen dran.
+  songSource(genre, level, weiter, skip = []) {
+    const from = LEVELS.findIndex(l => l[0] === level);
+    const steps = isPl(genre) ? [() => basePool(genre)]
+      : weiter ? [...LEVELS.slice(from).map(l => () => pool(genre, l[0])), () => basePool(genre)]
+      : [() => pool(genre, level)];
+    const used = new Set(skip);
+    let queue = [], i = 0;
+    return {
+      async next() {
+        for (;;) {
+          while (!queue.length && i < steps.length) {
+            queue = steps[i++]().filter(s => !bad.has(s.path) && !used.has(s.path));
+            for (let k = queue.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [queue[k], queue[j]] = [queue[j], queue[k]]; }
+            queue.sort((a, b) => recent.includes(a.path) - recent.includes(b.path));
+          }
+          const s = queue.shift();
+          if (!s) return null;
+          if (used.has(s.path)) continue;
+          // Playlist-Songs: nur der Host sucht die Hörprobe bei Apple und schickt die Adresse mit
+          if (s.custom && !s.preview && !(await resolveCustom(s))) {
+            if (Date.now() < itBlockedUntil) { queue.unshift(s); return undefined; }
+            continue;
+          }
+          used.add(s.path);
+          return { id: s.path, title: s.title, artist: s.artist, preview: s.preview, link: s.link };
+        }
+      },
+    };
   },
   // Aus den Angaben der Lobby wieder einen Song wie im Spiel machen
   song(x) {
@@ -1762,20 +1982,28 @@ window.OW = {
   },
   drop(id) { if (id !== current?.path) cache.delete(id); },
   // Einen Song zum Raten starten; finished = schon abgegeben (z. B. nach Neuladen der Seite)
-  play(song, buf, info, finished) {
+  play(song, buf, info, finished, rules) {
     stopPlay(); done = !!finished; stage = 0; tries = [];
-    game = { mode: "lobby", recap: [] };
+    game = { mode: "lobby", lmode: rules.mode, max: rules.max, used: new Set(), recap: [] };
     current = song; current.buf = buf;
     recent = [song.path, ...recent].slice(0, 40); store.set("recent", recent);
     show("game");
-    $("roundInfo").textContent = info; $("guess").value = ""; closeSugg(); $("status").textContent = ""; $("playBtn").disabled = false;
+    $("roundInfo").textContent = info; $("guess").value = ""; closeSugg(); $("status").textContent = "";
+    $("playBtn").disabled = $("skipBtn").disabled = false;
     render(); focusGuess();
+  },
+  // Wer ausgeschieden ist, sieht den Spielbildschirm ohne Song und ohne Ton
+  watch(info, rules) {
+    stopPlay(); done = true; current = null; tries = [];
+    game = { mode: "lobby", lmode: rules.mode, max: rules.max, used: new Set(), recap: [] };
+    show("game");
+    $("roundInfo").textContent = info; closeSugg(); $("status").textContent = "";
   },
   waiting(on) { document.body.classList.toggle("lwait", !!on); },
   MARK_O, MARK_X,
-  hud(points) { const el = $("hud"); el.classList.remove("hidden"); el.textContent = points + " Punkte"; },
+  hud(html) { const el = $("hud"); el.classList.remove("hidden"); el.innerHTML = html; },
   stop() { stopPlay(); },
-  exit() { stopPlay(); game = null; current = null; document.body.classList.remove("lwait", "inlobby"); show("setup"); prepareNext(); },
+  exit() { stopPlay(); game = null; current = null; document.body.classList.remove("lwait", "lout", "inlobby"); show("setup"); prepareNext(); },
 };
 
 (async () => {
@@ -1791,7 +2019,7 @@ window.OW = {
   const h = new URLSearchParams(location.hash.slice(1));
   const forced = h.get("s") && SONGS.find(x => x.path === h.get("s"));
   history.replaceState(null, "", location.pathname);
-  $("startBtn").disabled = false; $("startBtn").textContent = "Los geht's";
+  $("startBtn").disabled = false; $("startBtn").textContent = "Los geht's"; updateStart();
   window.OW.ready?.();
   // Link von einem Freund: direkt diesen einen Song spielen
   if (forced) { startGame("single", forced); return; }
