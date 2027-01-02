@@ -248,13 +248,32 @@ function roundInfo() {
 }
 
 const inviteBtns = p => `${p.online && p.id !== st.me ? `<button type="button" class="chip lhost" data-host="${p.id}">Zum Host machen</button>` : ""}${p.id === st.me ? "" : `<button type="button" class="chip lhost lkick" data-kick="${p.id}">Kicken</button>`}`;
+// Im Team sind die Spalten schmal: die Host-Knöpfe stecken hinter "⋯" und klappen unter dem Namen auf
+let menu = null;   // wessen Menü offen ist
+function teamRow(p) {
+  const mine = p.id === st.me, open = menu === p.id;
+  const more = isHost() && !mine
+    ? `<button type="button" class="lopt" data-menu="${p.id}" aria-expanded="${open}" aria-label="Aktionen für ${esc(p.name)}">⋯</button>` : "";
+  const acts = more && open
+    ? `<span class="lmenu"><button type="button" class="chip lhost lswap t${1 - p.team}" data-team="${p.id}">${p.team ? "Zu Blau" : "Zu Grün"}</button>${inviteBtns(p)}</span>` : "";
+  return `<li>${dot(p)}<span class="wer">${esc(p.name)}${p.id === st.host ? "<small>Host</small>" : ""}</span>${more}${acts}</li>`;
+}
+function teams() {
+  const own = me()?.team;
+  for (const t of [0, 1]) {
+    const list = st.players.filter(p => p.team === t), had = document.activeElement?.dataset.menu;
+    $("lTeam" + t).innerHTML = list.map(teamRow).join("");
+    if (had) $("lTeam" + t).querySelector(`[data-menu="${had}"]`)?.focus();
+    $("lN" + t).textContent = list.length;
+    $("lJoin" + t).classList.toggle("hidden", own === t);
+    $("lJoin" + t).dataset.team = st.me;
+  }
+}
 function row(p) {
-  const team = st.settings.mode === "team", host = isHost();
-  const swap = team && (host || p.id === st.me)
-    ? `<button type="button" class="chip lhost lswap t${1 - p.team}" data-team="${p.id}">${p.team ? "Zu Blau" : "Zu Grün"}</button>` : "";
+  const host = isHost();
   const tag = p.id === st.host ? '<span class="ltag">Host</span>' : "";
   const acts = host && p.id !== st.me ? inviteBtns(p) : "";
-  return `<li>${dot(p)}<span class="wer">${esc(p.name)}</span>${tag}${swap}${acts ? `<span class="lacts">${acts}</span>` : ""}</li>`;
+  return `<li>${dot(p)}<span class="wer">${esc(p.name)}</span>${tag}${acts ? `<span class="lacts">${acts}</span>` : ""}</li>`;
 }
 
 // Warum "Start" gerade nicht geht ("" = es geht)
@@ -282,7 +301,7 @@ function room() {
   drawQr(st.code);
   $("lCount").textContent = `${st.players.length} von 8`;
   $("lPlayers").classList.toggle("hidden", team); $("lTeams").classList.toggle("hidden", !team);
-  if (team) for (const t of [0, 1]) $("lTeam" + t).innerHTML = st.players.filter(p => p.team === t).map(row).join("");
+  if (team) teams();
   else $("lPlayers").innerHTML = st.players.map(row).join("");
   $("lShuffle").classList.toggle("hidden", !isHost());
 
@@ -542,10 +561,12 @@ $("lJoinForm").onsubmit = e => {
 $("lSetBtn").onclick = () => { draft = { ...st.settings }; drawSettings(); $("lSet").querySelector("details").open = false; $("lSet").showModal(); $("lSet").focus(); };
 $("lSetOk").onclick = () => $("lSet").close();
 const onRow = e => {
+  const m = e.target.closest("[data-menu]");
+  if (m) { menu = menu === m.dataset.menu ? null : m.dataset.menu; return teams(); }
   const h = e.target.closest("[data-host]"), k = e.target.closest("[data-kick]"), t = e.target.closest("[data-team]");
   if (h && !starting) send({ type: "host", id: h.dataset.host });
   if (k && !starting) send({ type: "kick", id: k.dataset.kick });
-  if (t) send({ type: "team", id: t.dataset.team, team: 1 - st.players.find(p => p.id === t.dataset.team).team });
+  if (t) { menu = null; send({ type: "team", id: t.dataset.team, team: 1 - st.players.find(p => p.id === t.dataset.team).team }); }
 };
 $("lPlayers").onclick = $("lTeams").onclick = onRow;
 $("lShuffle").onclick = () => send({ type: "shuffle" });
