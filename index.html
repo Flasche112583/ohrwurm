@@ -201,6 +201,9 @@
   .ljoin .lsec{width:130px;flex:none}
   .ljoin .lscanbtn{width:56px;display:grid;place-items:center;padding:0}
   .lscanbtn svg{width:28px;height:28px}
+  .ltoast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-12px);background:var(--ink);color:var(--sheet);font-weight:700;padding:10px 18px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 20px rgba(20,28,80,.3);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,transform .25s,visibility .25s}
+  .ltoast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){.ltoast{transition:none;transform:translate(-50%,0)}}
   /* Das Kamerabild schrumpft mit der Bildschirmhöhe, damit "Abbrechen" ohne Scrollen zu sehen ist */
   .lvideo{display:block;width:min(100%,calc(100vh - 300px));width:min(100%,calc(100dvh - 300px));aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000;margin:0 auto}
   @media (max-height:520px){   /* Handy quer */
@@ -667,6 +670,8 @@
   <h2>Dein Name</h2>
   <form method="dialog" class="lname"><input id="lNameIn" maxlength="12" aria-label="Dein Name" autocomplete="nickname"><div class="actions"><button class="main">Weiter</button></div></form>
 </dialog>
+
+<div class="ltoast" id="lToast" role="status"></div>
 
 <dialog id="lScan" tabindex="-1">
   <h2>QR-Code scannen</h2>

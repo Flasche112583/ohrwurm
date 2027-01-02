@@ -57,7 +57,9 @@ function connect(create) {
       retry = 0; creating = false; $("status").textContent = ""; session.set("lcode", code);
       // Aus einer laufenden Partie direkt zurück in den Warteraum = abgebrochen
       aborted = m.phase === "lobby" && (aborted || (!!st && st.phase !== "lobby" && st.phase !== "end"));
+      const promoted = st && st.host !== m.me && m.host === m.me;   // gerade zum Host geworden
       st = m; deadline = Date.now() + m.msLeft; update();
+      if (promoted) toast("Du bist jetzt Host");
     } else if (m.type === "error" && !m.soft) {
       if (m.error === "taken") { drop(); code = randomCode(); connect(true); }
       else { leave(ERRORS[m.error] || "Das hat nicht geklappt."); if (m.error === "notfound") shake(); }
@@ -98,6 +100,7 @@ function leave(message) {
   session.set("lcode", null);
   clearInterval(ticker); clearInterval(pingT); ticker = pingT = null;
   $("lAbortDlg").close(); $("lAbort").classList.add("hidden"); aborted = false;
+  $("lToast").classList.remove("on");
   $("lSet").close(); $("quitBtn").textContent = "Beenden"; $("lStrip").classList.add("hidden"); $("lBarBox").classList.add("hidden");
   if (joined) OW.exit();   // zurück zum Startbildschirm; sonst sind wir noch dort und bleiben an der Stelle
   note(message || "");
@@ -168,6 +171,14 @@ const dot = p => `<i class="ldot${p.online ? "" : " off"}" role="img" aria-label
 
 // Bildschirm nur wechseln, wenn er noch nicht zu sehen ist (show springt sonst nach oben)
 const open_ = id => { if ($(id).classList.contains("hidden")) show(id); };
+
+// Kurzer Hinweis oben, verschwindet von selbst
+let toastT;
+function toast(text) {
+  const el = $("lToast");
+  el.textContent = text; el.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3000);
+}
 
 function head(points) { points == null ? $("hud").classList.add("hidden") : OW.hud(points); }
 
