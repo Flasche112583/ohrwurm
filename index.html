@@ -1052,6 +1052,8 @@ function render() {
   // Die Sekundenzahl wird mit jedem Versuch breiter (Schriftbreite 62 bis 125)
   $("len").style.setProperty("--w", 62 + stage / (st.length - 1) * 63);
   $("len").innerHTML = done ? "" : String(st[stage]).replace(".", ",") + "<small>s</small>";
+  // Auf der letzten Stufe gibt es nichts mehr zu überspringen
+  $("skipBtn").textContent = stage >= st.length - 1 ? "Aufgeben" : "Überspringen";
   $("tries").innerHTML = st.map((s, i) => {
     const t = tries[i], time = "";
     if (!t) return `<li class="${i === stage && !done ? "now" : ""}">${time}</li>`;
