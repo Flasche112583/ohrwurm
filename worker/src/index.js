@@ -63,7 +63,8 @@ export class Lobby extends DurableObject {
     const set = new Set(), min = Date.now() - STALE;
     for (const ws of this.ctx.getWebSockets()) {
       const a = ws !== without && ws.readyState === 1 && ws.deserializeAttachment();
-      if (a?.token && Math.max(a.at || 0, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() || 0) >= min) set.add(a.token);
+      // away = die Seite liegt im Hintergrund (anderer Tab, andere App, Bildschirm aus)
+      if (a?.token && !a.away && Math.max(a.at || 0, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() || 0) >= min) set.add(a.token);
     }
     return set;
   }
@@ -106,13 +107,15 @@ export class Lobby extends DurableObject {
       // Alte Verbindung desselben Geräts schließen (z. B. nach WLAN-Wechsel)
       for (const old of this.ctx.getWebSockets())
         if (old !== ws && old.deserializeAttachment()?.token === m.token) { old.serializeAttachment(null); old.close(4001, "replaced"); }
-      ws.serializeAttachment({ token: m.token, at: now });
+      ws.serializeAttachment({ token: m.token, at: now, away: !!m.away });
       token = m.token;
     } else {
       if (!token) return;
-      ws.serializeAttachment({ token, at: now });   // jede Nachricht ist ein Lebenszeichen
+      // jede Nachricht ist ein Lebenszeichen, ändert aber nicht, ob die Seite im Hintergrund liegt
+      ws.serializeAttachment({ token, at: now, away: m.type === "away" ? !!m.away : ws.deserializeAttachment().away });
       const online = this.online();
       switch (m.type) {
+        case "away":     r = {}; break;
         case "settings": r = G.setSettings(s, token, m.settings); break;
         case "host":     r = G.passHost(s, token, m.id, online); break;
         case "start":    r = G.start(s, token, m.songs, now, online); break;
