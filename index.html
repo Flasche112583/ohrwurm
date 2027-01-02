@@ -499,12 +499,15 @@
   .lleave,#lAbort{border:0;background:none;color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px}
 
   .lslider{display:flex;align-items:center;gap:14px}
-  .lslider output{min-width:2.6em;text-align:right;font-size:32px;line-height:1;font-weight:800;font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums}
-  .lslider input{flex:1;-webkit-appearance:none;appearance:none;height:40px;background:transparent;margin:0}
-  .lslider input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px calc((100% - 1.5px) / 18)),var(--grid)}
-  .lslider input::-moz-range-track{height:8px;border-radius:4px;background:var(--grid)}
-  .lslider input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--sheet);border:4px solid var(--ink);box-shadow:var(--blatt)}
-  .lslider input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sheet);border:4px solid var(--ink)}
+  .lslider output{flex:none;width:3.3em;text-align:right;font-size:32px;line-height:1;font-weight:800;font-variation-settings:"wdth" 118;font-variant-numeric:tabular-nums}
+  /* --p = wie weit der Griff ist (0 bis 1); der Balken ist bis dorthin gefüllt */
+  .lslider input{flex:1;-webkit-appearance:none;appearance:none;height:48px;background:transparent;margin:0;cursor:grab;touch-action:none;--p:0}
+  .lslider input:active{cursor:grabbing}
+  .lslider input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--ink) calc(16px + (100% - 32px) * var(--p)),var(--grid) 0)}
+  .lslider input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--ink) calc(16px + (100% - 32px) * var(--p)),var(--grid) 0)}
+  .lslider input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;transition:scale var(--t-fast) var(--smooth);border-radius:50%;background:var(--sheet);border:4px solid var(--ink);box-shadow:var(--blatt)}
+  .lslider input:active::-webkit-slider-thumb{scale:1.18}
+  .lslider input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--sheet);border:4px solid var(--ink)}
   .lmore summary{cursor:pointer;min-height:44px;display:flex;align-items:center;margin-top:10px;font-weight:700;color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px;list-style:none}
   .lmore summary::-webkit-details-marker{display:none}
   .lrow .tabs button{min-height:40px}
@@ -1033,7 +1036,7 @@
   <div class="lrow hidden" id="lPlRow"><span class="lhead">Deine Playlists</span><div class="tabs" id="lPls"></div></div>
   <div class="lrow" id="lLevelRow"><span class="lhead">Schwierigkeit</span><div class="tabs" id="lLevels"></div></div>
   <div class="lrow hidden" id="lCountRow"><span class="lhead">Anzahl Songs</span><div class="tabs" id="lCounts"></div></div>
-  <div class="lrow hidden" id="lHpRow"><label class="lhead" for="lHp">Start-Leben</label><div class="lslider"><input type="range" id="lHp" min="100" max="1000" step="50"><output id="lHpOut" for="lHp"></output></div></div>
+  <div class="lrow hidden" id="lHpRow"><label class="lhead" for="lHp">Start-Leben</label><div class="lslider"><input type="range" id="lHp" min="100" max="1000" step="1" aria-label="Start-Leben"><output id="lHpOut" for="lHp"></output></div></div>
   <div class="lrow hidden" id="lMultRow"><span class="lhead">Multiplikator ab Song 5</span><div class="tabs" id="lMults"></div></div>
   <details class="lmore">
     <summary>Mehr</summary>
