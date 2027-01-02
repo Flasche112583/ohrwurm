@@ -528,14 +528,14 @@ function reveal() {
     // Platz 1 oben. Im Team steht das führende Team oben, darin die besten Hörer dieses Songs
     .sort((a, b) => (mode === "team" ? st.teamHp[b.p.team] - st.teamHp[a.p.team] || a.p.team - b.p.team : cmp(a.p, b.p)) || b.r.pts - a.r.pts);
   const html = rows.map(({ r, p }, i) => {
-    // Je Spieler nur die Hörzeit und sein neuer Stand. Im Team zählen die Leben oben, nicht Einzelpunkte
+    // Je Spieler nur der neue Stand. Im Team zählen die Leben oben, nicht Einzelpunkte
     const stand = mode === "marathon" ? [livesHtml(p.lives, r.d || 0)]
       : mode === "team" ? []
       : mode === "hp" ? [zahl(p.hp, -(r.dmg || 0))]
       : [zahl(p.score, r.pts)];
     const name = `${dot(p)} ${p.id === st.me ? "Du" : esc(p.name)}${r.out ? '<span class="lraus">raus</span>' : ""}`;
     return `<tr style="--i:${i}" class="${p.id === st.me ? "me " : ""}${tclass(p)}"><td>${name}${mode === "hp" ? meter(p.hp, p.hp + (r.dmg || 0)) : ""}</td>` +
-      [r.stage >= 0 ? secs(r.stage) : "–", ...stand].map(v => `<td>${v}</td>`).join("") + "</tr>";
+      stand.map(v => `<td>${v}</td>`).join("") + "</tr>";
   }).join("");
   // Nur bei Änderungen neu zeichnen, sonst läuft die Animation bei jeder Meldung von vorn
   const sig = st.idx + "|" + html + "|" + st.teamHp;
