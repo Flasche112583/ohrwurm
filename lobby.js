@@ -525,7 +525,8 @@ function reveal() {
   $("lResCredit").innerHTML = `Hörprobe bereitgestellt von iTunes. <a href="${esc(link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a>`;
 
   const rows = st.round.map(r => ({ r, p: st.players.find(p => p.id === r.id) })).filter(x => x.p)
-    .sort((a, b) => (mode === "team" && a.p.team - b.p.team) || b.r.pts - a.r.pts);
+    // Platz 1 oben. Im Team steht das führende Team oben, darin die besten Hörer dieses Songs
+    .sort((a, b) => (mode === "team" ? st.teamHp[b.p.team] - st.teamHp[a.p.team] || a.p.team - b.p.team : cmp(a.p, b.p)) || b.r.pts - a.r.pts);
   const html = rows.map(({ r, p }, i) => {
     // Je Spieler nur die Hörzeit und sein neuer Stand. Im Team zählen die Leben oben, nicht Einzelpunkte
     const stand = mode === "marathon" ? [livesHtml(p.lives, r.d || 0)]
@@ -551,6 +552,19 @@ function reveal() {
   tick();
 }
 
+// Die Rangfolge: Platz 1 zuerst. Wonach sortiert wird, hängt vom Modus ab; größer ist besser, Stelle für Stelle
+function cmp(a, b) {
+  const mode = st.settings.mode, by = p => {
+    const dabei = +!(p.out || p.left);
+    return mode === "hp" ? [dabei, p.out ? 0 : p.hp, p.outAt ?? -1, p.score]
+      : mode === "ko" ? [dabei, p.outAt ?? -1, p.score, p.hits]
+      : mode === "marathon" ? [dabei, p.out ? 0 : p.lives, p.outAt ?? -1, p.hits]
+      : [p.score, p.hits];
+  };
+  const x = by(a), y = by(b), i = x.findIndex((v, i) => v !== y[i]);
+  return i < 0 ? 0 : y[i] - x[i];
+}
+
 function ending() {
   OW.stop(); playing = null; pending = null; forget(Infinity); starting = false; revealSig = "";
   open_("lend"); head();
@@ -563,15 +577,6 @@ function ending() {
     rank = [...st.players].sort((a, b) => (winner === null ? a.team - b.team : (a.team !== winner) - (b.team !== winner)) || b.score - a.score);
     win = winner === null ? "Unentschieden" : `${TEAMS[winner]} gewinnt`;
   } else {
-    // Wonach wird sortiert? Größer ist besser, Stelle für Stelle
-    const by = p => {
-      const dabei = +!(p.out || p.left);
-      return mode === "hp" ? [dabei, p.out ? 0 : p.hp, p.outAt ?? -1, p.score]
-        : mode === "ko" ? [dabei, p.outAt ?? -1, p.score, p.hits]
-        : mode === "marathon" ? [dabei, p.out ? 0 : p.lives, p.outAt ?? -1, p.hits]
-        : [p.score, p.hits];
-    };
-    const cmp = (a, b) => { const x = by(a), y = by(b), i = x.findIndex((v, i) => v !== y[i]); return i < 0 ? 0 : y[i] - x[i]; };
     rank = [...st.players].sort(cmp);
     const tie = rank[1] && !cmp(rank[0], rank[1]);
     win = tie ? "Unentschieden" : rank[0].id === st.me ? "Du gewinnst" : `${rank[0].name} gewinnt`;
