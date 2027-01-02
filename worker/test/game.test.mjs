@@ -426,3 +426,12 @@ test("Ältere gespeicherte Lobby ohne neue Einstellungen spielt als Classic weit
   assert.deepEqual(s.round.map(r => r.pts), [100, 60]);
   assert.equal(G.view(s, tok(1), 0, online).settings.mode, "classic");
 });
+
+test("Nach Neuladen mitten im Song kennt der Server Versuche und Hörzeit", () => {
+  const { s, online } = lobby(2);
+  G.start(s, tok(1), songs(12), 0, online);
+  toGuess(s, online, 0);
+  G.step(s, tok(2), 0, "x", 2);
+  assert.deepEqual(G.view(s, tok(2), 0, online).mine, { wrong: 1, heard: 2 });
+  assert.deepEqual(G.view(s, tok(1), 0, online).mine, { wrong: 0, heard: 0 });
+});
