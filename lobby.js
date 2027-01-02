@@ -361,6 +361,7 @@ function guess() {
   if (st.myRes == null && pending?.key === k) send({ type: "done", idx: st.idx, stage: pending.stage, tries: pending.tries });
   OW.waiting(st.myRes != null || pending?.key === k);
   feedback(k);
+  hurry();
   strip();
   live();
   tick();
@@ -375,11 +376,21 @@ function feedback(k) {
   const first = st.first && st.first !== st.me && st.players.find(p => p.id === st.first);
   if (first && told !== k) { told = k; toast(`${first.name} hat’s!`); }
 }
+// Jemand hat den Song erkannt: der Zeitbalken schrumpft sichtbar und wird rot
+let hurried = "", shrinkT = 0;
+function hurry() {
+  const bar = $("lBarBox"), fast = !!st.first && st.settings.rest > 0, round = st.code + "|" + st.idx;
+  bar.classList.toggle("knapp", fast);
+  if (!fast || hurried === round) return;
+  hurried = round; bar.classList.add("schrumpf"); clearTimeout(shrinkT);
+  shrinkT = setTimeout(() => bar.classList.remove("schrumpf"), 900);
+}
 // Ausgeschieden: zusehen, wie die anderen raten
 function spectate() {
   const k = "zu:" + st.idx;
   if (playing !== k) { playing = k; OW.watch(roundInfo(), { mode: st.settings.mode, max: st.settings.max }); }
   else if ($("game").classList.contains("hidden")) show("game");
+  hurry();
   document.body.classList.add("lout"); $("lWatch").classList.remove("hidden", "hit"); $("lWatch").textContent = "Du schaust zu";
   OW.waiting(true);
   head(); strip(); live(); tick();
@@ -426,6 +437,33 @@ function duel(id, round) {
   }).join("");
 }
 
+// Wohin geht der Verlust? Das beste Ergebnis fliegt zum Verlierer und wird dort zum Minus.
+// (Die Zeiten passen zu den Verzögerungen in index.html: Kringel, Flug, dann leert sich der Balken.)
+let flown = "", flights = [];
+function fly() {
+  flights.forEach(clearTimeout); flights = [];
+  document.querySelectorAll(".lflug").forEach(e => e.remove());
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const pairs = [];
+  if (st.settings.mode === "team") {
+    const lost = st.teamRound?.loser;
+    if (lost != null) pairs.push([$("lRows").querySelector(`tr.t${1 - lost} .zaehlt`), $("lDuelR").querySelector(`.t${lost} em`)]);
+  } else if (st.settings.mode === "hp") {
+    for (const em of $("lRows").querySelectorAll("em")) pairs.push([$("lRows").querySelector(".zaehlt"), em]);
+  }
+  for (const [from, to] of pairs) if (from && to) flights.push(setTimeout(() => {
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    if (!a.width || !b.width) return;
+    const el = document.body.appendChild(Object.assign(document.createElement("div"), { className: "lflug", textContent: from.textContent }));
+    el.style.left = a.left + a.width / 2 + "px"; el.style.top = a.top + a.height / 2 + "px";
+    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+    const at = (x, y, s) => `translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`;
+    el.animate([{ transform: at(0, 0, 1) }, { transform: at(dx / 2, dy / 2 - 30, 1.7), offset: .5 }, { transform: at(dx, dy, 1) }],
+      { duration: 750, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" }).onfinish = () => el.remove();
+    flights.push(setTimeout(() => { el.textContent = to.textContent; }, 450));
+  }, 550));
+}
+
 let revealSig = "";
 function reveal() {
   OW.stop(); playing = null; pending = null;
@@ -461,6 +499,8 @@ function reveal() {
     $("lCols").innerHTML = cols.map(c => `<th>${c}</th>`).join("");
     $("lRows").innerHTML = html;
     duel("lDuelR", st.teamRound);
+    const round = st.code + "|" + st.idx;
+    if (flown !== round) { flown = round; $("lToast").classList.remove("on"); fly(); }   // der Hinweis von eben würde nur verdecken
   }
   $("lNext").classList.toggle("hidden", !isHost());
   $("lNext").textContent = st.last ? "Ergebnis ansehen" : "Nächster Song";
