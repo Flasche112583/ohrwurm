@@ -29,7 +29,7 @@ const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const me = () => st?.players.find(p => p.id === st.me);
 const isHost = () => !!st && st.me === st.host;
 const note = t => { $("lMsg").textContent = t; $("lMsg").classList.toggle("hidden", !t); };
-// Falscher Code: das Code-Feld wackelt wie bei einem falschen Passwort ("shakeX" aus Animate.css).
+// Falscher Code: die Buchstaben wackeln ("shakeX" aus Animate.css), das Feld wird kurz rot.
 const shake = () => {
   const f = $("lJoinForm");
   f.classList.remove("shake"); void f.offsetWidth;   // Neustart, damit es auch beim zweiten Mal wackelt

@@ -346,8 +346,10 @@
     .plsec{margin-top:16px;padding-top:12px}
     .start{min-height:58px;font-size:24px;margin-top:16px}
   }
-  @keyframes shakeX{from,to{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-8px)}20%,40%,60%,80%{transform:translateX(8px)}}
-  .ljoin.shake{animation:shakeX .6s both}
+  /* Falscher Code: nur die Buchstaben wackeln (Innenabstand links/rechts, Summe bleibt 28px), der Rahmen wird kurz rot */
+  @keyframes shakeX{from,to{padding:0 14px}10%,30%,50%,70%,90%{padding:0 22px 0 6px}20%,40%,60%,80%{padding:0 6px 0 22px}}
+  @keyframes redBox{from,80%{border-color:var(--hit);outline-color:var(--hit)}}
+  .ljoin.shake input{animation:shakeX .6s both,redBox 1.2s}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
