@@ -12,6 +12,7 @@ const CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // ohne die verwechselbaren 0
 const MODES = [["classic", "Classic"], ["hp", "Lebenspunkte"], ["team", "Team"], ["ko", "Ausscheiden"], ["marathon", "Songmarathon"]];
 const TEAMS = ["Team Blau", "Team Grün"];
 const COUNTS = [5, 10, 20];
+const NOSTART = { alone: "Mindestens 2 Spieler.", min3: "Ausscheiden geht ab 3 Spielern.", min4: "Team geht ab 4 Spielern.", teams: "Jedes Team braucht jemanden." };
 const secs = stage => String(STAGES[stage]).replace(".", ",") + " s";
 
 const session = {
@@ -67,8 +68,8 @@ function connect(create) {
       if (m.error === "taken") { drop(); code = randomCode(); connect(true); }
       else { leave(m.error === "kicked" ? "" : ERRORS[m.error] || "Das hat nicht geklappt."); if (m.error === "notfound") shake(); }
       if (m.error === "kicked") { $("lCodeIn").value = ""; toast("Der Host hat dich entfernt"); }
-    } else if (sent && st?.phase === "lobby") {   // "Start" ging nicht: die Songs aufheben
-      feed?.ready.unshift(...sent); sent = null; room();
+    } else if (sent && st?.phase === "lobby") {   // "Start" ging nicht: die Songs aufheben und sagen, warum
+      feed?.ready.unshift(...sent); sent = null; room(); say(NOSTART[m.error] || "Das hat nicht geklappt.");
     }
   };
   sock.onclose = () => { if (sock === ws) lost(); };   // sonst absichtlich geschlossen
@@ -250,11 +251,11 @@ function row(p) {
 
 // Warum "Start" gerade nicht geht ("" = es geht)
 function blocked() {
-  const s = st.settings, here = st.players.filter(p => !p.left && p.online);
-  if (s.mode === "team" && here.length < 4) return "Team geht ab 4 Spielern.";
-  if (s.mode === "ko" && here.length < 3) return "Ausscheiden geht ab 3 Spielern.";
+  const s = st.settings, here = st.players.filter(p => !p.left);
+  if (s.mode === "team" && here.length < 4) return NOSTART.min4;
+  if (s.mode === "ko" && here.length < 3) return NOSTART.min3;
   if (here.length < 2) return " ";   // allein: der Knopf ist einfach grau
-  if (s.mode === "team" && ![0, 1].every(t => here.some(p => p.team === t))) return "Jedes Team braucht jemanden.";
+  if (s.mode === "team" && ![0, 1].every(t => here.some(p => p.team === t))) return NOSTART.teams;
   if (s.pl && isHost() && OW.poolSize(s.genre) < (s.mode === "classic" ? OW.MIN_SONGS : 3))
     return s.mode === "classic" ? "Classic geht ab 5 Songs in der Playlist." : "Die Playlist braucht mindestens 3 Songs.";
   return "";
