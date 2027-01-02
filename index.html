@@ -192,6 +192,8 @@
   .lsec{min-height:56px;width:100%;border-radius:14px;border:2px solid var(--ink);background:var(--sheet);font-size:19px;font-weight:800;font-variation-settings:"wdth" 115}
   .lsec:disabled{opacity:.5}
   .ljoin{display:flex;gap:10px;margin-top:10px}
+  /* Beim Tippen blau statt rot umrandet, Rot heißt hier nur "falscher Code" */
+  .ljoin input:focus-visible{outline-color:var(--ink)}
   /* Die Meldung darunter braucht keinen Platz im Layout, sonst rutscht beim Erscheinen die Seite hoch */
   .lbox{position:relative}
   #lMsg{position:absolute;top:100%;left:0;right:0}
