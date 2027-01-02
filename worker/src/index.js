@@ -70,7 +70,9 @@ export class Lobby extends DurableObject {
 
   async wake(s) {
     const beat = this.online().size ? Date.now() + BEAT : Infinity;
-    await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, Math.min(G.nextAlarm(s), beat)));
+    const at = Math.max(Date.now() + 50, Math.min(G.nextAlarm(s), beat)), set = await this.ctx.storage.getAlarm();
+    // Einen früheren Wecker stehen lassen: sonst schiebt jede Nachricht die Frage "?" wieder nach hinten
+    if (set === null || set > at || set < Date.now()) await this.ctx.storage.setAlarm(at);
   }
 
   async save(s) {

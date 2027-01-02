@@ -19,7 +19,7 @@ const session = {
 let token = session.get("ltoken");
 if (!token) { token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""); session.set("ltoken", token); }
 
-let ws = null, code = null, st = null, deadline = 0, retry = 0, retryT, pingT, lastPong = 0, ticker;
+let ws = null, code = null, st = null, deadline = 0, retry = 0, retryT, pingT, lastPong = 0, opened = 0, ticker;
 let loads = new Map();      // "idx:songId" -> { buf } (geladene oder ladende Hörproben)
 let playing = null;         // Schlüssel des Songs, der gerade geraten wird
 let pending = null;         // abgegebenes Ergebnis, das der Server noch nicht bestätigt hat
@@ -46,10 +46,12 @@ function connect(create) {
   creating = create;
   const sock = ws = new WebSocket(`${SERVER}/lobby/${code}${create ? "?create=1" : ""}`);
   sock.onopen = () => { lastPong = Date.now(); send({ type: "hello", name: store.get("name", ""), token }); };
+  opened = Date.now();
   sock.onmessage = e => {
     if (sock !== ws) return;
-    if (e.data === "pong") { lastPong = Date.now(); return; }
-    if (e.data === "?") { lastPong = Date.now(); sock.send("ping"); return; }   // der Server prüft, ob wir noch da sind
+    lastPong = Date.now();
+    if (e.data === "pong") return;
+    if (e.data === "?") { sock.send("ping"); return; }   // der Server prüft, ob wir noch da sind
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.type === "state") {
       retry = 0; creating = false; $("status").textContent = ""; session.set("lcode", code);
@@ -61,18 +63,31 @@ function connect(create) {
       else { leave(ERRORS[m.error] || "Das hat nicht geklappt."); if (m.error === "notfound") shake(); }
     } else if (m.error === "alone") $("lRoomMsg").textContent = "Mindestens 2 Spieler.";
   };
-  sock.onclose = () => {
-    if (sock !== ws) return;   // absichtlich geschlossen
-    if (!st && retry >= 2) return leave("Die Lobby ist nicht erreichbar.");
-    if (retry >= 12) return leave("Verbindung verloren.");
-    if (st) {
-      $("status").textContent = "Verbindung weg, ich verbinde neu…";
-      const me = st.players.find(p => p.id === st.me); if (me) { me.online = false; strip(); }   // mein eigener Punkt sofort
-    }
-    loads = new Map([...loads].filter(([, v]) => v.buf));   // Meldungen nach dem Wiederkommen erneut schicken
-    retryT = setTimeout(() => connect(creating), Math.min(8000, 500 * 2 ** retry++));
-  };
+  sock.onclose = () => { if (sock === ws) lost(); };   // sonst absichtlich geschlossen
 }
+
+// Verbindung weg: eigenen Punkt sofort leeren und neu verbinden
+function lost() {
+  drop();
+  if (!st && retry >= 2) return leave("Die Lobby ist nicht erreichbar.");
+  if (navigator.onLine === false) retry = Math.min(retry, 4);   // ohne WLAN geben wir nicht auf
+  if (retry >= 12) return leave("Verbindung verloren.");
+  loads = new Map([...loads].filter(([, v]) => v.buf));   // Meldungen nach dem Wiederkommen erneut schicken
+  retryT = setTimeout(() => connect(creating), Math.min(8000, 500 * 2 ** retry++));
+  if (st) {
+    $("status").textContent = "Verbindung weg, ich verbinde neu…";
+    const me = st.players.find(p => p.id === st.me);
+    if (me?.online) { me.online = false; update(); }   // auf jedem Bildschirm neu zeichnen
+  }
+}
+// Ein ausgefallenes WLAN schließt die Verbindung nicht von selbst. Der Server meldet sich sonst alle
+// paar Sekunden, bleibt er 12 s still, ist die Leitung tot.
+function watch() {
+  if (!ws) return;
+  if (ws.readyState === 1 ? Date.now() - lastPong > 12000 : Date.now() - opened > 10000) lost();
+}
+window.addEventListener("offline", () => { if (code && ws) lost(); });   // das Gerät merkt es selbst: sofort
+window.addEventListener("online", () => { if (code) { drop(); retry = 0; connect(creating); } });
 function drop() { const s = ws; ws = null; clearTimeout(retryT); try { s?.close(); } catch {} }
 
 function leave(message) {
@@ -92,10 +107,9 @@ function enter(newCode, create) {
   code = newCode; st = null; retry = 0; note("");
   sentSettings = !create;   // nur wer die Lobby erstellt, bringt die Auswahl vom Startbildschirm mit
   clearInterval(pingT); pingT = setInterval(() => {
-    if (ws?.readyState !== 1) return;
-    if (Date.now() - lastPong > 45000) ws.close(); else ws.send("ping");
-  }, 15000);
-  clearInterval(ticker); ticker = setInterval(tick, 150);
+    if (ws?.readyState === 1) ws.send("ping");
+  }, 4000);
+  clearInterval(ticker); ticker = setInterval(() => { watch(); tick(); }, 150);
   connect(create);
 }
 
@@ -367,7 +381,7 @@ OW.onFinish = stage => {
   guess();
 };
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && code && ws?.readyState > 1) { retry = 0; connect(creating); }
+  if (!document.hidden && code && (!ws || ws.readyState > 1)) { drop(); retry = 0; connect(creating); }
 });
 
 /* ---------- QR-Code scannen ---------- */
