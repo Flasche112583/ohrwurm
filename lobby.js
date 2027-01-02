@@ -38,7 +38,7 @@ const shake = () => {
 const randomCode = () => [...crypto.getRandomValues(new Uint32Array(4))].map(n => CHARS[n % CHARS.length]).join("");
 
 /* ---------- Verbinden ---------- */
-const ERRORS = { notfound: "Code nicht gefunden.", full: "Die Lobby ist voll.", kicked: "Der Host hat dich entfernt.", running: "Das Spiel läuft schon." };
+const ERRORS = { notfound: "Code nicht gefunden.", full: "Die Lobby ist voll.", running: "Das Spiel läuft schon." };
 
 function connect(create) {
   if (!SERVER) return note("Der Lobby-Server ist noch nicht eingerichtet.");
@@ -62,7 +62,7 @@ function connect(create) {
       if (promoted) toast("Du bist jetzt Host");
     } else if (m.type === "error" && !m.soft) {
       if (m.error === "taken") { drop(); code = randomCode(); connect(true); }
-      else { leave(ERRORS[m.error] || "Das hat nicht geklappt."); if (m.error === "notfound") shake(); }
+      else { leave(m.error === "kicked" ? "" : ERRORS[m.error] || "Das hat nicht geklappt."); if (m.error === "notfound") shake(); }
       if (m.error === "kicked") toast("Der Host hat dich entfernt");
     } else if (m.error === "alone") $("lRoomMsg").textContent = "Mindestens 2 Spieler.";
   };
