@@ -434,7 +434,7 @@ function live() {
       const cls = [i <= p.heard && "on", i === p.heard && "hier", old && i > old.heard && i <= p.heard && "neu", i > st.settings.max && "zu"].filter(Boolean).join(" ");
       return `<li class="${cls}">${secs(i)}</li>`;
     }).join("");
-    const html = `<div class="kopf"><span class="n">${dot(p)}<b>${esc(p.name)}</b>${stand}</span><span class="c">${tries}</span></div><ol class="stufen" aria-hidden="true">${steps}</ol><p class="r">${res}</p>`;
+    const html = `<div class="karte"><div class="kopf"><span class="n">${dot(p)}<b>${esc(p.name)}</b>${stand}</span><span class="c">${tries}</span></div><ol class="stufen" aria-hidden="true">${steps}</ol><p class="r">${res}</p></div>`;
     const card = old || { el: $("lCards").appendChild(document.createElement("li")) };
     if (card.html !== html) {
       card.el.innerHTML = card.html = html;
@@ -445,7 +445,32 @@ function live() {
   }
   for (const [id, card] of cards) if (!others.some(p => p.id === id)) { card.el.remove(); cards.delete(id); }
   $("lOpen").textContent = open === 1 ? "Noch 1 rät" : open ? `Noch ${open} raten` : "Alle fertig";
+  fit();
 }
+// Die Karten füllen immer den Rest des Bildschirms: Spalten so wählen, dass jede Karte möglichst groß wird
+function fit() {
+  const ul = $("lCards"), n = ul.children.length;
+  if (!n || !ul.offsetParent) return;
+  const gap = 10, W = ul.clientWidth, abort = $("lAbort");
+  const layout = H => {
+    let best;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols), w = (W - gap * (cols - 1)) / cols, h = (H - gap * (rows - 1)) / rows;
+      if (cols > 1 && w < 136) break;      // schmaler wird eine Karte nicht
+      const size = Math.min(w / 1.7, h);   // eine Karte ist am besten etwas breiter als hoch
+      if (!best || size > best.size) best = { cols, h, size };
+    }
+    // Flex statt Raster: bleibt in der letzten Reihe Platz, werden die Karten dort breiter
+    ul.style.setProperty("--cols", best.cols);   // Breite in Prozent, damit ein Scrollbalken nichts umbricht
+    ul.style.setProperty("--h", Math.max(104, Math.floor(best.h)) + "px");   // lieber scrollen als unlesbar
+  };
+  const below = parseFloat(getComputedStyle(document.body).paddingBottom) + (abort.classList.contains("hidden") ? 0 : abort.offsetHeight + 18);
+  const H = innerHeight - (ul.getBoundingClientRect().top + scrollY) - below;
+  layout(H);
+  const over = document.documentElement.scrollHeight - innerHeight;   // Abstände, die oben nicht mitgerechnet sind
+  if (over > 0 && over <= 48) layout(H - over);
+}
+addEventListener("resize", () => requestAnimationFrame(() => { if (st?.phase === "guess") fit(); }));
 
 // Messstreifen: wie viele der Start-Leben noch da sind (von "before" auf "now")
 function meter(now, before) {
