@@ -508,8 +508,54 @@ function duel(id, round) {
 let flown = "", flights = [];
 function count() {
   flights.forEach(clearTimeout); flights = [];
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rows = [...$("lRows").children];
+  // Wie bei Kahoot: erst die alte Reihenfolge zeigen, Punkte zählen, dann rutscht jede Zeile auf ihren neuen Platz
+  const first = () => rows[0]?.classList.add("first");
+  if (still) return first();
   for (const el of $("lreveal").querySelectorAll(".lzahl")) countDown(el, 1400);
+  const gap = parseFloat(getComputedStyle($("lRows")).rowGap) || 0, alt = [...rows].sort((a, b) => a.dataset.old - b.dataset.old);
+  let y = rows[0]?.offsetTop || 0;
+  for (const li of alt) {
+    const dy = y - li.offsetTop, i = rows.indexOf(li), platz = li.querySelector(".pl");
+    y += li.offsetHeight + gap;
+    platz.textContent = +li.dataset.old + 1;
+    flights.push(setTimeout(() => { platz.textContent = i + 1; }, MOVE_AT + 300));
+    if (!dy) continue;
+    const up = dy > 0, mitte = `translateY(${dy / 2}px) scale(${up ? 1.05 : .97})`;
+    li.style.zIndex = up ? 2 : 1;   // wer aufsteigt, zieht vorne vorbei
+    li.animate([{ transform: `translateY(${dy}px)` }, { transform: `translateY(${dy}px)`, offset: MOVE_AT / (MOVE_AT + 800), easing: "cubic-bezier(.6,0,.3,1.2)" },
+      { transform: mitte, offset: (MOVE_AT + 400) / (MOVE_AT + 800) }, { transform: "none" }], { duration: MOVE_AT + 800, fill: "backwards" });
+  }
+  flights.push(setTimeout(first, MOVE_AT + 750));
+}
+const MOVE_AT = 2200;   // nach Verschmelzen und Zählen
+
+// Eine Zeile je Spieler (im Team-Modus je Team): neuer Stand, Stand davor und alter Platz
+function board() {
+  const mode = st.settings.mode;
+  if (mode === "team") {
+    const mein = st.players.find(p => p.id === st.me)?.team;
+    const teams = [0, 1].map(t => {
+      const now = st.teamHp[t], dmg = st.teamRound?.loser === t ? st.teamRound.dmg : 0;
+      return { t, now, vorher: now + dmg, me: t === mein, cls: "t" + t, name: TEAMS[t], stand: zahl(now, -dmg), bar: meter(now, now + dmg),
+        sub: `<small>${st.players.filter(p => p.team === t && !p.left).map(p => p.id === st.me ? "Du" : esc(p.name)).join(", ")}</small>` };
+    });
+    const alt = [...teams].sort((a, b) => b.vorher - a.vorher || a.t - b.t);
+    return teams.sort((a, b) => b.now - a.now || a.t - b.t).map(x => ({ ...x, old: alt.indexOf(x) }));
+  }
+  const rows = st.round.map(r => ({ r, p: st.players.find(p => p.id === r.id) })).filter(x => x.p);
+  // Der Stand vor diesem Song, für die alte Reihenfolge
+  const vorher = ({ r, p }) => ({ ...p, score: p.score - r.pts, hits: p.hits - (r.stage >= 0), hp: p.hp + (r.dmg || 0), lives: p.lives - (r.d || 0),
+    out: r.out ? false : p.out, outAt: r.out ? null : p.outAt });
+  const alt = [...rows].sort((a, b) => cmp(vorher(a), vorher(b)) || st.players.indexOf(a.p) - st.players.indexOf(b.p));
+  return [...rows].sort((a, b) => cmp(a.p, b.p) || b.r.pts - a.r.pts).map(x => {
+    const { r, p } = x;
+    return { old: alt.indexOf(x), me: p.id === st.me, cls: "",
+      name: `${dot(p)}${p.id === st.me ? "Du" : esc(p.name)}${r.out ? '<span class="lraus">raus</span>' : ""}`,
+      stand: mode === "marathon" ? livesHtml(p.lives, r.d || 0) : mode === "hp" ? zahl(p.hp, -(r.dmg || 0)) : zahl(p.score, r.pts),
+      bar: mode === "hp" ? meter(p.hp, p.hp + (r.dmg || 0)) : "", sub: "" };
+  });
 }
 
 let revealSig = "";
@@ -524,19 +570,9 @@ function reveal() {
   const link = x.link || "https://music.apple.com/de/search?term=" + encodeURIComponent(x.artist + " " + x.title);
   $("lResCredit").innerHTML = `Hörprobe bereitgestellt von iTunes. <a href="${esc(link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a>`;
 
-  const rows = st.round.map(r => ({ r, p: st.players.find(p => p.id === r.id) })).filter(x => x.p)
-    // Platz 1 oben. Im Team steht das führende Team oben, darin die besten Hörer dieses Songs
-    .sort((a, b) => (mode === "team" ? st.teamHp[b.p.team] - st.teamHp[a.p.team] || a.p.team - b.p.team : cmp(a.p, b.p)) || b.r.pts - a.r.pts);
-  const html = rows.map(({ r, p }, i) => {
-    // Je Spieler nur der neue Stand. Im Team zählen die Leben oben, nicht Einzelpunkte
-    const stand = mode === "marathon" ? [livesHtml(p.lives, r.d || 0)]
-      : mode === "team" ? []
-      : mode === "hp" ? [zahl(p.hp, -(r.dmg || 0))]
-      : [zahl(p.score, r.pts)];
-    const name = `${dot(p)} ${p.id === st.me ? "Du" : esc(p.name)}${r.out ? '<span class="lraus">raus</span>' : ""}`;
-    return `<tr style="--i:${i}" class="${p.id === st.me ? "me " : ""}${tclass(p)}"><td>${name}${mode === "hp" ? meter(p.hp, p.hp + (r.dmg || 0)) : ""}</td>` +
-      stand.map(v => `<td>${v}</td>`).join("") + "</tr>";
-  }).join("");
+  const html = board().map((z, i) =>
+    `<li style="--i:${z.old}" data-old="${z.old}" class="${z.me ? "me " : ""}${z.cls}"><span class="pl">${i + 1}</span>` +
+    `<div class="wer"><span>${z.name}</span>${z.sub}${z.bar}</div><b>${z.stand}</b></li>`).join("");
   // Nur bei Änderungen neu zeichnen, sonst läuft die Animation bei jeder Meldung von vorn
   const sig = st.idx + "|" + html + "|" + st.teamHp;
   if (sig !== revealSig) {
@@ -544,8 +580,8 @@ function reveal() {
     const round = st.code + "|" + st.idx, fresh = flown !== round;
     $("lreveal").classList.toggle("lauf", fresh);
     $("lRows").innerHTML = html;
-    duel("lDuelR", st.teamRound);
     if (fresh) { flown = round; $("lToast").classList.remove("on"); count(); }   // der Hinweis von eben würde nur verdecken
+    else $("lRows").firstElementChild?.classList.add("first");
   }
   $("lNext").classList.toggle("hidden", !isHost());
   $("lNext").textContent = st.last ? "Ergebnis ansehen" : "Nächster Song";
