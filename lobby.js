@@ -427,13 +427,28 @@ function meter(now, before) {
   const pc = v => Math.round(Math.min(v, st.settings.hp) / st.settings.hp * 1000) / 10;
   return `<div class="meter" style="--from:${pc(before)}%;--to:${pc(now)}%;--tick:${pc(50)}%"><s></s><i></i></div>`;
 }
+// Eine Zahl, die nach dem Treffer sichtbar herunterzählt (ihr alter Wert steht in data-alt)
+const zahl = (now, dmg) => `<span class="lzahl" data-alt="${now + dmg}">${now}</span>`;
+function countDown(el, after) {
+  const to = +el.textContent, from = +el.dataset.alt, dur = 700;
+  el.textContent = from;
+  flights.push(setTimeout(() => {
+    const start = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - start) / dur);
+      el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, after));
+}
 function duel(id, round) {
   const el = $(id);
   el.classList.toggle("hidden", st.settings.mode !== "team");
   if (st.settings.mode !== "team") return;
   el.innerHTML = [0, 1].map(t => {
     const now = st.teamHp[t], dmg = round?.loser === t ? round.dmg : 0;
-    return `<div class="t${t}"><span>${TEAMS[t]}</span><b>${now}${dmg ? `<em>−${dmg}</em>` : ""}</b>${meter(now, now + dmg)}</div>`;
+    return `<div class="t${t}"><span>${TEAMS[t]}</span><b>${dmg ? zahl(now, dmg) : now}${dmg ? `<em>−${dmg}</em>` : ""}</b>${meter(now, now + dmg)}</div>`;
   }).join("");
 }
 
@@ -444,6 +459,7 @@ function fly() {
   flights.forEach(clearTimeout); flights = [];
   document.querySelectorAll(".lflug").forEach(e => e.remove());
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const el of $("lreveal").querySelectorAll(".lzahl")) countDown(el, 1300);
   const pairs = [];
   if (st.settings.mode === "team") {
     const lost = st.teamRound?.loser;
@@ -459,9 +475,9 @@ function fly() {
     const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
     const at = (x, y, s) => `translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`;
     el.animate([{ transform: at(0, 0, 1) }, { transform: at(dx / 2, dy / 2 - 30, 1.7), offset: .5 }, { transform: at(dx, dy, 1) }],
-      { duration: 750, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" }).onfinish = () => el.remove();
+      { duration: 700, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" }).onfinish = () => el.remove();
     flights.push(setTimeout(() => { el.textContent = to.textContent; }, 450));
-  }, 550));
+  }, 600));
 }
 
 let revealSig = "";
@@ -480,27 +496,28 @@ function reveal() {
   const top = Math.max(0, ...st.round.map(r => r.pts));
   const rows = st.round.map(r => ({ r, p: st.players.find(p => p.id === r.id) })).filter(x => x.p)
     .sort((a, b) => (mode === "team" && a.p.team - b.p.team) || b.r.pts - a.r.pts);
-  const html = rows.map(({ r, p }) => {
+  const html = rows.map(({ r, p }, i) => {
     // Im Team und bei Lebenspunkten ist das beste Ergebnis der Maßstab: rot eingekreist
     const best = mode === "team" ? st.teamRound?.best[p.team] : mode === "hp" ? top : 0;
     const pts = `<span class="${best && r.pts === best ? "zaehlt" : ""}">+${r.pts}</span>`;
     const stand = mode === "marathon" ? [livesHtml(p.lives, r.d || 0)]
       : mode === "team" ? [pts]
-      : mode === "hp" ? [pts, `${p.hp}${r.dmg ? `<em>−${r.dmg}</em>` : ""}`]
+      : mode === "hp" ? [pts, `${r.dmg ? zahl(p.hp, r.dmg) : p.hp}${r.dmg ? `<em>−${r.dmg}</em>` : ""}`]
       : [pts, p.score];
     const name = `${dot(p)} ${p.id === st.me ? "Du" : esc(p.name)}${r.out ? '<span class="lraus">raus</span>' : ""}`;
-    return `<tr class="${p.id === st.me ? "me " : ""}${tclass(p)}"><td>${name}${mode === "hp" ? meter(p.hp, p.hp + (r.dmg || 0)) : ""}</td>` +
+    return `<tr style="--i:${i}" class="${p.id === st.me ? "me " : ""}${tclass(p)}"><td>${name}${mode === "hp" ? meter(p.hp, p.hp + (r.dmg || 0)) : ""}</td>` +
       [r.stage >= 0 ? secs(r.stage) : "–", ...stand].map(v => `<td>${v}</td>`).join("") + "</tr>";
   }).join("");
   // Nur bei Änderungen neu zeichnen, sonst läuft die Animation bei jeder Meldung von vorn
   const sig = st.idx + "|" + html + "|" + st.teamHp;
   if (sig !== revealSig) {
     revealSig = sig;
+    const round = st.code + "|" + st.idx, fresh = flown !== round;
+    $("lreveal").classList.toggle("lauf", fresh);
     $("lCols").innerHTML = cols.map(c => `<th>${c}</th>`).join("");
     $("lRows").innerHTML = html;
     duel("lDuelR", st.teamRound);
-    const round = st.code + "|" + st.idx;
-    if (flown !== round) { flown = round; $("lToast").classList.remove("on"); fly(); }   // der Hinweis von eben würde nur verdecken
+    if (fresh) { flown = round; $("lToast").classList.remove("on"); fly(); }   // der Hinweis von eben würde nur verdecken
   }
   $("lNext").classList.toggle("hidden", !isHost());
   $("lNext").textContent = st.last ? "Ergebnis ansehen" : "Nächster Song";
@@ -547,8 +564,8 @@ function tick() {
   const left = Math.max(0, deadline - Date.now());
   if (st.phase === "countdown") { $("lNum").className = "lbig"; $("lNum").textContent = Math.min(3, Math.max(1, Math.ceil(left / 1000))); }
   else if (st.phase === "loading") { $("lNum").className = "lbig small"; $("lNum").textContent = "Lädt…"; }
-  else if (st.phase === "guess") $("lBar").style.width = Math.min(100, left / (st.settings.time * 10)) + "%";
-  else if (st.phase === "reveal") $("lRevBar").style.width = Math.min(100, left / 100) + "%";
+  else if (st.phase === "guess") $("lBar").style.transform = `scaleX(${Math.min(1, left / (st.settings.time * 1000))})`;
+  else if (st.phase === "reveal") $("lRevBar").style.transform = `scaleX(${Math.min(1, left / 10000)})`;
 }
 
 /* ---------- Einstellungsfenster ---------- */
