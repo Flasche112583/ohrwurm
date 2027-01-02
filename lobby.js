@@ -551,7 +551,7 @@ function board() {
   const alt = [...rows].sort((a, b) => cmp(vorher(a), vorher(b)) || st.players.indexOf(a.p) - st.players.indexOf(b.p));
   return [...rows].sort((a, b) => cmp(a.p, b.p) || b.r.pts - a.r.pts).map(x => {
     const { r, p } = x;
-    return { old: alt.indexOf(x), me: p.id === st.me, cls: "",
+    return { id: p.id, old: alt.indexOf(x), me: p.id === st.me, cls: "",
       name: `${dot(p)}${p.id === st.me ? "Du" : esc(p.name)}${r.out ? '<span class="lraus">raus</span>' : ""}`,
       stand: mode === "marathon" ? livesHtml(p.lives, r.d || 0) : mode === "hp" ? zahl(p.hp, -(r.dmg || 0)) : zahl(p.score, r.pts),
       bar: mode === "hp" ? meter(p.hp, p.hp + (r.dmg || 0)) : "", sub: "" };
@@ -571,17 +571,26 @@ function reveal() {
   $("lResCredit").innerHTML = `Hörprobe bereitgestellt von iTunes. <a href="${esc(link)}" target="_blank" rel="noopener">Bei Apple Music anhören</a>`;
 
   const html = board().map((z, i) =>
-    `<li style="--i:${z.old}" data-old="${z.old}" class="${z.me ? "me " : ""}${z.cls}"><span class="pl">${i + 1}</span>` +
+    `<li style="--i:${z.old}" data-old="${z.old}" data-id="${z.id || ""}" class="${z.me ? "me " : ""}${z.cls}"><span class="pl">${i + 1}</span>` +
     `<div class="wer"><span>${z.name}</span>${z.sub}${z.bar}</div><b>${z.stand}</b></li>`).join("");
   // Nur bei Änderungen neu zeichnen, sonst läuft die Animation bei jeder Meldung von vorn
-  const sig = st.idx + "|" + html + "|" + st.teamHp;
+  // Der Verbindungspunkt zählt nicht: wackelt bei jemandem das Netz, soll die Animation nicht abbrechen
+  const sig = st.idx + "|" + html.replace(/<i class="ldot[^>]*><\/i>/g, "") + "|" + st.teamHp;
   if (sig !== revealSig) {
     revealSig = sig;
     const round = st.code + "|" + st.idx, fresh = flown !== round;
     $("lreveal").classList.toggle("lauf", fresh);
     $("lRows").innerHTML = html;
+    // Ab fünf Zeilen wird alles so bemessen, dass die ganze Rangliste auf den Bildschirm passt
+    const n = $("lRows").children.length;
+    $("lRows").style.setProperty("--n", n);
+    $("lreveal").classList.toggle("viele", n > 4);
     if (fresh) { flown = round; $("lToast").classList.remove("on"); count(); }   // der Hinweis von eben würde nur verdecken
     else $("lRows").firstElementChild?.classList.add("first");
+  }
+  for (const li of $("lRows").children) {
+    const p = st.players.find(p => p.id === li.dataset.id), el = li.querySelector(".ldot");
+    if (p && el) el.outerHTML = dot(p);
   }
   $("lNext").classList.toggle("hidden", !isHost());
   $("lNext").textContent = st.last ? "Ergebnis ansehen" : "Nächster Song";

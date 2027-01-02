@@ -363,6 +363,26 @@
   body.inlobby #lreveal,body.inlobby #lend{max-width:none}
   body.inlobby #lreveal>.start,body.inlobby #lend>.start{max-width:560px;margin-left:auto;margin-right:auto}
   body.inlobby .lboard{font-size:clamp(20px,min(6vw,4vh),52px);gap:.25em}
+  /* Viele Spieler: Songkarte kleiner, Schrift so, dass alle Zeilen zu sehen sind (--oben = Platz darüber) */
+  body.inlobby #lreveal.viele .lboard{--oben:310px;font-size:clamp(14px,min(6vw,calc((100svh - var(--oben)) / var(--n) / 2.4)),44px);gap:.2em}
+  body.inlobby #lreveal.viele .lboard li{padding-top:.15em;padding-bottom:.15em;line-height:1.15}
+  body.inlobby #lreveal.viele .lboard .meter{height:.25em;margin-top:.1em}
+  body.inlobby #lreveal.viele .result{padding-top:12px;padding-bottom:10px}
+  body.inlobby #lreveal.viele .result h2{font-size:28px;margin-bottom:4px}
+  body.inlobby #lreveal.viele .result .song{font-size:19px}
+  body.inlobby #lreveal.viele .result .artist{font-size:15px}
+  /* Breiter Bildschirm: Song und Knöpfe links, die Rangliste rechts über die ganze Höhe */
+  @media (min-width:900px) and (orientation:landscape){
+    body.inlobby #lreveal.viele:not(.hidden){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-items:start}
+    body.inlobby #lreveal.viele>*{grid-column:1}
+    body.inlobby #lreveal.viele>.lboard{grid-column:2;grid-row:1/-1;--oben:150px;margin-top:16px}
+    body.inlobby #lreveal.viele>.start,body.inlobby #lreveal.viele>.lleave{justify-self:center;width:100%}
+    body.inlobby #lreveal.viele>.lleave{width:auto}
+    body.inlobby #lreveal.viele .result{padding-top:22px;padding-bottom:20px}
+    body.inlobby #lreveal.viele .result h2{font-size:40px;margin-bottom:10px}
+    body.inlobby #lreveal.viele .result .song{font-size:28px}
+    body.inlobby #lreveal.viele .result .artist{font-size:21px}
+  }
   body.inlobby .lboard .ldot{width:.6em;height:.6em;margin-right:.4em}
   body.inlobby .lboard .meter{height:.4em;margin-top:.2em}
   body.inlobby .lboard .lives{gap:.2em}
