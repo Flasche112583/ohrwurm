@@ -116,6 +116,7 @@ export class Lobby extends DurableObject {
       const online = this.online();
       switch (m.type) {
         case "away":     r = {}; break;
+        case "name":     r = G.rename(s, token, m.name); break;
         case "settings": r = G.setSettings(s, token, m.settings); break;
         case "host":     r = G.passHost(s, token, m.id, online); break;
         case "kick":     r = G.kick(s, token, m.id); break;
@@ -170,7 +171,7 @@ export class Lobby extends DurableObject {
     if (G.shouldDestroy(s, now, online)) return this.destroy();
     for (const ws of this.ctx.getWebSockets())
       if (ws.deserializeAttachment()?.token && ws.readyState === 1) try { ws.send("?"); } catch {}
-    const due = now >= s.deadline, waiting = s.phase === "lobby" || s.phase === "end";
+    const due = now >= s.deadline || (!!s.graceAt && now >= s.graceAt), waiting = s.phase === "lobby" || s.phase === "end";
     // Nichts fällig und die Punkte unverändert: nur den nächsten Wecker stellen
     if (!due && [...this.fresh()].sort().join() === s.shown) return this.wake(s);
     // Lobby/Ende mit Spielern: in einer Stunde nochmal nachsehen
