@@ -33,6 +33,17 @@ test("Start nur durch den Host und ab 2 Spielern", () => {
   assert.equal(b.s.total, 10);
 });
 
+test("Aufgeben verkürzt die Uhr nicht, erst die erste richtige Antwort", () => {
+  const { s, online } = lobby(3);
+  G.start(s, tok(1), songs(12), 0, online);
+  toGuess(s, online, 0);
+  const full = s.deadline;
+  G.done(s, tok(1), 0, -1, 5000);
+  assert.equal(s.deadline, full);
+  G.done(s, tok(2), 0, 1, 9000);
+  assert.equal(s.deadline, 9000 + G.T.afterFirstMs);
+});
+
 test("Ganze Partie: Punkte, Uhr nach dem ersten, Ende", () => {
   const { s, online } = lobby(2);
   G.start(s, tok(1), songs(12), 0, online);
