@@ -92,7 +92,7 @@ export class Lobby extends DurableObject {
   }
 
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== "string" || raw.length > 20000 || ws.deserializeAttachment()?.refused) return;
+    if (typeof raw !== "string" || raw.length > 60000 || ws.deserializeAttachment()?.refused) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
     const s = await this.ctx.storage.get("s");
     if (!s) return this.refuse(ws, "notfound");
@@ -119,11 +119,14 @@ export class Lobby extends DurableObject {
         case "settings": r = G.setSettings(s, token, m.settings); break;
         case "host":     r = G.passHost(s, token, m.id, online); break;
         case "kick":     r = G.kick(s, token, m.id); break;
-        case "start":    r = G.start(s, token, m.songs, now, online); break;
+        case "team":     r = G.setTeam(s, token, m.id, m.team); break;
+        case "shuffle":  r = G.shuffle(s, token); break;
+        case "start":    r = G.start(s, token, m.songs, now, online, !!m.more); break;
+        case "more":     r = G.moreSongs(s, token, m.songs, !!m.end, now); break;
         case "ready":    r = G.ready(s, token, m.idx, now, online); break;
         case "cantload": r = G.cantLoad(s, token, m.idx, now); break;
-        case "step":     r = G.step(s, token, m.idx, m.marks); break;
-        case "done":     r = G.done(s, token, m.idx, m.stage, now); break;
+        case "step":     r = G.step(s, token, m.idx, m.marks, m.heard); break;
+        case "done":     r = G.done(s, token, m.idx, m.stage, now, m.tries); break;
         case "next":     r = G.next(s, token, now); break;
         case "abort":    r = G.abort(s, token, now, online); break;
         case "again":    r = G.again(s, token, now, online); break;
