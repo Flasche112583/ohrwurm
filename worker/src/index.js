@@ -5,6 +5,9 @@
 import { DurableObject } from "cloudflare:workers";
 import * as G from "./game.js";
 
+// Ein ausgefallenes WLAN meldet sich nicht ab, die Verbindung sieht dann noch offen aus.
+// Darum fragt der Server alle 5 Sekunden "?", und jedes Gerät antwortet mit "ping".
+const BEAT = 5000, STALE = 12000;
 const CODE = /^[A-HJKMNP-Z2-9]{4}$/;
 const ALLOWED = /^https:\/\/([a-z0-9-]+\.)?ohrwurm-spiel\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
@@ -54,13 +57,30 @@ export class Lobby extends DurableObject {
     return set;
   }
 
-  async save(s) {
-    await this.ctx.storage.put("s", s);
-    await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, G.nextAlarm(s)));
+  // Für den Verbindungspunkt: nur wer sich in den letzten Sekunden gemeldet hat.
+  // Für die Spielregeln zählt weiter die offene Verbindung (online), ein kurzer Aussetzer wirft niemanden raus.
+  fresh(without) {
+    const set = new Set(), min = Date.now() - STALE;
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws !== without && ws.readyState === 1 && ws.deserializeAttachment();
+      if (a?.token && Math.max(a.at || 0, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() || 0) >= min) set.add(a.token);
+    }
+    return set;
   }
 
-  broadcast(s, online) {
-    const now = Date.now();
+  async wake(s) {
+    const beat = this.online().size ? Date.now() + BEAT : Infinity;
+    await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, Math.min(G.nextAlarm(s), beat)));
+  }
+
+  async save(s) {
+    s.shown = [...this.fresh()].sort().join();
+    await this.ctx.storage.put("s", s);
+    await this.wake(s);
+  }
+
+  broadcast(s) {
+    const now = Date.now(), online = this.fresh();
     for (const ws of this.ctx.getWebSockets()) {
       const token = ws.deserializeAttachment()?.token;
       if (!token || ws.readyState !== 1) continue;
@@ -84,10 +104,11 @@ export class Lobby extends DurableObject {
       // Alte Verbindung desselben Geräts schließen (z. B. nach WLAN-Wechsel)
       for (const old of this.ctx.getWebSockets())
         if (old !== ws && old.deserializeAttachment()?.token === m.token) { old.serializeAttachment(null); old.close(4001, "replaced"); }
-      ws.serializeAttachment({ token: m.token });
+      ws.serializeAttachment({ token: m.token, at: now });
       token = m.token;
     } else {
       if (!token) return;
+      ws.serializeAttachment({ token, at: now });   // jede Nachricht ist ein Lebenszeichen
       const online = this.online();
       switch (m.type) {
         case "settings": r = G.setSettings(s, token, m.settings); break;
@@ -109,7 +130,7 @@ export class Lobby extends DurableObject {
     if (m.type === "leave" && G.abandoned(s, online)) return this.destroy();
     G.advance(s, now, online);
     await this.save(s);
-    this.broadcast(s, online);
+    this.broadcast(s);
   }
 
   async webSocketClose(ws) { await this.gone(ws); }
@@ -123,7 +144,7 @@ export class Lobby extends DurableObject {
     const online = this.online(ws);
     G.advance(s, Date.now(), online);
     await this.save(s);
-    this.broadcast(s, online);
+    this.broadcast(s);
   }
 
   async destroy() {
@@ -136,10 +157,15 @@ export class Lobby extends DurableObject {
     if (!s) return;
     const now = Date.now(), online = this.online();
     if (G.shouldDestroy(s, now, online)) return this.destroy();
+    for (const ws of this.ctx.getWebSockets())
+      if (ws.deserializeAttachment()?.token && ws.readyState === 1) try { ws.send("?"); } catch {}
+    const due = now >= s.deadline, waiting = s.phase === "lobby" || s.phase === "end";
+    // Nichts fällig und die Punkte unverändert: nur den nächsten Wecker stellen
+    if (!due && [...this.fresh()].sort().join() === s.shown) return this.wake(s);
     // Lobby/Ende mit Spielern: in einer Stunde nochmal nachsehen
-    if ((s.phase === "lobby" || s.phase === "end") && now >= s.deadline) { s.deadline = now + G.T.idleMs; await this.save(s); return; }
-    G.advance(s, now, online);
+    if (due && waiting) s.deadline = now + G.T.idleMs;
+    else if (due) G.advance(s, now, online);
     await this.save(s);
-    this.broadcast(s, online);
+    this.broadcast(s);
   }
 }
