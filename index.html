@@ -423,6 +423,10 @@
   body.inlobby .lrank small{display:block;font-size:.55em;font-weight:700}
   .lrow{margin-bottom:6px}
   .lname input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:var(--sheet)}
+  #plNameList{max-height:46vh;overflow:auto;padding:4px}
+  .plname label{display:block;margin-bottom:10px}
+  .plname small{display:block;margin-top:4px;font-size:14px;font-weight:600;color:var(--ink-soft)}
+  #plNameMsg{margin:0;color:var(--hit);font-weight:600}
   body.lwait #guessRow,body.lwait .player{display:none}
   /* Teams: zwei Kulis, Blau und Grün */
   .t0{--team:var(--ink)}
@@ -999,6 +1003,15 @@
 </dialog>
 
 <div class="ltoast" id="lToast" role="status"></div>
+
+<dialog id="plName" tabindex="-1" aria-labelledby="plNameTitle">
+  <h2 id="plNameTitle">Playlist benennen</h2>
+  <form class="lname plname" id="plNameForm">
+    <div id="plNameList"></div>
+    <p class="hint hidden" id="plNameMsg" aria-live="polite"></p>
+    <div class="actions"><button class="main">Speichern</button><button type="button" id="plNameNo">Abbrechen</button></div>
+  </form>
+</dialog>
 
 <dialog id="lScan" tabindex="-1">
   <h2>QR-Code scannen</h2>
@@ -1808,27 +1821,51 @@ function syncPlaylists() {
   $("plTabs").classList.toggle("hidden", !PLAYLISTS.length);
   $("plSec").classList.toggle("hidden", !PLAYLISTS.length);
 }
-// Neue Playlist speichern (gleicher Name/Link ersetzt die alte) und gleich auswählen
-// Ist das schon dieselbe Playlist? Gleicher Name (ohne Sonderzeichen/Groß-Klein) oder fast dieselben Songs,
-// egal ob per Link oder CSV geladen. Der Link liefert höchstens 100 Songs, dafür zählt auch "alle 100 sind in der anderen drin".
 const trackKey = t => norm(baseTitle(t[0]) + " " + t[1].split(",")[0]);
-function samePlaylist(p, id, name, tracks) {
-  if (p.id === id || norm(p.name) === norm(name)) return true;
-  const a = new Set(p.tracks.map(trackKey)), b = new Set(tracks.map(trackKey));
+// Ist die neue Liste eine schon gespeicherte (noch mal hochgeladen)? Fast dieselben Songs, oder gleiche Datei
+// und mindestens die Hälfte gleich. Der Dateiname allein reicht nicht: manche Dienste nennen jede Datei gleich.
+function alreadySaved(p, l) {
+  if (l.id.startsWith("dz-") && p.id === l.id) return true;
+  const a = new Set(p.tracks.map(trackKey)), b = new Set(l.tracks.map(trackKey));
   let shared = 0; for (const k of b) if (a.has(k)) shared++;
   const big = Math.max(a.size, b.size), small = Math.min(a.size, b.size);
-  return shared / big >= 0.9 || (small >= 90 && small <= 100 && shared / small >= 0.9);
+  if (shared / big >= 0.9 || (small >= 90 && small <= 100 && shared / small >= 0.9)) return true;
+  return norm(p.src || p.name) === norm(l.name) && shared / small >= 0.5;
 }
-function addPlaylist(id, name, tracks, select = true) {
-  name = (name || "Playlist").trim().slice(0, 40);
-  const old = PLAYLISTS.find(p => samePlaylist(p, id, name, tracks));
-  if (old) { id = old.id; name = old.name; if (old.tracks.length > tracks.length) tracks = old.tracks; }   // ersetzen statt doppeln, die längere Liste behalten
-  PLAYLISTS = [...PLAYLISTS.filter(p => p !== old), { id, name, tracks }];
+function savePlaylist(l, name, old) {
+  let { id, tracks } = l;
+  if (old) { id = old.id; if (old.tracks.length > tracks.length) tracks = old.tracks; }   // ersetzen statt doppeln, die längere Liste behalten
+  else while (PLAYLISTS.some(p => p.id === id)) id += "-2";
+  PLAYLISTS = [...PLAYLISTS.filter(p => p !== old), { id, name, tracks, src: l.name }];
   store.set("playlists", PLAYLISTS);
-  if (!select) return;
-  opt.genre = "pl:" + id; store.set("opt", opt);
-  syncPlaylists();
-  genreChanged();
+  return id;
+}
+// Neue Playlists erst im Fenster benennen, dann speichern und die letzte auswählen. "Abbrechen" speichert nichts.
+function addPlaylists(lists, onSaved) {
+  const d = $("plName"), olds = [];
+  for (const l of lists) olds.push(PLAYLISTS.find(p => !olds.includes(p) && alreadySaved(p, l)));
+  const msg = t => { $("plNameMsg").textContent = t; $("plNameMsg").classList.toggle("hidden", !t); };
+  $("plNameTitle").textContent = lists.length > 1 ? "Playlists benennen" : "Playlist benennen";
+  $("plNameList").innerHTML = lists.map((l, i) => `<label><input maxlength="40" value="${esc(olds[i]?.name || (l.name || "Playlist").trim().slice(0, 40))}" aria-label="Name der Playlist" autocomplete="off"><small>${l.tracks.length} Songs${olds[i] ? ", ersetzt die gespeicherte Liste" : ""}</small></label>`).join("");
+  msg("");
+  $("plNameForm").onsubmit = e => {
+    e.preventDefault();
+    const names = [...$("plNameList").querySelectorAll("input")].map(x => x.value.trim());
+    const low = n => n.toLocaleLowerCase("de"), used = new Set(PLAYLISTS.filter(p => !olds.includes(p)).map(p => low(p.name)));
+    for (const n of names) {
+      if (!n) return msg("Bitte einen Namen eingeben.");
+      if (used.has(low(n))) return msg(`„${n}“ gibt es schon.`);
+      used.add(low(n));
+    }
+    d.close();
+    let last; lists.forEach((l, i) => { last = savePlaylist(l, names[i], olds[i]); });
+    opt.genre = "pl:" + last; store.set("opt", opt);
+    syncPlaylists(); genreChanged();
+    onSaved?.();
+  };
+  $("plNameNo").onclick = () => d.close();
+  d.showModal();
+  const first = $("plNameList").querySelector("input"); first.focus(); first.select();
 }
 function removePlaylist() {
   const id = opt.genre.slice(3);
@@ -1931,8 +1968,7 @@ async function loadFiles(files) {
     }
   } catch { return plNote("Datei nicht lesbar."); }
   if (!lists.length) return plNote("Datei nicht lesbar.");
-  lists.forEach((l, i) => addPlaylist(l.id, l.name, l.tracks, i === lists.length - 1));
-  if (lists.length > 1) plNote(`${lists.length} Playlists geladen`);
+  addPlaylists(lists, () => { if (lists.length > 1) plNote(`${lists.length} Playlists geladen`); });
 }
 // Dateien einfach auf die Startseite ziehen (nur auf dem Startbildschirm)
 {
@@ -1945,6 +1981,7 @@ async function loadFiles(files) {
   addEventListener("drop", e => {
     if (!hasFiles(e)) return;
     e.preventDefault(); depth = 0; $("dropOv").classList.add("hidden");
+    if ($("plName").open) return;   // erst die offene Liste benennen
     const fs = [...e.dataTransfer.files].filter(f => /\.(csv|txt|zip)$/i.test(f.name));
     if (!fs.length) return plNote("Bitte eine CSV-, TXT- oder ZIP-Datei nehmen.");
     loadFiles(fs); show("setup");
@@ -1995,9 +2032,8 @@ async function addDeezer() {
       if (!page.next || !(page.data || []).length) break;
     }
     if (!tracks.length) return msg("Die Playlist ist leer.");
-    addPlaylist("dz-" + id, info.title, tracks);
-    $("dzLink").value = ""; $("dzMsg").classList.add("hidden");
-    show("setup");
+    $("dzMsg").classList.add("hidden");
+    addPlaylists([{ id: "dz-" + id, name: info.title, tracks }], () => { $("dzLink").value = ""; show("setup"); });
   } catch { msg("Laden hat nicht geklappt. Internet prüfen und noch mal versuchen."); }
   finally { $("dzAdd").disabled = false; }
 }
